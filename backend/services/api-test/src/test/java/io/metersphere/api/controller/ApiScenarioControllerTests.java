@@ -86,12 +86,14 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import java.io.File;
 import java.io.FileInputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static io.metersphere.api.controller.result.ApiResultCode.API_SCENARIO_EXIST;
 import static io.metersphere.sdk.constants.InternalUserRole.ADMIN;
 import static io.metersphere.system.controller.handler.result.MsHttpResultCode.NOT_FOUND;
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -2500,15 +2502,16 @@ public class ApiScenarioControllerTests extends BaseTest {
 
     @Test
     @Order(999)
-    public void checkLog() throws Exception {
-        Thread.sleep(5000);
-        for (CheckLogModel checkLogModel : LOG_CHECK_LIST) {
-            if (org.apache.commons.lang3.StringUtils.isEmpty(checkLogModel.getUrl())) {
-                this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType());
-            } else {
-                this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType(), checkLogModel.getUrl());
+    public void checkLog() {
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> Assertions.assertDoesNotThrow(() -> {
+            for (CheckLogModel checkLogModel : LOG_CHECK_LIST) {
+                if (StringUtils.isEmpty(checkLogModel.getUrl())) {
+                    this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType());
+                } else {
+                    this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType(), checkLogModel.getUrl());
+                }
             }
-        }
+        }));
     }
 
     private String createModule(int i, String projectId, String parentId) {

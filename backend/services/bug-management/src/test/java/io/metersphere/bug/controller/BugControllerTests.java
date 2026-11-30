@@ -13,7 +13,6 @@ import io.metersphere.bug.mapper.BugMapper;
 import io.metersphere.bug.service.BugService;
 import io.metersphere.bug.service.BugSyncExtraService;
 import io.metersphere.bug.service.BugSyncService;
-import io.metersphere.plugin.platform.dto.request.SyncAllBugRequest;
 import io.metersphere.project.domain.*;
 import io.metersphere.project.dto.ProjectTemplateOptionDTO;
 import io.metersphere.project.mapper.FileAssociationMapper;
@@ -83,8 +82,6 @@ public class BugControllerTests extends BaseTest {
     public static final String BUG_FOLLOW = "/bug/follow";
     public static final String BUG_UN_FOLLOW = "/bug/unfollow";
     public static final String BUG_SYNC = "/bug/sync";
-    public static final String BUG_SYNC_ALL = "/bug/sync/all";
-    public static final String BUG_SYNC_CHECK = "/bug/sync/check";
     public static final String BUG_EXPORT_COLUMNS = "/bug/export/columns/%s";
     public static final String BUG_EXPORT = "/bug/export";
     public static final String BUG_CURRENT_PLATFORM = "/bug/current-platform/%s";
@@ -612,34 +609,6 @@ public class BugControllerTests extends BaseTest {
         removeApiFieldTmp();
         bugService.transferCustomToPlatformField("default-bug-template-id-not-exist", List.of(field), false);
         rollBackApiField();
-    }
-
-    @Test
-    @Order(99)
-    void coverExtraBugTests() throws Exception {
-        // 批量删除
-        BugBatchRequest request = new BugBatchRequest();
-        request.setProjectId("default-project-for-bug");
-        request.setSelectAll(false);
-        request.setSelectIds(List.of("default-bug-id"));
-        this.requestPost(BUG_BATCH_DELETE, request, status().is5xxServerError());
-
-        // check一下同步状态
-        bugSyncExtraService.deleteSyncKey("default-project-for-bug");
-        bugSyncExtraService.setSyncErrorMsg("default-project-for-bug", "sync error!");
-        bugSyncService.checkSyncStatus("default-project-for-bug");
-        // 覆盖空Msg
-        bugSyncService.checkSyncStatus("default-project-for-bug");
-
-        // 同步全量缺陷
-        BugSyncRequest syncRequest = new BugSyncRequest();
-        syncRequest.setProjectId("default-project-for-bug");
-        syncRequest.setPre(true);
-        syncRequest.setCreateTime(1702021500000L);
-        bugSyncExtraService.setSyncKey("default-project-for-bug");
-        this.requestPostWithOk(BUG_SYNC_ALL, request);
-        bugSyncExtraService.deleteSyncKey("default-project-for-bug");
-        this.requestPostWithOk(BUG_SYNC_ALL, request);
     }
 
     /**

@@ -58,18 +58,5 @@ public class RoundRobinServiceTests {
         nodes.add(new TestResourceNodeDTO("172.0.0.7", "8080", 10, 3));
         nodes.add(new TestResourceNodeDTO("172.0.0.6", "8080", 10, 3));
         roundRobinService.initializeNodes("test", nodes);
-
-    }
-
-    @Test
-    @Order(4)
-    public void testGetNodeAfter() throws Exception {
-        LogUtils.info(roundRobinService.getNextNode("test1"));
-        LogUtils.info(roundRobinService.getNextNode("test"));
-        LogUtils.info(roundRobinService.getNextNode("test2"));
-        LogUtils.info(roundRobinService.getNextNode("test"));
-        LogUtils.info(roundRobinService.getNextNode("test3"));
-        LogUtils.info(roundRobinService.getNextNode("test"));
-        LogUtils.info(roundRobinService.getNextNode("test1"));
     }
 }

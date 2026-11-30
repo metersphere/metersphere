@@ -85,10 +85,12 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -1616,15 +1618,16 @@ public class ApiDefinitionControllerTests extends BaseTest {
 
     @Test
     @Order(101)
-    public void testLog() throws Exception {
-        Thread.sleep(5000);
-        for (CheckLogModel checkLogModel : checkLogModelList) {
-            if (StringUtils.isEmpty(checkLogModel.getUrl())) {
-                this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType());
-            } else {
-                this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType(), BASE_PATH + checkLogModel.getUrl());
+    public void testLog() {
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> Assertions.assertDoesNotThrow(() -> {
+            for (CheckLogModel checkLogModel : checkLogModelList) {
+                if (StringUtils.isEmpty(checkLogModel.getUrl())) {
+                    this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType());
+                } else {
+                    this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType(), BASE_PATH + checkLogModel.getUrl());
+                }
             }
-        }
+        }));
     }
 
     @Test
