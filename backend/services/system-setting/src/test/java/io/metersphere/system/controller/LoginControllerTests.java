@@ -1,5 +1,7 @@
 package io.metersphere.system.controller;
 
+import com.jayway.jsonpath.JsonPath;
+import io.metersphere.sdk.constants.SessionConstants;
 import io.metersphere.system.base.BaseTest;
 import io.metersphere.system.domain.User;
 import io.metersphere.system.domain.UserRoleRelation;
@@ -10,19 +12,27 @@ import io.metersphere.system.mapper.UserRoleRelationMapper;
 import io.metersphere.system.service.SystemProjectService;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
+import org.apache.shiro.subject.SimplePrincipalCollection;
+import org.apache.shiro.subject.support.DefaultSubjectContext;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.session.Session;
+import org.springframework.session.data.redis.RedisIndexedSessionRepository;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlConfig;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,6 +49,8 @@ public class LoginControllerTests extends BaseTest {
     private UserRoleRelationMapper userRoleRelationMapper;
     @Resource
     private SystemProjectService systemProjectService;
+    @Resource
+    private RedisIndexedSessionRepository sessionRepository;
 
     private final String login = "/login";
 
@@ -57,12 +69,19 @@ public class LoginControllerTests extends BaseTest {
 
 
         // 1. 正常登录  管理员有项目权限
-        mockMvc.perform(MockMvcRequestBuilders.post(login)
+        MvcResult loginResult = mockMvc.perform(MockMvcRequestBuilders.post(login)
                         .content(String.format("{\"username\":\"%s\",\"password\":\"%s\"}", "test.login1", "test.login1@163.com"))
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andReturn();
+        String loginSessionId = JsonPath.read(loginResult.getResponse().getContentAsString(), "$.data.sessionId");
+        assertEquals(loginResult.getResponse().getHeader(SessionConstants.HEADER_TOKEN), loginSessionId);
+        Session storedSession = sessionRepository.findById(loginSessionId);
+        assertNotNull(storedSession);
+        SimplePrincipalCollection principals = assertInstanceOf(SimplePrincipalCollection.class,
+                storedSession.getAttribute(DefaultSubjectContext.PRINCIPALS_SESSION_KEY));
+        assertEquals("test.login1", principals.getPrimaryPrincipal());
 
         // 2. 正常登录  项目id和组织id不匹配
         User user = new User();

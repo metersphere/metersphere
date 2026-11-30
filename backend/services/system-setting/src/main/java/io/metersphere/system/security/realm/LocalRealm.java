@@ -16,6 +16,7 @@ import org.apache.shiro.authz.AuthorizationInfo;
 import org.apache.shiro.realm.AuthorizingRealm;
 import org.apache.shiro.session.Session;
 import org.apache.shiro.subject.PrincipalCollection;
+import org.apache.shiro.subject.SimplePrincipalCollection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -68,7 +69,7 @@ public class LocalRealm extends AuthorizingRealm {
         userId = user.getId();
         SessionUser sessionUser = SessionUser.fromUser(user, (String) session.getId());
         session.setAttribute(SessionConstants.ATTR_USER, sessionUser);
-        return new SimpleAuthenticationInfo(userId, password, getName());
+        return createAuthenticationInfo(userId, password);
 
     }
 
@@ -109,7 +110,13 @@ public class LocalRealm extends AuthorizingRealm {
         }
         SessionUser sessionUser = SessionUser.fromUser(user, SessionUtils.getSessionId());
         SessionUtils.putUser(sessionUser);
-        return new SimpleAuthenticationInfo(userId, password, getName());
+        return createAuthenticationInfo(userId, password);
     }
 
+    private AuthenticationInfo createAuthenticationInfo(String userId, String password) {
+        SimpleAuthenticationInfo info = new SimpleAuthenticationInfo(userId, password, getName());
+        // Keep sessions readable by Shiro 2 nodes during rolling upgrades and rollbacks.
+        info.setPrincipals(new SimplePrincipalCollection(userId, getName()));
+        return info;
+    }
 }

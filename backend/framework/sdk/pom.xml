@@ -119,6 +119,11 @@
             <artifactId>easyexcel</artifactId>
             <version>${easyexcel.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>6.0.0</version>
+        </dependency>
         <!-- 反射工具包 -->
         <dependency>
             <groupId>org.reflections</groupId>
@@ -141,7 +146,6 @@
         <dependency>
             <groupId>io.swagger.core.v3</groupId>
             <artifactId>swagger-core-jakarta</artifactId>
-            <version>${swagger-core-jakarta.revision}</version>
         </dependency>
 
         <!--java json schema json格式校验-->
@@ -176,6 +180,12 @@
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
             <version>${minio.version}</version>
+        </dependency>
+        <!-- Keep the JVM-compatible OkHttp version used before the MinIO upgrade. -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>4.12.0</version>
         </dependency>
 
         <!-- otp -->

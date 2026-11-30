@@ -54,6 +54,8 @@ public class ChatToolEngine {
      * Builder 内部类用于构造和执行带工具支持的聊天请求。
      */
     public static class Builder {
+        private static final String DEFAULT_CONVERSATION_ID = "default";
+
         /**
          * 聊天记忆对象，用于存储对话历史记录。
          */
@@ -290,7 +292,9 @@ public class ChatToolEngine {
                 ChatClient.ChatClientRequestSpec request = chatClient.prompt();
 
                 if (chatMemory != null) {
-                    request = request.advisors(PromptChatMemoryAdvisor.builder(chatMemory).build());
+                    request = request.advisors(advisors -> advisors
+                            .advisors(PromptChatMemoryAdvisor.builder(chatMemory).build())
+                            .param(ChatMemory.CONVERSATION_ID, DEFAULT_CONVERSATION_ID));
                 }
 
                 if (system != null) {

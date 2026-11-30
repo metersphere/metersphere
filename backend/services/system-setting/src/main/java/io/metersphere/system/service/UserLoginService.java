@@ -88,7 +88,8 @@ public class UserLoginService {
             subject.login(token);
             saveLog(SessionUtils.getUserId(), HttpMethodConstants.POST.name(), "/login", "登录成功", OperationLogType.LOGIN.name());
             if (subject.isAuthenticated()) {
-                SessionUser sessionUser = SessionUtils.getUser();
+                // Shiro rotates the session ID after the realm authenticates the user.
+                SessionUser sessionUser = SessionUser.fromUser(SessionUtils.getUser(), SessionUtils.getSessionId());
                 autoSwitch(sessionUser);
                 // 放入session中
                 SessionUtils.putUser(sessionUser);
