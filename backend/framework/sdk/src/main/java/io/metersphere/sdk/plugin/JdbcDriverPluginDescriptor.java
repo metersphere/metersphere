@@ -1,7 +1,6 @@
 package io.metersphere.sdk.plugin;
 
 import org.pf4j.DefaultPluginDescriptor;
-import org.pf4j.PluginDescriptor;
 
 /**
  * @author jainxing
@@ -16,12 +15,12 @@ public class JdbcDriverPluginDescriptor extends DefaultPluginDescriptor {
     }
 
     @Override
-    protected PluginDescriptor setPluginDescription(String pluginDescription) {
+    protected DefaultPluginDescriptor setPluginDescription(String pluginDescription) {
         return super.setPluginDescription(pluginDescription);
     }
 
     @Override
-    protected PluginDescriptor setPluginClass(String pluginClassName) {
+    protected DefaultPluginDescriptor setPluginClass(String pluginClassName) {
         return super.setPluginClass(pluginClassName);
     }
 
@@ -31,17 +30,17 @@ public class JdbcDriverPluginDescriptor extends DefaultPluginDescriptor {
     }
 
     @Override
-    protected PluginDescriptor setProvider(String provider) {
+    protected DefaultPluginDescriptor setProvider(String provider) {
         return super.setProvider(provider);
     }
 
     @Override
-    protected PluginDescriptor setDependencies(String dependencies) {
+    protected DefaultPluginDescriptor setDependencies(String dependencies) {
         return super.setDependencies(dependencies);
     }
 
     @Override
-    protected PluginDescriptor setRequires(String requires) {
+    protected DefaultPluginDescriptor setRequires(String requires) {
         return super.setRequires(requires);
     }
 }

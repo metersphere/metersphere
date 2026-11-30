@@ -6,10 +6,14 @@ import io.metersphere.ai.engine.common.AIModelType;
 import io.metersphere.ai.engine.common.AIRegister;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.retry.RetryUtils;
 import org.springframework.ai.zhipuai.ZhiPuAiChatModel;
 import org.springframework.ai.zhipuai.ZhiPuAiChatOptions;
 import org.springframework.ai.zhipuai.api.ZhiPuAiApi;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.reactive.function.client.WebClient;
 
 /**
  * CrmZhiPuAiChatModel 类实现了 {@link AIChatClient} 接口，
@@ -60,9 +64,13 @@ public class AIZhiPuAiChatClient extends AIChatClient {
      */
     @Override
     public ChatModel chatModel(AIChatOptions options) {
-        var zhiPuAiApi = new ZhiPuAiApi(options.getBaseUrl(), options.getApiKey());
+        String apiKey = options.getApiKey();
+        // Keep the configured endpoint value, including null, when constructing the API.
+        var zhiPuAiApi = new ZhiPuAiApi(options.getBaseUrl(), () -> apiKey, new LinkedMultiValueMap<>(),
+                ZhiPuAiApi.DEFAULT_COMPLETIONS_PATH, ZhiPuAiApi.DEFAULT_EMBEDDINGS_PATH,
+                RestClient.builder(), WebClient.builder(), RetryUtils.DEFAULT_RESPONSE_ERROR_HANDLER) {};
         return new ZhiPuAiChatModel(zhiPuAiApi, ZhiPuAiChatOptions.builder()
                 .model(options.getModelType())
-                .build());
+                .build(), RetryUtils.DEFAULT_RETRY_TEMPLATE);
     }
 }

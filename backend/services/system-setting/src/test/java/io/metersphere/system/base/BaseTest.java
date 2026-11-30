@@ -57,12 +57,14 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import static org.awaitility.Awaitility.await;
 import static org.mockserver.model.HttpRequest.request;
 import static org.mockserver.model.HttpResponse.response;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -472,25 +474,24 @@ public abstract class BaseTest {
     protected void checkLog(String resourceId, OperationLogType operationLogType) throws Exception {
         OperationLogExample example = new OperationLogExample();
         example.createCriteria().andSourceIdEqualTo(resourceId).andTypeEqualTo(operationLogType.name());
-        operationLogMapper.selectByExample(example).stream()
-                .filter(operationLog -> operationLog.getSourceId().equalsIgnoreCase(resourceId))
-                .filter(operationLog -> operationLog.getType().equalsIgnoreCase(operationLogType.name()))
-                .filter(operationLog -> StringUtils.isNotBlank(operationLog.getProjectId()))
-                .filter(operationLog -> StringUtils.isNotBlank(operationLog.getModule()))
-                .findFirst()
-                .orElseThrow(() -> new Exception("日志不存在，请补充操作日志"));
+        awaitLog(example, resourceId, operationLogType);
     }
 
     protected void checkLog(String resourceId, OperationLogType operationLogType, String path) throws Exception {
         OperationLogExample example = new OperationLogExample();
         example.createCriteria().andSourceIdEqualTo(resourceId).andTypeEqualTo(operationLogType.name()).andPathEqualTo(path);
-        operationLogMapper.selectByExample(example).stream()
-                .filter(operationLog -> operationLog.getSourceId().equalsIgnoreCase(resourceId))
-                .filter(operationLog -> operationLog.getType().equalsIgnoreCase(operationLogType.name()))
-                .filter(operationLog -> StringUtils.isNotBlank(operationLog.getProjectId()))
-                .filter(operationLog -> StringUtils.isNotBlank(operationLog.getModule()))
-                .findFirst()
-                .orElseThrow(() -> new Exception("[" + path + "]路径下的日志不存在，请补充操作日志"));
+        awaitLog(example, resourceId, operationLogType);
+    }
+
+    private void awaitLog(OperationLogExample example, String resourceId, OperationLogType operationLogType) {
+        await("操作日志 " + operationLogType + " " + resourceId)
+                .pollInSameThread()
+                .pollDelay(Duration.ZERO)
+                .until(() -> operationLogMapper.selectByExample(example).stream()
+                        .anyMatch(log -> log.getSourceId().equalsIgnoreCase(resourceId)
+                                && log.getType().equalsIgnoreCase(operationLogType.name())
+                                && StringUtils.isNotBlank(log.getProjectId())
+                                && StringUtils.isNotBlank(log.getModule())));
     }
 
     /**
