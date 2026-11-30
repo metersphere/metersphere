@@ -1,5 +1,6 @@
 package io.metersphere.bug.controller;
 
+import io.metersphere.bug.config.BugManagementTest;
 import io.metersphere.bug.dto.request.BugBatchRequest;
 import io.metersphere.bug.dto.request.BugPageRequest;
 import io.metersphere.sdk.util.JSON;
@@ -8,7 +9,6 @@ import io.metersphere.system.controller.handler.ResultHolder;
 import io.metersphere.system.utils.Pager;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlConfig;
 import org.springframework.test.web.servlet.MvcResult;
@@ -19,7 +19,7 @@ import java.util.Map;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(webEnvironment= SpringBootTest.WebEnvironment.RANDOM_PORT)
+@BugManagementTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class BugTrashControllerTests extends BaseTest {

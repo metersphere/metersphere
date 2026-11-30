@@ -43,6 +43,7 @@ public class MsJmeterConverterLookup implements ConverterLookup, ConverterRegist
     /**
      * @deprecated As of 1.3, use {@link #MsJmeterConverterLookup()}
      */
+    @Deprecated
     public MsJmeterConverterLookup(Mapper mapper) {
         this();
     }

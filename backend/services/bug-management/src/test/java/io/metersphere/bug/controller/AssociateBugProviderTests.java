@@ -1,5 +1,6 @@
 package io.metersphere.bug.controller;
 
+import io.metersphere.bug.config.BugManagementTest;
 import io.metersphere.bug.provider.AssociateBugProvider;
 import io.metersphere.dto.BugProviderDTO;
 import io.metersphere.request.AssociateBugPageRequest;
@@ -13,13 +14,12 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlConfig;
 
 import java.util.List;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@BugManagementTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @AutoConfigureMockMvc
 public class AssociateBugProviderTests extends BaseTest {

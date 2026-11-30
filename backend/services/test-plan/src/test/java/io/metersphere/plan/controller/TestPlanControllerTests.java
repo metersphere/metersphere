@@ -2,6 +2,7 @@ package io.metersphere.plan.controller;
 
 import io.metersphere.functional.domain.FunctionalCase;
 import io.metersphere.functional.mapper.FunctionalCaseMapper;
+import io.metersphere.plan.config.TestPlanTest;
 import io.metersphere.plan.constants.TestPlanResourceConfig;
 import io.metersphere.plan.domain.*;
 import io.metersphere.plan.dto.request.*;
@@ -47,13 +48,13 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.junit.jupiter.api.*;
 import org.mybatis.spring.SqlSessionUtils;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.jdbc.Sql;
@@ -80,7 +81,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 91-100：测试计划模块的移动、测试计划的移动（企业版，是否需要些暂定）
  * 101往后：测试计划的删除、测试计划模块的删除
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestPlanTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @AutoConfigureMockMvc
 public class TestPlanControllerTests extends BaseTest {
@@ -192,7 +193,7 @@ public class TestPlanControllerTests extends BaseTest {
         //检查有没有默认节点
         boolean hasNode = false;
         for (BaseTreeNode baseTreeNode : treeNodes) {
-            if (StringUtils.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
+            if (Strings.CS.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
                 hasNode = true;
             }
             Assertions.assertNotNull(baseTreeNode.getParentId());
@@ -216,7 +217,7 @@ public class TestPlanControllerTests extends BaseTest {
         MvcResult pageResult = this.requestPostWithOkAndReturn(URL_POST_TEST_PLAN_PAGE, testPlanTableRequest);
         String returnData = pageResult.getResponse().getContentAsString(StandardCharsets.UTF_8);
         ResultHolder resultHolder = JSON.parseObject(returnData, ResultHolder.class);
-        Pager<Object> result = JSON.parseObject(JSON.toJSONString(resultHolder.getData()), Pager.class);
+        Pager<?> result = JSON.parseObject(JSON.toJSONString(resultHolder.getData()), Pager.class);
         //返回值的页码和当前页码相同
         Assertions.assertEquals(result.getCurrent(), testPlanTableRequest.getCurrent());
         //返回的数据量不超过规定要返回的数据量相同
@@ -266,7 +267,7 @@ public class TestPlanControllerTests extends BaseTest {
         List<BaseTreeNode> treeNodes = this.getFileModuleTreeNode();
         BaseTreeNode a1Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
-            if (StringUtils.equals(baseTreeNode.getName(), request.getName())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), request.getName())) {
                 a1Node = baseTreeNode;
             }
             Assertions.assertNotNull(baseTreeNode.getParentId());
@@ -296,14 +297,14 @@ public class TestPlanControllerTests extends BaseTest {
         BaseTreeNode a2Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
             Assertions.assertNotNull(baseTreeNode.getParentId());
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode childNode : baseTreeNode.getChildren()) {
-                    if (StringUtils.equals(childNode.getName(), "a1-b1")) {
+                    if (Strings.CS.equals(childNode.getName(), "a1-b1")) {
                         a1b1Node = childNode;
                     }
                     Assertions.assertNotNull(childNode.getParentId());
                 }
-            } else if (StringUtils.equals(baseTreeNode.getName(), "a2")) {
+            } else if (Strings.CS.equals(baseTreeNode.getName(), "a2")) {
                 a2Node = baseTreeNode;
             }
         }
@@ -329,10 +330,10 @@ public class TestPlanControllerTests extends BaseTest {
         BaseTreeNode a1ChildNode = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
             Assertions.assertNotNull(baseTreeNode.getParentId());
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode childNode : baseTreeNode.getChildren()) {
                     Assertions.assertNotNull(childNode.getParentId());
-                    if (StringUtils.equals(childNode.getName(), "a1")) {
+                    if (Strings.CS.equals(childNode.getName(), "a1")) {
                         a1ChildNode = childNode;
                     }
                 }
@@ -353,13 +354,13 @@ public class TestPlanControllerTests extends BaseTest {
         BaseTreeNode a1a1c1Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
             Assertions.assertNotNull(baseTreeNode.getParentId());
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode secondNode : baseTreeNode.getChildren()) {
                     Assertions.assertNotNull(secondNode.getParentId());
-                    if (StringUtils.equals(secondNode.getName(), "a1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
+                    if (Strings.CS.equals(secondNode.getName(), "a1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
                         for (BaseTreeNode thirdNode : secondNode.getChildren()) {
                             Assertions.assertNotNull(thirdNode.getParentId());
-                            if (StringUtils.equals(thirdNode.getName(), "a1-a1-c1")) {
+                            if (Strings.CS.equals(thirdNode.getName(), "a1-a1-c1")) {
                                 a1a1c1Node = thirdNode;
                             }
                         }
@@ -380,11 +381,11 @@ public class TestPlanControllerTests extends BaseTest {
         treeNodes = this.getFileModuleTreeNode();
         BaseTreeNode a1b1c1Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode secondNode : baseTreeNode.getChildren()) {
-                    if (StringUtils.equals(secondNode.getName(), "a1-b1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
+                    if (Strings.CS.equals(secondNode.getName(), "a1-b1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
                         for (BaseTreeNode thirdNode : secondNode.getChildren()) {
-                            if (StringUtils.equals(thirdNode.getName(), "a1-b1-c1")) {
+                            if (Strings.CS.equals(thirdNode.getName(), "a1-b1-c1")) {
                                 a1b1c1Node = thirdNode;
                             }
                         }
@@ -459,9 +460,9 @@ public class TestPlanControllerTests extends BaseTest {
         //更改名称
         BaseTreeNode a1Node = null;
         for (BaseTreeNode node : preliminaryTreeNodes) {
-            if (StringUtils.equals(node.getName(), "a1")) {
+            if (Strings.CS.equals(node.getName(), "a1")) {
                 for (BaseTreeNode a1ChildrenNode : node.getChildren()) {
-                    if (StringUtils.equals(a1ChildrenNode.getName(), "a1")) {
+                    if (Strings.CS.equals(a1ChildrenNode.getName(), "a1")) {
                         a1Node = a1ChildrenNode;
                     }
                 }
@@ -1058,9 +1059,9 @@ public class TestPlanControllerTests extends BaseTest {
 
         MvcResult moduleCountResult = this.requestPostWithOkAndReturn(URL_POST_TEST_PLAN_MODULE_COUNT, dataRequest);
         String moduleCountReturnData = moduleCountResult.getResponse().getContentAsString(StandardCharsets.UTF_8);
-        Map<String, Object> moduleCountMap = JSON.parseObject(JSON.toJSONString(JSON.parseObject(moduleCountReturnData, ResultHolder.class).getData()), Map.class);
+        Map<?, ?> moduleCountMap = JSON.parseObject(JSON.toJSONString(JSON.parseObject(moduleCountReturnData, ResultHolder.class).getData()), Map.class);
         AtomicBoolean testPlanIsEmpty = new AtomicBoolean(true);
-        for (Map.Entry<String, Object> entry : moduleCountMap.entrySet()) {
+        for (Map.Entry<?, ?> entry : moduleCountMap.entrySet()) {
             long value = Long.parseLong(String.valueOf(entry.getValue()));
             if (value > 0) {
                 testPlanIsEmpty.set(false);
@@ -1646,7 +1647,7 @@ public class TestPlanControllerTests extends BaseTest {
         testPlanTableRequest.setType("ALL");
         MvcResult moduleCountResult = this.requestPostWithOkAndReturn(URL_POST_TEST_PLAN_MODULE_COUNT, testPlanTableRequest);
         String moduleCountReturnData = moduleCountResult.getResponse().getContentAsString(StandardCharsets.UTF_8);
-        Map<String, Object> moduleCountMap = JSON.parseObject(JSON.toJSONString(JSON.parseObject(moduleCountReturnData, ResultHolder.class).getData()), Map.class);
+        Map<?, ?> moduleCountMap = JSON.parseObject(JSON.toJSONString(JSON.parseObject(moduleCountReturnData, ResultHolder.class).getData()), Map.class);
         //反例：不写id
         updateRequest = new TestPlanUpdateRequest();
         this.requestPost(URL_POST_TEST_PLAN_UPDATE, updateRequest).andExpect(status().isBadRequest());
@@ -1898,7 +1899,7 @@ public class TestPlanControllerTests extends BaseTest {
         TestPlan copyGroup = testPlanMapper.selectByExample(testPlanExample).getFirst();
         Assertions.assertTrue(copyGroup != null);
         List<TestPlanResponse> copyChild = this.selectByGroupId(copyGroup.getId());
-        childs = childs.stream().filter(item -> !StringUtils.equalsIgnoreCase(item.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)).collect(Collectors.toList());
+        childs = childs.stream().filter(item -> !Strings.CI.equals(item.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)).collect(Collectors.toList());
         Assertions.assertTrue(copyChild.size() == childs.size());
 
 

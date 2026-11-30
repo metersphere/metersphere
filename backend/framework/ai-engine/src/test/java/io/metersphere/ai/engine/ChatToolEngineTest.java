@@ -10,9 +10,13 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.context.support.GenericApplicationContext;
+import reactor.core.publisher.Flux;
 
+import java.time.Duration;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -25,12 +29,20 @@ class ChatToolEngineTest {
             context.refresh();
             new ChatClientHolder(context);
 
-            String response = ChatToolEngine.builder("test-chat-tool-engine", new AIChatOptions())
+            ChatToolEngine.Builder builder = ChatToolEngine.builder("test-chat-tool-engine", new AIChatOptions())
+                    .system("system instructions")
                     .addMemory("default", "previous message")
-                    .prompt("new message")
-                    .execute();
+                    .addMemory("other", "other conversation message")
+                    .prompt("new message");
 
-            assertThat(response).contains("previous message");
+            assertThat(builder.executeStream().collectList().block(Duration.ofSeconds(5)))
+                    .containsExactly("streamed ", "reply");
+            assertThat(builder.prompt("follow-up").execute()).isEqualTo("""
+                    SYSTEM: system instructions
+                    USER: previous message
+                    USER: new message
+                    ASSISTANT: streamed reply
+                    USER: follow-up""");
         }
     }
 
@@ -44,10 +56,24 @@ class ChatToolEngineTest {
 
         @Override
         public ChatModel chatModel(AIChatOptions options) {
-            return prompt -> {
-                var message = new AssistantMessage(prompt.getSystemMessage().getText());
-                return new ChatResponse(List.of(new Generation(message)));
+            return new ChatModel() {
+                @Override
+                public ChatResponse call(Prompt prompt) {
+                    String messages = prompt.getInstructions().stream()
+                            .map(message -> message.getMessageType() + ": " + message.getText())
+                            .collect(Collectors.joining("\n"));
+                    return response(messages);
+                }
+
+                @Override
+                public Flux<ChatResponse> stream(Prompt prompt) {
+                    return Flux.just(response("streamed "), response("reply"));
+                }
             };
+        }
+
+        private ChatResponse response(String text) {
+            return new ChatResponse(List.of(new Generation(new AssistantMessage(text))));
         }
     }
 }

@@ -1,5 +1,6 @@
 package io.metersphere.bug.controller;
 
+import io.metersphere.bug.config.BugManagementTest;
 import io.metersphere.bug.domain.BugComment;
 import io.metersphere.bug.dto.request.BugCommentEditRequest;
 import io.metersphere.bug.dto.response.BugCommentDTO;
@@ -13,7 +14,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlConfig;
 import org.springframework.test.web.servlet.MvcResult;
@@ -23,7 +23,7 @@ import java.util.List;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(webEnvironment= SpringBootTest.WebEnvironment.RANDOM_PORT)
+@BugManagementTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class BugCommentControllerTests extends BaseTest {
