@@ -466,16 +466,16 @@ class TestResourcePoolControllerTests extends BaseTest {
         TestResourceDTO testResourceDTO;
         if (isPart) {
             testResourceDTO = JSON.parseObject(configuration, TestResourceDTO.class);
-            testResourceDTO.getNodesList().forEach(testResourceNodeDTO -> {
-                testResourceNodeDTO.setIp(host);
-                testResourceNodeDTO.setPort(port + "");
-            });
         } else {
             testResourceDTO = JSON.parseObject(configurationWidthOutOrgIds, TestResourceDTO.class);
         }
         if (noNode) {
             testResourceDTO = JSON.parseObject(configurationNoNode, TestResourceDTO.class);
         }
+        testResourceDTO.getNodesList().forEach(testResourceNodeDTO -> {
+            testResourceNodeDTO.setIp(host);
+            testResourceNodeDTO.setPort(port + "");
+        });
         testResourcePoolDTO.setTestResourceDTO(testResourceDTO);
     }
 

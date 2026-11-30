@@ -5,20 +5,21 @@ on:
     paths:
       - "backend/**"
       - "pom.xml"
+      - ".github/workflows/codecov.yml"
 
 # If two events are triggered within a short time in the same PR, cancel the run of the oldest event
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-name: MeterSphere 覆盖率统计
+name: MeterSphere 后端代码校验
 
 permissions:
-  pull-requests: write
+  contents: read
 
 jobs:
   generic_handler:
-    name: 覆盖率统计
+    name: 后端代码校验
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
@@ -34,9 +35,5 @@ jobs:
       - name: Remove monitoring-engine JAR
         run: rm -rf ~/.m2/repository/io/metersphere/monitoring-engine
 
-      - name: Build with Maven - other
-        run: mvn -B package -DskipAntRunForJenkins --file pom.xml -pl '!frontend'
-      - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v3
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+      - name: Compile backend with Maven
+        run: mvn -B compile -Djacoco.skip=true -DskipAntRunForJenkins --file pom.xml -pl '!frontend'

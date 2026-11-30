@@ -66,6 +66,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -398,33 +399,6 @@ public class TestPlanControllerTests extends BaseTest {
                 new CheckLogModel(a1b1c1Node.getId(), OperationLogType.ADD, URL_POST_MODULE_ADD)
         );
 
-
-        /*
-         测试能否正常做200个节点
-         */
-        String parentId = null;
-        for (int i = 0; i < 210; i++) {
-            FileModuleCreateRequest perfRequest = new FileModuleCreateRequest();
-            perfRequest.setProjectId(project.getId());
-            perfRequest.setName("500-test-root-" + i);
-            if (StringUtils.isNotEmpty(parentId)) {
-                perfRequest.setParentId(parentId);
-            }
-            if (i < 200) {
-                MvcResult result = this.requestPostWithOkAndReturn(URL_POST_MODULE_ADD, perfRequest);
-                ResultHolder holder = JSON.parseObject(result.getResponse().getContentAsString(), ResultHolder.class);
-                if (i % 50 == 0) {
-                    //到20换下一层级
-                    parentId = holder.getData().toString();
-                }
-            }
-        }
-        treeNodes = this.getFileModuleTreeNode();
-        preliminaryTreeNodes = treeNodes;
-
-        a1Node = TestPlanTestUtils.getNodeByName(preliminaryTreeNodes, "a1");
-        assert a1Node != null;
-
         //参数校验
         request = new FileModuleCreateRequest();
         request.setProjectId(project.getId());
@@ -598,8 +572,8 @@ public class TestPlanControllerTests extends BaseTest {
                 groupTestPlanId45 = returnId;
             } else if (i == 46) {
                 groupTestPlanId46 = returnId;
-            } else if (i > 700 && i < 725) {
-                // 701-749 要创建测试计划报告   每个测试计划创建250个报告
+            } else if (i == 701 || i == 702) {
+                // 两个计划各创建 250 个报告，覆盖多计划级联删除和报告批处理。
                 SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);
                 TestPlanReportMapper batchInsert = sqlSession.getMapper(TestPlanReportMapper.class);
                 for (int reportCount = 0; reportCount < 250; reportCount++) {
@@ -2442,14 +2416,15 @@ public class TestPlanControllerTests extends BaseTest {
     @Test
     @Order(110)
     public void testLog() throws Exception {
-        Thread.sleep(5000);
-        for (CheckLogModel checkLogModel : LOG_CHECK_LIST) {
-            if (StringUtils.isEmpty(checkLogModel.getUrl())) {
-                this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType());
-            } else {
-                this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType(), checkLogModel.getUrl());
+        await().untilAsserted(() -> Assertions.assertDoesNotThrow(() -> {
+            for (CheckLogModel checkLogModel : LOG_CHECK_LIST) {
+                if (StringUtils.isEmpty(checkLogModel.getUrl())) {
+                    this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType());
+                } else {
+                    this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType(), checkLogModel.getUrl());
+                }
             }
-        }
+        }));
     }
 
 

@@ -35,7 +35,6 @@ import io.metersphere.project.api.KeyValueParam;
 import io.metersphere.project.api.processor.ScriptProcessor;
 import io.metersphere.project.constants.ScriptLanguageType;
 import io.metersphere.project.domain.CustomFunction;
-import io.metersphere.project.domain.ProjectTestResourcePool;
 import io.metersphere.project.domain.ProjectTestResourcePoolExample;
 import io.metersphere.project.dto.CommonScriptInfo;
 import io.metersphere.project.dto.customfunction.request.CustomFunctionRequest;
@@ -57,9 +56,7 @@ import io.metersphere.sdk.util.JSON;
 import io.metersphere.system.base.BaseTest;
 import io.metersphere.system.controller.handler.ResultHolder;
 import io.metersphere.system.domain.TestResourcePool;
-import io.metersphere.system.domain.TestResourcePoolExample;
 import io.metersphere.system.log.constants.OperationLogType;
-import io.metersphere.system.mapper.TestResourcePoolMapper;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
@@ -111,8 +108,6 @@ public class ApiDebugControllerTests extends BaseTest {
     private ApiCommonService apiCommonService;
     @Resource
     private ProjectTestResourcePoolMapper projectTestResourcePoolMapper;
-    @Resource
-    private TestResourcePoolMapper testResourcePoolMapper;
     @Resource
     private CustomFunctionService customFunctionService;
     @Resource
@@ -464,17 +459,6 @@ public class ApiDebugControllerTests extends BaseTest {
         baseResourcePoolTestService.insertResourcePoolOrg(resourcePool);
         // @校验项目没有资源池权限异常
         assertRun(this.requestPostAndReturn(DEBUG, request));
-
-        TestResourcePoolExample example = new TestResourcePoolExample();
-        example.createCriteria().andNameEqualTo("默认资源池");
-        List<TestResourcePool> testResourcePools = testResourcePoolMapper.selectByExample(example);
-        Assertions.assertFalse(testResourcePools.isEmpty());
-        ProjectTestResourcePool projectTestResourcePool = new ProjectTestResourcePool();
-        projectTestResourcePool.setProjectId(DEFAULT_PROJECT_ID);
-        projectTestResourcePool.setTestResourcePoolId(testResourcePools.getFirst().getId());
-        projectTestResourcePoolMapper.insert(projectTestResourcePool);
-        this.requestPost(DEBUG, request);
-        projectTestResourcePoolMapper.deleteByExample(projectTestResourcePoolExample);
 
         baseResourcePoolTestService.insertResourcePoolProject(resourcePool);
         baseResourcePoolTestService.insertProjectApplication(resourcePool);

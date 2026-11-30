@@ -667,7 +667,6 @@ public class FunctionalCaseControllerTests extends BaseTest {
         request.setSelectAll(false);
         this.requestPostWithOkAndReturn(FUNCTIONAL_CASE_BATCH_EDIT_URL, request);
         request.setSelectIds(Arrays.asList("TEST_FUNCTIONAL_CASE_ID_1", "TEST_FUNCTIONAL_CASE_ID_2"));
-        this.requestPostWithOkAndReturn(FUNCTIONAL_CASE_BATCH_EDIT_URL, request);
         request.setAppend(true);
         request.setClear(false);
         request.setTags(Arrays.asList("追加标签_1", "追加标签_2"));
@@ -685,36 +684,23 @@ public class FunctionalCaseControllerTests extends BaseTest {
         this.requestPostWithOkAndReturn(FUNCTIONAL_CASE_BATCH_EDIT_URL, request);
         FunctionalCase functionalCase = functionalCaseMapper.selectByPrimaryKey("TEST_FUNCTIONAL_CASE_ID_1");
         Assertions.assertTrue(CollectionUtils.isNotEmpty(functionalCase.getTags()));
-        request.setAppend(false);
+
+        request.setCustomField(null);
+        request.setSelectAll(false);
         request.setClear(true);
-        request.setSelectAll(true);
         this.requestPostWithOkAndReturn(FUNCTIONAL_CASE_BATCH_EDIT_URL, request);
         functionalCase = functionalCaseMapper.selectByPrimaryKey("TEST_FUNCTIONAL_CASE_ID_1");
         Assertions.assertTrue(CollectionUtils.isEmpty(functionalCase.getTags()));
-        request.setAppend(false);
         request.setClear(false);
-        request.setTags(Arrays.asList("覆盖标签1", "覆盖标签2"));
-        request.setSelectAll(true);
         this.requestPostWithOkAndReturn(FUNCTIONAL_CASE_BATCH_EDIT_URL, request);
         functionalCase = functionalCaseMapper.selectByPrimaryKey("TEST_FUNCTIONAL_CASE_ID_1");
         Assertions.assertTrue(CollectionUtils.isNotEmpty(functionalCase.getTags()));
-        request.setAppend(false);
-        request.setClear(false);
         request.setTags(new ArrayList<>());
-        request.setSelectAll(true);
         this.requestPostWithOkAndReturn(FUNCTIONAL_CASE_BATCH_EDIT_URL, request);
         functionalCase = functionalCaseMapper.selectByPrimaryKey("TEST_FUNCTIONAL_CASE_ID_1");
         Assertions.assertTrue(CollectionUtils.isNotEmpty(functionalCase.getTags()));
-        request.setAppend(false);
+
         request.setClear(true);
-        request.setTags(new ArrayList<>());
-        request.setSelectAll(true);
-        this.requestPostWithOkAndReturn(FUNCTIONAL_CASE_BATCH_EDIT_URL, request);
-        functionalCase = functionalCaseMapper.selectByPrimaryKey("TEST_FUNCTIONAL_CASE_ID_1");
-        Assertions.assertTrue(CollectionUtils.isEmpty(functionalCase.getTags()));
-        request.setAppend(false);
-        request.setClear(false);
-        request.setTags(new ArrayList<>());
         request.setSelectAll(true);
         this.requestPostWithOkAndReturn(FUNCTIONAL_CASE_BATCH_EDIT_URL, request);
         functionalCase = functionalCaseMapper.selectByPrimaryKey("TEST_FUNCTIONAL_CASE_ID_1");

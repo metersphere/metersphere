@@ -11,19 +11,28 @@ import io.metersphere.plan.domain.TestPlanReportApiScenario;
 import io.metersphere.plan.mapper.TestPlanReportApiCaseMapper;
 import io.metersphere.plan.mapper.TestPlanReportApiScenarioMapper;
 import io.metersphere.sdk.constants.ExecStatus;
+import io.metersphere.sdk.constants.ResourcePoolTypeEnum;
 import io.metersphere.sdk.constants.SessionConstants;
 import io.metersphere.sdk.constants.TaskCenterResourceType;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.LogUtils;
 import io.metersphere.system.base.BaseTest;
 import io.metersphere.system.controller.handler.ResultHolder;
+import io.metersphere.system.domain.TestResourcePool;
+import io.metersphere.system.domain.TestResourcePoolBlob;
 import io.metersphere.sdk.dto.BaseCondition;
+import io.metersphere.system.dto.pool.TestResourceDTO;
+import io.metersphere.system.dto.pool.TestResourceNodeDTO;
 import io.metersphere.system.dto.table.TableBatchProcessDTO;
 import io.metersphere.system.dto.taskcenter.request.TaskCenterBatchRequest;
 import io.metersphere.system.dto.taskcenter.request.TaskCenterPageRequest;
+import io.metersphere.system.mapper.TestResourcePoolBlobMapper;
+import io.metersphere.system.mapper.TestResourcePoolMapper;
 import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.*;
+import org.mockserver.client.MockServerClient;
+import org.mockserver.verify.VerificationTimes;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +49,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.mockserver.model.HttpRequest.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -56,6 +66,8 @@ public class TestPlanTaskCenterControllerTests extends BaseTest {
     private final static String REAL_TIME_PROJECT_STOP = BASE_PATH + "project/stop";
     private final static String REAL_TIME_ORG_STOP = BASE_PATH + "org/stop";
     private final static String REAL_TIME_SYSTEM_STOP = BASE_PATH + "system/stop";
+    private static final String TASK_RUNNER_STOP = "/api/task/stop";
+    private static final String MOCK_POOL_ID = "plan-task-center-mock-pool";
 
     private static final ResultMatcher ERROR_REQUEST_MATCHER = status().is5xxServerError();
 
@@ -67,6 +79,12 @@ public class TestPlanTaskCenterControllerTests extends BaseTest {
     private TestPlanReportApiCaseMapper testPlanReportApiCaseMapper;
     @Resource
     private TestPlanReportApiScenarioMapper testPlanReportApiScenarioMapper;
+    @Resource
+    private TestResourcePoolMapper testResourcePoolMapper;
+    @Resource
+    private TestResourcePoolBlobMapper testResourcePoolBlobMapper;
+    @Resource
+    private MockServerClient mockServerClient;
     @Value("${embedded.mockserver.host}")
     private String host;
     @Value("${embedded.mockserver.port}")
@@ -166,6 +184,8 @@ public class TestPlanTaskCenterControllerTests extends BaseTest {
     @Test
     @Order(11)
     public void stop() throws Exception {
+        insertMockResourcePool();
+        mockPost(TASK_RUNNER_STOP, "");
         testInsertData();
         doStop("KEYWORD", REAL_TIME_PROJECT_STOP, false);
         doStop("FILTER", REAL_TIME_PROJECT_STOP, true);
@@ -173,13 +193,13 @@ public class TestPlanTaskCenterControllerTests extends BaseTest {
         doStop("FILTER", REAL_TIME_ORG_STOP, false);
         doStop("KEYWORD", REAL_TIME_SYSTEM_STOP, true);
         doStop("FILTER", REAL_TIME_SYSTEM_STOP, false);
-
+        mockServerClient.verify(request().withMethod("POST").withPath(TASK_RUNNER_STOP), VerificationTimes.atLeast(1));
     }
 
     @Test
     @Order(12)
     public void stopById() throws Exception {
-        mockPost("/api/stop", "");
+        mockPost(TASK_RUNNER_STOP, "");
         mockMvc.perform(MockMvcRequestBuilders.get("/task/center/plan/project/stop/test-plan-report-id-2")
                         .header(SessionConstants.HEADER_TOKEN, sessionId)
                         .header(SessionConstants.CSRF_TOKEN, csrfToken)
@@ -187,7 +207,6 @@ public class TestPlanTaskCenterControllerTests extends BaseTest {
                         .header(SessionConstants.CURRENT_ORGANIZATION, DEFAULT_ORGANIZATION_ID))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON)).andReturn();
-        mockPost("/api/stop", "");
         mockMvc.perform(MockMvcRequestBuilders.get("/task/center/plan/org/stop/test-plan-report-id-3")
                         .header(SessionConstants.HEADER_TOKEN, sessionId)
                         .header(SessionConstants.CSRF_TOKEN, csrfToken)
@@ -235,7 +254,6 @@ public class TestPlanTaskCenterControllerTests extends BaseTest {
         }
         request.setExcludeIds(List.of("test-plan-report-id-3", "test-plan-report-id-4"));
 
-        mockPost("/api/stop", "");
         mockMvc.perform(MockMvcRequestBuilders.post(url)
                 .header(SessionConstants.HEADER_TOKEN, sessionId)
                 .header(SessionConstants.CSRF_TOKEN, csrfToken)
@@ -243,6 +261,26 @@ public class TestPlanTaskCenterControllerTests extends BaseTest {
                 .header(SessionConstants.CURRENT_ORGANIZATION, DEFAULT_ORGANIZATION_ID)
                 .content(JSON.toJSONString(request))
                 .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk()).andReturn();
+    }
+
+    private void insertMockResourcePool() {
+        TestResourcePool pool = new TestResourcePool();
+        pool.setId(MOCK_POOL_ID);
+        pool.setName(MOCK_POOL_ID);
+        pool.setType(ResourcePoolTypeEnum.NODE.getName());
+        pool.setCreateTime(System.currentTimeMillis());
+        pool.setUpdateTime(pool.getCreateTime());
+        testResourcePoolMapper.insertSelective(pool);
+
+        TestResourceNodeDTO node = new TestResourceNodeDTO();
+        node.setIp(host);
+        node.setPort(String.valueOf(port));
+        TestResourceDTO resource = new TestResourceDTO();
+        resource.setNodesList(List.of(node));
+        TestResourcePoolBlob blob = new TestResourcePoolBlob();
+        blob.setId(MOCK_POOL_ID);
+        blob.setConfiguration(JSON.toJSONString(resource).getBytes(StandardCharsets.UTF_8));
+        testResourcePoolBlobMapper.insert(blob);
     }
 
     public void testInsertData() {
@@ -280,7 +318,7 @@ public class TestPlanTaskCenterControllerTests extends BaseTest {
             apiReport.setCreateUser("admin");
             apiReport.setUpdateUser("admin");
             apiReport.setUpdateTime(System.currentTimeMillis());
-            apiReport.setPoolId("100001100001");
+            apiReport.setPoolId(MOCK_POOL_ID);
             apiReport.setEnvironmentId("api-environment-id" + i);
             apiReport.setRunMode("api-run-mode" + i);
             apiReport.setPlan(true);
@@ -328,7 +366,7 @@ public class TestPlanTaskCenterControllerTests extends BaseTest {
                 scenarioReport.setStatus(ExecStatus.RUNNING.name());
             }
             scenarioReport.setUpdateTime(System.currentTimeMillis());
-            scenarioReport.setPoolId("100001100001");
+            scenarioReport.setPoolId(MOCK_POOL_ID);
             scenarioReport.setEnvironmentId("api-environment-id" + i);
             scenarioReport.setRunMode("api-run-mode" + i);
             scenarioReport.setTriggerMode("task-MANUAL");

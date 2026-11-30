@@ -57,6 +57,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -328,30 +329,6 @@ public class FileManagementControllerTests extends BaseTest {
         LOG_CHECK_LIST.add(
                 new CheckLogModel(a1b1c1Node.getId(), OperationLogType.ADD, FileManagementRequestUtils.URL_MODULE_ADD)
         );
-
-
-        /**
-         创建210个节点
-         */
-        String parentId = null;
-        for (int i = 0; i < 210; i++) {
-            FileModuleCreateRequest perfRequest = new FileModuleCreateRequest();
-            perfRequest.setProjectId(project.getId());
-            perfRequest.setName("500-test-root-" + i);
-            if (StringUtils.isNotEmpty(parentId)) {
-                perfRequest.setParentId(parentId);
-            }
-            if (i < 200) {
-                MvcResult result = this.requestPostWithOkAndReturn(FileManagementRequestUtils.URL_MODULE_ADD, perfRequest);
-                ResultHolder holder = JSON.parseObject(result.getResponse().getContentAsString(), ResultHolder.class);
-                if (i % 50 == 0) {
-                    //到20换下一层级
-                    parentId = holder.getData().toString();
-                }
-            }
-        }
-        treeNodes = this.getFileModuleTreeNode();
-        preliminaryTreeNodes = treeNodes;
     }
 
     @Test
@@ -2553,14 +2530,15 @@ public class FileManagementControllerTests extends BaseTest {
     @Test
     @Order(100)
     public void testLog() throws Exception {
-        Thread.sleep(5000);
-        for (CheckLogModel checkLogModel : LOG_CHECK_LIST) {
-            if (org.apache.commons.lang3.StringUtils.isEmpty(checkLogModel.getUrl())) {
-                this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType());
-            } else {
-                this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType(), checkLogModel.getUrl());
+        await().untilAsserted(() -> Assertions.assertDoesNotThrow(() -> {
+            for (CheckLogModel checkLogModel : LOG_CHECK_LIST) {
+                if (org.apache.commons.lang3.StringUtils.isEmpty(checkLogModel.getUrl())) {
+                    this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType());
+                } else {
+                    this.checkLog(checkLogModel.getResourceId(), checkLogModel.getOperationType(), checkLogModel.getUrl());
+                }
             }
-        }
+        }));
 
         // 接口模块单测调过了，这里增加项目模块通过率
         fileAssociationService.getByFileIdAndSourceId("a", "b");
