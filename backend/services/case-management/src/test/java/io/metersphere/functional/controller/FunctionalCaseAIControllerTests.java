@@ -1,6 +1,7 @@
 package io.metersphere.functional.controller;
 
 import io.metersphere.ai.engine.common.AIModelType;
+import io.metersphere.functional.config.CaseManagementTest;
 import io.metersphere.functional.dto.FunctionalCaseAIConfigDTO;
 import io.metersphere.functional.dto.FunctionalCaseAIDesignConfigDTO;
 import io.metersphere.functional.dto.FunctionalCaseAITemplateConfigDTO;
@@ -19,7 +20,6 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.util.Assert;
 
@@ -28,7 +28,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@CaseManagementTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @AutoConfigureMockMvc
 public class FunctionalCaseAIControllerTests extends BaseTest {

@@ -1,5 +1,6 @@
 package io.metersphere.functional.controller;
 
+import io.metersphere.functional.config.CaseManagementTest;
 import io.metersphere.functional.request.RelationshipAddRequest;
 import io.metersphere.functional.request.RelationshipDeleteRequest;
 import io.metersphere.functional.request.RelationshipPageRequest;
@@ -10,7 +11,6 @@ import io.metersphere.system.controller.handler.ResultHolder;
 import io.metersphere.system.controller.handler.result.MsHttpResultCode;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlConfig;
 import org.springframework.test.web.servlet.MvcResult;
@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@CaseManagementTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @AutoConfigureMockMvc
 public class FunctionalCaseRelationshipControllerTests extends BaseTest {

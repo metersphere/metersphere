@@ -5,7 +5,7 @@ import io.metersphere.ai.engine.holder.ChatClientHolder;
 import io.metersphere.sdk.util.LogUtils;
 import lombok.Getter;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.PromptChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.*;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -293,7 +293,7 @@ public class ChatToolEngine {
 
                 if (chatMemory != null) {
                     request = request.advisors(advisors -> advisors
-                            .advisors(PromptChatMemoryAdvisor.builder(chatMemory).build())
+                            .advisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                             .param(ChatMemory.CONVERSATION_ID, DEFAULT_CONVERSATION_ID));
                 }
 

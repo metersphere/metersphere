@@ -1,5 +1,6 @@
 package io.metersphere.bug.controller;
 
+import io.metersphere.bug.config.BugManagementTest;
 import io.metersphere.bug.dto.request.BugDeleteFileRequest;
 import io.metersphere.bug.dto.request.BugFileSourceRequest;
 import io.metersphere.bug.dto.request.BugFileTransferRequest;
@@ -16,7 +17,6 @@ import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.jdbc.Sql;
@@ -32,7 +32,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(webEnvironment= SpringBootTest.WebEnvironment.RANDOM_PORT)
+@BugManagementTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class BugAttachmentControllerTests extends BaseTest {

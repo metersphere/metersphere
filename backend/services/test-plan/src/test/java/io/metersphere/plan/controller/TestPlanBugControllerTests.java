@@ -1,5 +1,6 @@
 package io.metersphere.plan.controller;
 
+import io.metersphere.plan.config.TestPlanTest;
 import io.metersphere.plan.dto.request.TestPlanBugPageRequest;
 import io.metersphere.plan.dto.response.TestPlanBugPageResponse;
 import io.metersphere.plan.service.TestPlanBugService;
@@ -10,10 +11,9 @@ import io.metersphere.system.base.BaseTest;
 import io.metersphere.system.controller.handler.ResultHolder;
 import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlConfig;
 import org.springframework.test.web.servlet.MvcResult;
@@ -24,7 +24,7 @@ import java.util.Map;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(webEnvironment= SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestPlanTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class TestPlanBugControllerTests extends BaseTest {
@@ -47,7 +47,7 @@ public class TestPlanBugControllerTests extends BaseTest {
 		request.setProjectId("100001100001");
 		request.setCurrent(1);
 		request.setPageSize(10);
-		request.setKeyword("oasis");
+		request.initKeyword("oasis");
 		MvcResult mvcResult = this.requestPostWithOkAndReturn(TEST_PLAN_BUG_PAGE, request);
 		// 获取返回值
 		String returnData = mvcResult.getResponse().getContentAsString(StandardCharsets.UTF_8);
@@ -63,10 +63,10 @@ public class TestPlanBugControllerTests extends BaseTest {
 		Assertions.assertTrue(JSON.parseArray(JSON.toJSONString(pageData.getList())).size() <= request.getPageSize());
 		// 返回值中取出第一条数据, 并判断是否包含关键字default
 		TestPlanBugPageResponse bug = JSON.parseArray(JSON.toJSONString(pageData.getList()), TestPlanBugPageResponse.class).getFirst();
-		Assertions.assertTrue(StringUtils.contains(bug.getTitle(), request.getKeyword())
-				|| StringUtils.contains(bug.getNum(), request.getKeyword()));
+		Assertions.assertTrue(Strings.CS.contains(bug.getTitle(), request.getKeyword())
+				|| Strings.CS.contains(bug.getNum(), request.getKeyword()));
 		// 数据为空
-		request.setKeyword("oasis-1");
+		request.initKeyword("oasis-1");
 		request.setSort(Map.of("b.create_time", "asc"));
 		this.requestPost(TEST_PLAN_BUG_PAGE, request);
 	}

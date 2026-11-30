@@ -6,6 +6,7 @@ import io.metersphere.api.domain.ApiScenarioReport;
 import io.metersphere.api.domain.ApiTestCaseRecord;
 import io.metersphere.api.service.definition.ApiReportService;
 import io.metersphere.api.service.scenario.ApiScenarioReportService;
+import io.metersphere.plan.config.TestPlanTest;
 import io.metersphere.plan.domain.TestPlanReportApiCase;
 import io.metersphere.plan.domain.TestPlanReportApiScenario;
 import io.metersphere.plan.mapper.TestPlanReportApiCaseMapper;
@@ -35,7 +36,6 @@ import org.mockserver.client.MockServerClient;
 import org.mockserver.verify.VerificationTimes;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlConfig;
@@ -54,7 +54,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestPlanTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @AutoConfigureMockMvc
 public class TestPlanTaskCenterControllerTests extends BaseTest {

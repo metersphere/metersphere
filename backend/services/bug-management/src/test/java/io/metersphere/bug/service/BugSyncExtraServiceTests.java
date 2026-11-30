@@ -1,5 +1,6 @@
 package io.metersphere.bug.service;
 
+import io.metersphere.bug.config.BugManagementTest;
 import io.metersphere.bug.dto.response.BugFileDTO;
 import io.metersphere.plugin.platform.spi.Platform;
 import io.metersphere.sdk.exception.MSException;
@@ -14,10 +15,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.mockito.Mockito;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlConfig;
 
@@ -29,14 +29,14 @@ import java.util.function.Consumer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@SpringBootTest(webEnvironment= SpringBootTest.WebEnvironment.RANDOM_PORT)
+@BugManagementTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class BugSyncExtraServiceTests extends BaseTest {
 
     @Resource
     Platform platform;
-    @MockBean
+    @MockitoBean
     MinioRepository minioMock;
     @Resource
     private BugAttachmentService bugAttachmentService;
