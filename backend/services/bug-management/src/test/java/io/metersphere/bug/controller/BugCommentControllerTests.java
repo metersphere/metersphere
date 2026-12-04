@@ -11,7 +11,7 @@ import io.metersphere.system.controller.handler.ResultHolder;
 import io.metersphere.system.notice.constants.NoticeConstants;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.context.jdbc.Sql;
@@ -45,10 +45,10 @@ public class BugCommentControllerTests extends BaseTest {
         ResultHolder resultHolder = JSON.parseObject(sortData, ResultHolder.class);
         List<BugCommentDTO> comments = JSON.parseArray(JSON.toJSONString(resultHolder.getData()), BugCommentDTO.class);
         Assertions.assertTrue(CollectionUtils.isNotEmpty(comments));
-        Assertions.assertTrue(StringUtils.equals("default-bug-comment-id-3", comments.getFirst().getId()));
+        Assertions.assertTrue(Strings.CS.equals("default-bug-comment-id-3", comments.getFirst().getId()));
         // 第二条评论的子评论不为空且ID为default-bug-comment-id-2
         Assertions.assertTrue(CollectionUtils.isNotEmpty(comments.get(1).getChildComments()) &&
-                StringUtils.equals("default-bug-comment-id-2", comments.get(1).getChildComments().getFirst().getId()));
+                Strings.CS.equals("default-bug-comment-id-2", comments.get(1).getChildComments().getFirst().getId()));
     }
 
     @Test
@@ -72,7 +72,7 @@ public class BugCommentControllerTests extends BaseTest {
         request.setEvent(NoticeConstants.Event.COMMENT);
         BugComment bugComment = saveOrUpdateComment(request, false);
         BugComment comment = bugCommentMapper.selectByPrimaryKey(bugComment.getId());
-        Assertions.assertTrue(StringUtils.equals(comment.getContent(), "This is a comment test!"));
+        Assertions.assertTrue(Strings.CS.equals(comment.getContent(), "This is a comment test!"));
     }
 
     @Test
@@ -117,7 +117,7 @@ public class BugCommentControllerTests extends BaseTest {
         request.setEvent(NoticeConstants.Event.AT);
         BugComment bugComment = saveOrUpdateComment(request, false);
         BugComment comment = bugCommentMapper.selectByPrimaryKey(bugComment.getId());
-        Assertions.assertTrue(StringUtils.equals(comment.getContent(), "This is a at comment test!"));
+        Assertions.assertTrue(Strings.CS.equals(comment.getContent(), "This is a at comment test!"));
     }
 
     @Test
@@ -132,7 +132,7 @@ public class BugCommentControllerTests extends BaseTest {
         request.setEvent(NoticeConstants.Event.REPLY);
         BugComment bugComment = saveOrUpdateComment(request, false);
         BugComment comment = bugCommentMapper.selectByPrimaryKey(bugComment.getId());
-        Assertions.assertTrue(StringUtils.equals(comment.getContent(), "This is a reply comment test!"));
+        Assertions.assertTrue(Strings.CS.equals(comment.getContent(), "This is a reply comment test!"));
     }
 
     @Test
@@ -148,7 +148,7 @@ public class BugCommentControllerTests extends BaseTest {
         request.setEvent(NoticeConstants.Event.REPLY);
         BugComment bugComment = saveOrUpdateComment(request, false);
         BugComment comment = bugCommentMapper.selectByPrimaryKey(bugComment.getId());
-        Assertions.assertTrue(StringUtils.equals(comment.getContent(), "This is a reply && at comment test!"));
+        Assertions.assertTrue(Strings.CS.equals(comment.getContent(), "This is a reply && at comment test!"));
         // 评论并回复用户, @当前回复人
         request.setNotifier(String.join(";", "oasis-user-id", "oasis-user-id2"));
         saveOrUpdateComment(request, false);
@@ -165,7 +165,7 @@ public class BugCommentControllerTests extends BaseTest {
         request.setEvent(NoticeConstants.Event.COMMENT);
         BugComment bugComment = saveOrUpdateComment(request, true);
         BugComment comment = bugCommentMapper.selectByPrimaryKey(bugComment.getId());
-        Assertions.assertTrue(StringUtils.equals(comment.getContent(), "This is a comment test!"));
+        Assertions.assertTrue(Strings.CS.equals(comment.getContent(), "This is a comment test!"));
     }
 
     @Test
@@ -181,7 +181,7 @@ public class BugCommentControllerTests extends BaseTest {
         request.setEvent(NoticeConstants.Event.REPLY);
         BugComment bugComment = saveOrUpdateComment(request, true);
         BugComment comment = bugCommentMapper.selectByPrimaryKey(bugComment.getId());
-        Assertions.assertTrue(StringUtils.equals(comment.getContent(), "This is a comment && reply test!"));
+        Assertions.assertTrue(Strings.CS.equals(comment.getContent(), "This is a comment && reply test!"));
     }
 
     @Test
@@ -196,7 +196,7 @@ public class BugCommentControllerTests extends BaseTest {
         request.setEvent(NoticeConstants.Event.AT);
         BugComment bugComment = saveOrUpdateComment(request, true);
         BugComment comment = bugCommentMapper.selectByPrimaryKey(bugComment.getId());
-        Assertions.assertTrue(StringUtils.equals(comment.getContent(), "This is a comment && at test!"));
+        Assertions.assertTrue(Strings.CS.equals(comment.getContent(), "This is a comment && at test!"));
     }
 
     @Test
@@ -213,7 +213,7 @@ public class BugCommentControllerTests extends BaseTest {
         // 删除非当前评论人的评论
         this.requestGet(BUG_COMMENT_DELETE + "/default-bug-comment-id-5");
         BugComment comment2 = bugCommentMapper.selectByPrimaryKey("default-bug-comment-id-5");
-        Assertions.assertTrue(StringUtils.equals(comment2.getId(), "default-bug-comment-id-5"));
+        Assertions.assertTrue(Strings.CS.equals(comment2.getId(), "default-bug-comment-id-5"));
     }
 
     @Test

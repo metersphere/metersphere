@@ -20,6 +20,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,7 +66,7 @@ public class BaseUserRoleService {
 
         // 过滤该用户组级别的菜单，例如系统级别 (管理员返回所有权限位)
         permissionDefinition = permissionDefinition.stream()
-                .filter(item -> StringUtils.equals(item.getType(), userRole.getType()) || StringUtils.equals(userRole.getId(), InternalUserRole.ADMIN.getValue()))
+                .filter(item -> Strings.CS.equals(item.getType(), userRole.getType()) || Strings.CS.equals(userRole.getId(), InternalUserRole.ADMIN.getValue()))
                 .sorted(Comparator.comparing(PermissionDefinitionItem::getOrder))
 
 
@@ -91,7 +92,7 @@ public class BaseUserRoleService {
                         p.setName(translateDefaultPermissionName(p));
                     }
                     // 管理员默认勾选全部二级权限位
-                    if (permissionIds.contains(p.getId()) || StringUtils.equals(userRole.getId(), InternalUserRole.ADMIN.getValue())) {
+                    if (permissionIds.contains(p.getId()) || Strings.CS.equals(userRole.getId(), InternalUserRole.ADMIN.getValue())) {
                         p.setEnable(true);
                     } else {
                         // 如果权限有未勾选，则二级菜单设置为未勾选
@@ -146,7 +147,7 @@ public class BaseUserRoleService {
         userRole.setCreateTime(System.currentTimeMillis());
         userRole.setUpdateTime(System.currentTimeMillis());
         userRoleMapper.insert(userRole);
-        if (StringUtils.equals(userRole.getType(), UserRoleType.PROJECT.name())) {
+        if (Strings.CS.equals(userRole.getType(), UserRoleType.PROJECT.name())) {
             // 项目级别用户组, 初始化基本信息权限
             UserRolePermission initPermission = new UserRolePermission();
             initPermission.setId(IDGenerator.nextStr());
@@ -202,7 +203,7 @@ public class BaseUserRoleService {
     }
 
     public void checkAdminUserRole(UserRole userRole) {
-        if (StringUtils.equalsAny(userRole.getId(), InternalUserRole.ADMIN.getValue(),
+        if (Strings.CS.equalsAny(userRole.getId(), InternalUserRole.ADMIN.getValue(),
                 InternalUserRole.ORG_ADMIN.getValue(), InternalUserRole.PROJECT_ADMIN.getValue())) {
             throw new MSException(ADMIN_USER_ROLE_PERMISSION);
         }
@@ -212,7 +213,7 @@ public class BaseUserRoleService {
      * 校验是否是全局用户组，是全局抛异常
      */
     public void checkGlobalUserRole(UserRole userRole) {
-        if (StringUtils.equals(userRole.getScopeId(), UserRoleEnum.GLOBAL.toString())) {
+        if (Strings.CS.equals(userRole.getScopeId(), UserRoleEnum.GLOBAL.toString())) {
             throw new MSException(NO_GLOBAL_USER_ROLE_PERMISSION);
         }
     }
@@ -265,7 +266,7 @@ public class BaseUserRoleService {
         List<UserRoleRelation> addRelations = new ArrayList<>();
         userRoleRelationMap.forEach((groupId, relations) -> {
             // 如果当前用户组只有一个用户，并且就是要删除的用户组，则添加组织成员等默认用户组
-            if (relations.size() == 1 && StringUtils.equals(relations.getFirst().getRoleId(), roleId)) {
+            if (relations.size() == 1 && Strings.CS.equals(relations.getFirst().getRoleId(), roleId)) {
                 UserRoleRelation relation = new UserRoleRelation();
                 relation.setId(IDGenerator.nextStr());
                 relation.setUserId(relations.getFirst().getUserId());

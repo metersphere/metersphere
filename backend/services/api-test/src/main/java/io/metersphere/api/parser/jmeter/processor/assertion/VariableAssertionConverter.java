@@ -9,6 +9,7 @@ import io.metersphere.sdk.constants.MsAssertionCondition;
 import io.metersphere.sdk.dto.api.result.ResponseAssertionResult;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.text.StringEscapeUtils;
 import org.apache.jmeter.assertions.JSR223Assertion;
 import org.apache.jorphan.collections.HashTree;
@@ -69,7 +70,7 @@ public class VariableAssertionConverter extends AssertionConverter<MsVariableAss
         return StringUtils.isNotBlank(variableAssertionItem.getVariableName())
                 && StringUtils.isNotBlank(variableAssertionItem.getCondition())
                 && BooleanUtils.isTrue(variableAssertionItem.getEnable())
-                && !StringUtils.equals(variableAssertionItem.getCondition(), MsAssertionCondition.UNCHECK.name());
+                && !Strings.CS.equals(variableAssertionItem.getCondition(), MsAssertionCondition.UNCHECK.name());
     }
 
     private static String parse2BeanshellJSR233Script(MsVariableAssertion.VariableAssertionItem variableAssertionItem) {

@@ -9,7 +9,7 @@ import io.metersphere.system.base.BaseTest;
 import io.metersphere.system.controller.handler.ResultHolder;
 import io.metersphere.system.dto.request.UserInviteRequest;
 import io.metersphere.system.utils.Pager;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -69,9 +69,9 @@ public class ProjectMemberControllerTests extends BaseTest {
         Assertions.assertTrue(JSON.parseArray(JSON.toJSONString(pageData.getList())).size() <= request.getPageSize());
         // 返回值中取出第一条数据, 并判断name, email, phone是否包含关键字default
         ProjectUserDTO projectUserDTO = JSON.parseArray(JSON.toJSONString(pageData.getList()), ProjectUserDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(projectUserDTO.getName(), request.getKeyword())
-                || StringUtils.contains(projectUserDTO.getEmail(), request.getKeyword())
-                || StringUtils.contains(projectUserDTO.getPhone(), request.getKeyword()));
+        Assertions.assertTrue(Strings.CS.contains(projectUserDTO.getName(), request.getKeyword())
+                || Strings.CS.contains(projectUserDTO.getEmail(), request.getKeyword())
+                || Strings.CS.contains(projectUserDTO.getPhone(), request.getKeyword()));
         // 权限校验
         request.setProjectId(DEFAULT_PROJECT_ID);
         requestPostPermissionTest(PermissionConstants.PROJECT_USER_READ, LIST_MEMBER, request);

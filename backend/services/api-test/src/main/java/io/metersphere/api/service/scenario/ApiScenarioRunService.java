@@ -46,6 +46,7 @@ import org.apache.commons.collections.MapUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -374,14 +375,14 @@ public class ApiScenarioRunService {
      * @return
      */
     public String getEnvId(ApiRunModeConfigDTO runModeConfig, String caseEnvId) {
-        if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || StringUtils.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
+        if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || Strings.CS.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
             return caseEnvId;
         }
         return runModeConfig.getEnvironmentId();
     }
 
     public boolean getEnvGroup(ApiRunModeConfigDTO runModeConfig, boolean group) {
-        if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || StringUtils.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
+        if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || Strings.CS.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
             return group;
         }
         return runModeConfig.getGrouped();
@@ -604,7 +605,7 @@ public class ApiScenarioRunService {
 
     public String getEnvId(GetRunScriptRequest request, String caseEnvId) {
         ApiRunModeConfigDTO runModeConfig = request.getRunModeConfig();
-        if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || StringUtils.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
+        if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || Strings.CS.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
             return caseEnvId;
         }
         return runModeConfig.getEnvironmentId();
@@ -787,7 +788,7 @@ public class ApiScenarioRunService {
      * @return
      */
     private boolean hasStepDetail(String stepType) {
-        return !StringUtils.equals(stepType, ApiScenarioStepRefType.REF.name())
+        return !Strings.CS.equals(stepType, ApiScenarioStepRefType.REF.name())
                 || apiScenarioService.isApi(stepType);
     }
 

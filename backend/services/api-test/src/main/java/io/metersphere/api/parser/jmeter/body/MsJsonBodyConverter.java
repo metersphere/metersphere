@@ -6,6 +6,7 @@ import io.metersphere.plugin.api.dto.ParameterConfig;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.LogUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.protocol.http.sampler.HTTPSamplerProxy;
 import org.springframework.http.MediaType;
 
@@ -43,7 +44,7 @@ public class MsJsonBodyConverter extends MsBodyConverter<JsonBody> {
         if (StringUtils.isNotEmpty(jsonStr)) {
             String value = StringUtils.chomp(jsonStr.trim());
             try {
-                if (StringUtils.startsWith(value, "[") && StringUtils.endsWith(value, "]")) {
+                if (Strings.CS.startsWith(value, "[") && Strings.CS.endsWith(value, "]")) {
                     List list = JSON.parseArray(jsonStr);
                     parseMock(list);
                     return replaceMockComma(JSON.toJSONString(list));
@@ -133,7 +134,7 @@ public class MsJsonBodyConverter extends MsBodyConverter<JsonBody> {
         Matcher matcher = regex.matcher(text);
         while (matcher.find()) {
             String group = matcher.group();
-            if (StringUtils.contains(group, ",")) {
+            if (Strings.CS.contains(group, ",")) {
                 text = text.replace(group, group.replace(",", "\\,"));
             }
         }
@@ -148,7 +149,7 @@ public class MsJsonBodyConverter extends MsBodyConverter<JsonBody> {
      * @return
      */
     public static String buildFunctionCallString(String input) {
-        if (!StringUtils.startsWith(input, "@")) {
+        if (!Strings.CS.startsWith(input, "@")) {
             return input;
         }
         return String.format("${%s(%s)}", MockFunction.KEY, input);

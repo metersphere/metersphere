@@ -69,6 +69,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -185,7 +186,7 @@ public class ApiScenarioDataTransferService {
         try {
             assert parser != null;
             parseResult = parser.parse(file.getInputStream(), request);
-            if (StringUtils.equalsIgnoreCase(request.getType(), ApiImportPlatform.Har.name())) {
+            if (Strings.CI.equals(request.getType(), ApiImportPlatform.Har.name())) {
                 // har文件里的所有请求都会导入场景中。场景的名称为文件名
                 if (CollectionUtils.isNotEmpty(parseResult.getImportScenarioList())) {
                     parseResult.getImportScenarioList().forEach(t -> t.setName(Objects.requireNonNull(file.getOriginalFilename()).substring(0, file.getOriginalFilename().lastIndexOf("."))));
@@ -708,7 +709,7 @@ public class ApiScenarioDataTransferService {
         List<ApiScenarioImportDetail> importScenarios = parseResult.getImportScenarioList();
         for (ApiScenarioImportDetail importScenario : importScenarios) {
             //处理模块
-            if (StringUtils.equalsIgnoreCase(moduleId, ModuleConstants.DEFAULT_NODE_ID)) {
+            if (Strings.CI.equals(moduleId, ModuleConstants.DEFAULT_NODE_ID)) {
                 importScenario.setModuleId(ModuleConstants.DEFAULT_NODE_ID);
                 importScenario.setModulePath(moduleIdPathMap.get(ModuleConstants.DEFAULT_NODE_ID));
             } else {
@@ -730,7 +731,7 @@ public class ApiScenarioDataTransferService {
         //检查重复的场景（模块+名称）
         Map<String, List<ApiScenarioImportDetail>> modulePathScenario = importScenarios.stream().collect(Collectors.groupingBy(ApiScenarioImportDetail::getModulePath));
         modulePathScenario.forEach((modulePath, scenarios) -> {
-            if (!StringUtils.startsWith(modulePath, "/")) {
+            if (!Strings.CS.startsWith(modulePath, "/")) {
                 modulePath = "/" + modulePath;
             }
             if (modulePathMap.containsKey(modulePath)) {
@@ -772,21 +773,21 @@ public class ApiScenarioDataTransferService {
                     if (CollectionUtils.isNotEmpty(item.getChildren())) {
                         children.addAll(item.getChildren());
                     }
-                    if (StringUtils.equalsIgnoreCase(item.getStepType(), ApiScenarioStepType.API.name())) {
+                    if (Strings.CI.equals(item.getStepType(), ApiScenarioStepType.API.name())) {
                         ApiDefinitionDetail apiDetail = replaceScenarioResource.getApi(item.getResourceId());
                         if (apiDetail != null) {
                             item.setResourceId(apiDetail.getId());
                             item.setProjectId(importScenario.getProjectId());
                             item.setOriginProjectId(apiDetail.getProjectId());
                         }
-                    } else if (StringUtils.equalsIgnoreCase(item.getStepType(), ApiScenarioStepType.API_CASE.name())) {
+                    } else if (Strings.CI.equals(item.getStepType(), ApiScenarioStepType.API_CASE.name())) {
                         ApiTestCaseDTO newData = replaceScenarioResource.getApiCase(item.getResourceId());
                         if (newData != null) {
                             item.setResourceId(newData.getId());
                             item.setProjectId(importScenario.getProjectId());
                             item.setOriginProjectId(newData.getProjectId());
                         }
-                    } else if (StringUtils.equalsIgnoreCase(item.getStepType(), ApiScenarioStepType.API_SCENARIO.name())) {
+                    } else if (Strings.CI.equals(item.getStepType(), ApiScenarioStepType.API_SCENARIO.name())) {
                         ApiScenarioImportDetail newData = replaceScenarioResource.getApiScenario(item.getResourceId());
                         if (newData != null) {
                             item.setResourceId(newData.getId());
@@ -807,21 +808,21 @@ public class ApiScenarioDataTransferService {
                     if (CollectionUtils.isNotEmpty(item.getChildren())) {
                         children.addAll(item.getChildren());
                     }
-                    if (StringUtils.equalsIgnoreCase(item.getStepType(), ApiScenarioStepType.API.name())) {
+                    if (Strings.CI.equals(item.getStepType(), ApiScenarioStepType.API.name())) {
                         ApiDefinitionDetail apiDetail = replaceScenarioResource.getApi(item.getResourceId());
                         if (apiDetail != null) {
                             item.setResourceId(apiDetail.getId());
                             item.setProjectId(updateScenario.getProjectId());
                             item.setOriginProjectId(apiDetail.getProjectId());
                         }
-                    } else if (StringUtils.equalsIgnoreCase(item.getStepType(), ApiScenarioStepType.API_CASE.name())) {
+                    } else if (Strings.CI.equals(item.getStepType(), ApiScenarioStepType.API_CASE.name())) {
                         ApiTestCaseDTO newData = replaceScenarioResource.getApiCase(item.getResourceId());
                         if (newData != null) {
                             item.setResourceId(newData.getId());
                             item.setProjectId(updateScenario.getProjectId());
                             item.setOriginProjectId(newData.getProjectId());
                         }
-                    } else if (StringUtils.equalsIgnoreCase(item.getStepType(), ApiScenarioStepType.API_SCENARIO.name())) {
+                    } else if (Strings.CI.equals(item.getStepType(), ApiScenarioStepType.API_SCENARIO.name())) {
                         ApiScenarioImportDetail newData = replaceScenarioResource.getApiScenario(item.getResourceId());
                         if (newData != null) {
                             item.setResourceId(newData.getId());
@@ -854,7 +855,7 @@ public class ApiScenarioDataTransferService {
                 //  如果没有权限，需要在当前项目进行校验
                 Project targetProject = projectMapper.selectByPrimaryKey(targetProjectId);
                 // 项目不存在或者项目和当前项目不在统一组织下，需要在当前项目进行校验。场景不能跨项目关联
-                if (targetProject == null || !StringUtils.equals(targetProject.getOrganizationId(), project.getOrganizationId())) {
+                if (targetProject == null || !Strings.CS.equals(targetProject.getOrganizationId(), project.getOrganizationId())) {
                     targetProjectId = projectId;
                 } else if (!permissionCheckService.userHasSourcePermission(operator, targetProjectId, PermissionConstants.PROJECT_API_DEFINITION_ADD, UserRoleType.PROJECT.name())) {
                     targetProjectId = projectId;
@@ -872,7 +873,7 @@ public class ApiScenarioDataTransferService {
                 //  如果没有权限，需要在当前项目进行校验
                 Project targetProject = projectMapper.selectByPrimaryKey(targetProjectId);
                 // 项目不存在或者项目和当前项目不在统一组织下，需要在当前项目进行校验。场景不能跨项目关联
-                if (targetProject == null || !StringUtils.equals(targetProject.getOrganizationId(), project.getOrganizationId())) {
+                if (targetProject == null || !Strings.CS.equals(targetProject.getOrganizationId(), project.getOrganizationId())) {
                     targetProjectId = projectId;
                 } else if (!permissionCheckService.userHasSourcePermission(operator, targetProjectId, PermissionConstants.PROJECT_API_DEFINITION_ADD, UserRoleType.PROJECT.name())) {
                     targetProjectId = projectId;
@@ -890,7 +891,7 @@ public class ApiScenarioDataTransferService {
                 //  如果没有权限，需要在当前项目进行校验
                 Project targetProject = projectMapper.selectByPrimaryKey(targetProjectId);
                 // 项目不存在或者项目和当前项目不在统一组织下，需要在当前项目进行校验。场景不能跨项目关联
-                if (targetProject == null || !StringUtils.equals(targetProject.getOrganizationId(), project.getOrganizationId())) {
+                if (targetProject == null || !Strings.CS.equals(targetProject.getOrganizationId(), project.getOrganizationId())) {
                     targetProjectId = projectId;
                 } else if (!permissionCheckService.userHasSourcePermission(operator, targetProjectId, PermissionConstants.PROJECT_API_DEFINITION_ADD, UserRoleType.PROJECT.name())) {
                     targetProjectId = projectId;
@@ -939,14 +940,14 @@ public class ApiScenarioDataTransferService {
                     List<BaseTreeNode> apiModules = apiDefinitionImportService.buildTreeData(projectInsertApiEntry.getKey(), null);
                     Map<String, BaseTreeNode> modulePathMap = apiModules.stream().collect(Collectors.toMap(BaseTreeNode::getPath, k -> k, (k1, k2) -> k1));
                     for (ApiDefinitionDetail apiDefinitionDetail : projectInsertApiEntry.getValue()) {
-                        if (StringUtils.isBlank(apiDefinitionDetail.getModulePath()) || StringUtils.equals(apiDefinitionDetail.getModulePath().trim(), "/")) {
+                        if (StringUtils.isBlank(apiDefinitionDetail.getModulePath()) || Strings.CS.equals(apiDefinitionDetail.getModulePath().trim(), "/")) {
                             apiDefinitionDetail.setModuleId(ModuleConstants.DEFAULT_NODE_ID);
                             apiDefinitionDetail.setModulePath(Translator.get("api_unplanned_request"));
                         } else {
-                            if (!StringUtils.startsWith(apiDefinitionDetail.getModulePath(), "/")) {
+                            if (!Strings.CS.startsWith(apiDefinitionDetail.getModulePath(), "/")) {
                                 apiDefinitionDetail.setModulePath("/" + apiDefinitionDetail.getModulePath());
                             }
-                            if (StringUtils.endsWith(apiDefinitionDetail.getModulePath(), "/")) {
+                            if (Strings.CS.endsWith(apiDefinitionDetail.getModulePath(), "/")) {
                                 apiDefinitionDetail.setModulePath(apiDefinitionDetail.getModulePath().substring(0, apiDefinitionDetail.getModulePath().length() - 1));
                             }
                             List<BaseTreeNode> insertModuleList = TreeNodeParseUtils.getInsertNodeByPath(modulePathMap, apiDefinitionDetail.getModulePath());
@@ -985,7 +986,7 @@ public class ApiScenarioDataTransferService {
                                     protocol, testCaseList.getFirst().getMethod(), testCaseList.getFirst().getPath(),
                                     testCaseList.getFirst().getModulePath(), testCaseList.getFirst().getApiDefinitionName(), existenceApiDefinitionList);
 
-                            if (existenceApi == null && !StringUtils.equalsIgnoreCase(targetProjectId, projectId)) {
+                            if (existenceApi == null && !Strings.CI.equals(targetProjectId, projectId)) {
                                 //  如果用例所在项目与当前导入项目不同，且在原项目中不存在时，判断是否在当前项目中存在
                                 existenceApi = ApiScenarioImportUtils.isApiExistence(
                                         protocol, testCaseList.getFirst().getMethod(), testCaseList.getFirst().getPath(),
@@ -1060,7 +1061,7 @@ public class ApiScenarioDataTransferService {
                 String targetProjectId = entry.getKey();
                 Map<String, BaseTreeNode> modulePathMap;
                 Map<String, String> moduleIdPathMap;
-                if (!StringUtils.equalsIgnoreCase(targetProjectId, projectId)) {
+                if (!Strings.CI.equals(targetProjectId, projectId)) {
                     List<BaseTreeNode> apiScenarioModules = apiScenarioModuleService.getImportTreeNodeList(targetProjectId);
                     moduleIdPathMap = apiScenarioModules.stream().collect(Collectors.toMap(BaseTreeNode::getId, BaseTreeNode::getPath));
                     modulePathMap = apiScenarioModules.stream().collect(Collectors.toMap(BaseTreeNode::getPath, k -> k, (k1, k2) -> k1));
@@ -1075,14 +1076,14 @@ public class ApiScenarioDataTransferService {
 
                 for (ApiScenarioImportDetail importScenario : importScenarios) {
                     importScenario.setProjectId(targetProjectId);
-                    if (StringUtils.isBlank(importScenario.getModulePath()) || StringUtils.equals(importScenario.getModulePath().trim(), "/")) {
+                    if (StringUtils.isBlank(importScenario.getModulePath()) || Strings.CS.equals(importScenario.getModulePath().trim(), "/")) {
                         importScenario.setModuleId(ModuleConstants.DEFAULT_NODE_ID);
                         importScenario.setModulePath(moduleIdPathMap.get(ModuleConstants.DEFAULT_NODE_ID));
                     } else {
-                        if (!StringUtils.startsWith(importScenario.getModulePath(), "/")) {
+                        if (!Strings.CS.startsWith(importScenario.getModulePath(), "/")) {
                             importScenario.setModulePath("/" + importScenario.getModulePath());
                         }
-                        if (StringUtils.endsWith(importScenario.getModulePath(), "/")) {
+                        if (Strings.CS.endsWith(importScenario.getModulePath(), "/")) {
                             importScenario.setModulePath(importScenario.getModulePath().substring(0, importScenario.getModulePath().length() - 1));
                         }
                     }
@@ -1149,7 +1150,7 @@ public class ApiScenarioDataTransferService {
                 return null;
             }
             Map<String, String> moduleMap;
-            if (StringUtils.equalsIgnoreCase(exportType, "metersphere")) {
+            if (Strings.CI.equals(exportType, "metersphere")) {
                 moduleMap = this.apiScenarioModuleService.getImportTreeNodeList(request.getProjectId()).stream().collect(Collectors.toMap(BaseTreeNode::getId, BaseTreeNode::getPath));
             } else {
                 moduleMap = null;
@@ -1158,7 +1159,7 @@ public class ApiScenarioDataTransferService {
             AtomicInteger fileIndex = new AtomicInteger(1);
             SubListUtils.dealForSubList(ids, 500, subList -> {
                 request.setSelectIds(subList);
-                if (StringUtils.equalsIgnoreCase(exportType, "metersphere")) {
+                if (Strings.CI.equals(exportType, "metersphere")) {
                     ApiScenarioExportResponse exportResponse = this.genMetersphereExportResponseByMetersphere(request, moduleMap);
                     TempFileUtils.writeExportFile(fileFolder + File.separatorChar + "scenario_" + fileIndex.getAndIncrement() + ".ms", exportResponse);
                 } else {
@@ -1215,11 +1216,11 @@ public class ApiScenarioDataTransferService {
             apiScenarioDetailList.add(apiScenarioDetail);
             if (CollectionUtils.isNotEmpty(apiScenarioDetail.getSteps())) {
                 apiScenarioDetail.getSteps().forEach(step -> {
-                    if (StringUtils.equalsIgnoreCase(step.getStepType(), ApiScenarioStepType.API.name())) {
+                    if (Strings.CI.equals(step.getStepType(), ApiScenarioStepType.API.name())) {
                         apiIdList.add(step.getResourceId());
-                    } else if (StringUtils.equalsIgnoreCase(step.getStepType(), ApiScenarioStepType.API_CASE.name())) {
+                    } else if (Strings.CI.equals(step.getStepType(), ApiScenarioStepType.API_CASE.name())) {
                         apiCaseList.add(step.getResourceId());
-                    } else if (StringUtils.equalsIgnoreCase(step.getStepType(), ApiScenarioStepType.API_SCENARIO.name())) {
+                    } else if (Strings.CI.equals(step.getStepType(), ApiScenarioStepType.API_SCENARIO.name())) {
                         scenarioList.add(step.getResourceId());
                     }
                 });
@@ -1295,11 +1296,11 @@ public class ApiScenarioDataTransferService {
             List<String> apiCaseIdList = new ArrayList<>();
             response.getScenarioStepList().forEach(step -> {
                 if (StringUtils.isNotBlank(step.getResourceId())) {
-                    if (StringUtils.equalsIgnoreCase(step.getStepType(), ApiScenarioStepType.API.name())) {
+                    if (Strings.CI.equals(step.getStepType(), ApiScenarioStepType.API.name())) {
                         if (!apiDefinitionIdList.contains(step.getResourceId())) {
                             apiDefinitionIdList.add(step.getResourceId());
                         }
-                    } else if (StringUtils.equalsIgnoreCase(step.getStepType(), ApiScenarioStepType.API_CASE.name())) {
+                    } else if (Strings.CI.equals(step.getStepType(), ApiScenarioStepType.API_CASE.name())) {
                         if (!apiCaseIdList.contains(step.getResourceId())) {
                             apiCaseIdList.add(step.getResourceId());
                         }
@@ -1334,7 +1335,7 @@ public class ApiScenarioDataTransferService {
                         detail.setResponse(ApiDataUtils.parseArray(new String(blob.getResponse()), HttpResponse.class));
                     }
                     String moduleName;
-                    if (StringUtils.equals(blob.getModuleId(), ModuleConstants.DEFAULT_NODE_ID)) {
+                    if (Strings.CS.equals(blob.getModuleId(), ModuleConstants.DEFAULT_NODE_ID)) {
                         moduleName = Translator.get("api_unplanned_request");
                     } else if (projectApiModuleIdMap.containsKey(detail.getProjectId()) && projectApiModuleIdMap.get(detail.getProjectId()).containsKey(blob.getModuleId())) {
                         moduleName = projectApiModuleIdMap.get(detail.getProjectId()).get(blob.getModuleId());
@@ -1361,7 +1362,7 @@ public class ApiScenarioDataTransferService {
                     dto.setRequest(ApiDataUtils.parseObject(new String(apiTestCaseWithBlob.getRequest()), AbstractMsTestElement.class));
 
                     String moduleName;
-                    if (StringUtils.equals(moduleId, ModuleConstants.DEFAULT_NODE_ID)) {
+                    if (Strings.CS.equals(moduleId, ModuleConstants.DEFAULT_NODE_ID)) {
                         moduleName = Translator.get("api_unplanned_request");
                     } else if (projectApiModuleIdMap.containsKey(projectId) && projectApiModuleIdMap.get(projectId).containsKey(moduleId)) {
                         moduleName = projectApiModuleIdMap.get(projectId).get(moduleId);
@@ -1378,19 +1379,19 @@ public class ApiScenarioDataTransferService {
             Map<String, String> stepApiDefinitionMap = new HashMap<>();
             Map<String, String> stepApiCaseMap = new HashMap<>();
             response.getScenarioStepList().forEach(step -> {
-                if (StringUtils.equalsAnyIgnoreCase(step.getStepType(), ApiScenarioStepType.API.name(), ApiScenarioStepType.API_SCENARIO.name(), ApiScenarioStepType.API_CASE.name())) {
+                if (Strings.CI.equalsAny(step.getStepType(), ApiScenarioStepType.API.name(), ApiScenarioStepType.API_SCENARIO.name(), ApiScenarioStepType.API_CASE.name())) {
                     // 引用的api、case转换为自定义步骤时，要对应的api、case也一并导出
                     if (!response.getScenarioStepBlobMap().containsKey(step.getId())) {
-                        if (StringUtils.equalsIgnoreCase(step.getStepType(), ApiScenarioStepType.API.name())) {
+                        if (Strings.CI.equals(step.getStepType(), ApiScenarioStepType.API.name())) {
                             stepApiDefinitionMap.put(step.getId(), step.getResourceId());
-                        } else if (StringUtils.equalsIgnoreCase(step.getStepType(), ApiScenarioStepType.API_CASE.name())) {
+                        } else if (Strings.CI.equals(step.getStepType(), ApiScenarioStepType.API_CASE.name())) {
                             stepApiCaseMap.put(step.getId(), step.getResourceId());
                         }
                     }
 
-                    if (StringUtils.equalsIgnoreCase(step.getStepType(), ApiScenarioStepType.API.name())) {
+                    if (Strings.CI.equals(step.getStepType(), ApiScenarioStepType.API.name())) {
                         step.setStepType(ApiScenarioStepType.CUSTOM_REQUEST.name());
-                    } else if (StringUtils.equalsIgnoreCase(step.getStepType(), ApiScenarioStepType.API_CASE.name())) {
+                    } else if (Strings.CI.equals(step.getStepType(), ApiScenarioStepType.API_CASE.name())) {
                         step.setStepType(ApiScenarioStepType.CUSTOM_REQUEST.name());
                     }
                     step.setRefType(ApiScenarioStepRefType.COPY.name());

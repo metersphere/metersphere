@@ -20,6 +20,7 @@ import jakarta.annotation.Resource;
 import jakarta.validation.constraints.NotEmpty;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -84,7 +85,7 @@ public class BugCommentService {
                 .sorted(Comparator.comparing(BugCommentDTO::getCreateTime, Comparator.reverseOrder())).toList();
         parentComments.forEach(parentComment -> {
             // 子级评论
-            List<BugCommentDTO> childComments = bugCommentDTOList.stream().filter(bugCommentDTO -> StringUtils.equals(bugCommentDTO.getParentId(), parentComment.getId()))
+            List<BugCommentDTO> childComments = bugCommentDTOList.stream().filter(bugCommentDTO -> Strings.CS.equals(bugCommentDTO.getParentId(), parentComment.getId()))
                     .sorted(Comparator.comparing(BugCommentDTO::getCreateTime, Comparator.reverseOrder())).toList();
             parentComment.setChildComments(childComments);
         });
@@ -119,7 +120,7 @@ public class BugCommentService {
         BugComment bugComment = getBugComment(request, currentUser, false);
         // 评论富文本附件处理
         bugAttachmentService.transferTmpFile(bug.getId(), bug.getProjectId(), request.getRichTextTmpFileIds(), currentUser, BugAttachmentSourceType.COMMENT.name());
-        if (StringUtils.equals(request.getEvent(), NoticeConstants.Event.REPLY)) {
+        if (Strings.CS.equals(request.getEvent(), NoticeConstants.Event.REPLY)) {
             return addBugCommentAndReplyNotice(request, bugComment, currentUser);
         } else {
             return addBugCommentAndCommentNotice(request, bugComment, currentUser);
@@ -193,7 +194,7 @@ public class BugCommentService {
          */
         BugCommentNoticeDTO bugCommentNotice = bugCommentNoticeService.getBugCommentNotice(request);
         bugCommentNoticeService.sendNotice(request.getEvent(), bugCommentNotice, currentUser);
-        if (StringUtils.equals(request.getEvent(), NoticeConstants.Event.AT)) {
+        if (Strings.CS.equals(request.getEvent(), NoticeConstants.Event.AT)) {
             // 评论通知
             bugCommentNoticeService.sendNotice(NoticeConstants.Event.COMMENT, bugCommentNotice, currentUser);
         }
@@ -210,12 +211,12 @@ public class BugCommentService {
     public BugComment updateBugCommentAndNotice(BugCommentEditRequest request, BugComment bugComment, String currentUser) {
         bugComment.setNotifier(request.getNotifier());
         bugCommentMapper.updateByPrimaryKeySelective(bugComment);
-        if (StringUtils.equals(request.getEvent(), NoticeConstants.Event.COMMENT)) {
+        if (Strings.CS.equals(request.getEvent(), NoticeConstants.Event.COMMENT)) {
             // COMMENT事件, 无需通知
             return bugComment;
         }
         // REPLY及AT通知, 都只处理@通知人
-        if (StringUtils.equals(request.getEvent(), NoticeConstants.Event.REPLY)) {
+        if (Strings.CS.equals(request.getEvent(), NoticeConstants.Event.REPLY)) {
             // REPLY事件需保留回复人
             request.setReplyUser(null);
             request.setEvent(NoticeConstants.Event.AT);
@@ -287,7 +288,7 @@ public class BugCommentService {
         if (bugComment == null) {
             throw new IllegalArgumentException(Translator.get("bug_comment_not_exist"));
         }
-        if (!StringUtils.equals(bugComment.getCreateUser(), currentUser)) {
+        if (!Strings.CS.equals(bugComment.getCreateUser(), currentUser)) {
             throw new IllegalArgumentException(Translator.get("bug_comment_not_owner"));
         }
     }

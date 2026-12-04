@@ -16,7 +16,7 @@ import io.metersphere.system.service.CreateProjectResourceService;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -113,7 +113,7 @@ public class CreateRobotResourceService implements CreateProjectResourceService 
                 for (MessageTaskDetailDTO messageTaskDetailDTO : messageTaskDetailDTOList) {
                     String event = messageTaskDetailDTO.getEvent();
                     List<OptionDTO> receivers = messageTaskDetailDTO.getReceivers();
-                    if (StringUtils.equalsIgnoreCase(event, NoticeConstants.Event.CREATE) || StringUtils.equalsIgnoreCase(event, NoticeConstants.Event.CASE_CREATE) || StringUtils.equalsIgnoreCase(event, NoticeConstants.Event.MOCK_CREATE) || CollectionUtils.isEmpty(receivers)) {
+                    if (Strings.CI.equals(event, NoticeConstants.Event.CREATE) || Strings.CI.equals(event, NoticeConstants.Event.CASE_CREATE) || Strings.CI.equals(event, NoticeConstants.Event.MOCK_CREATE) || CollectionUtils.isEmpty(receivers)) {
                         continue;
                     }
                     List<String> receiverIds = receivers.stream().map(OptionDTO::getId).toList();

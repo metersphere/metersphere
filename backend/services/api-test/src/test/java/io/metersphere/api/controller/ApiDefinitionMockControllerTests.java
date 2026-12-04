@@ -44,6 +44,8 @@ import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -56,7 +58,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.testcontainers.shaded.org.apache.commons.lang3.BooleanUtils;
-import org.testcontainers.shaded.org.apache.commons.lang3.StringUtils;
 
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
@@ -270,7 +271,7 @@ public class ApiDefinitionMockControllerTests extends BaseTest {
         apiTransferRequest.setLocal(true);
         String uploadFileId = doUploadTempFile(getMockMultipartFile("api-mock_upload.JPG"));
         apiTransferRequest.setFileId(uploadFileId);
-        apiTransferRequest.setFileName(org.apache.commons.lang3.StringUtils.EMPTY);
+        apiTransferRequest.setFileName(StringUtils.EMPTY);
         apiTransferRequest.setOriginalName("api-mock_upload.JPG");
         this.requestPost(BASE_PATH + "transfer", apiTransferRequest).andExpect(status().isOk());
         //文件不存在
@@ -693,7 +694,7 @@ public class ApiDefinitionMockControllerTests extends BaseTest {
             List<ApiDefinitionMock> apiDefinitionMockList = entry.getValue();
 
             String method = apiDefinition.getMethod();
-            if (StringUtils.equalsIgnoreCase(method, "TRACE")) {
+            if (Strings.CI.equals(method, "TRACE")) {
                 //这种不测试
                 continue;
             }
@@ -731,9 +732,9 @@ public class ApiDefinitionMockControllerTests extends BaseTest {
 
                 //替换rest参数
                 for (KeyValueInfo keyValueInfo : mockMatchRule.getRest().getMatchRules()) {
-                    url = StringUtils.replace(url, "{" + keyValueInfo.getKey() + "}", keyValueInfo.getValue());
+                    url = Strings.CS.replace(url, "{" + keyValueInfo.getKey() + "}", keyValueInfo.getValue());
                     //临时方法的测试  后续随着mockServerV2Domain删除而删除
-                    tmpUrl = StringUtils.replace(tmpUrl, "{" + keyValueInfo.getKey() + "}", keyValueInfo.getValue());
+                    tmpUrl = Strings.CS.replace(tmpUrl, "{" + keyValueInfo.getKey() + "}", keyValueInfo.getValue());
                 }
 
                 //设置query参数
@@ -759,13 +760,13 @@ public class ApiDefinitionMockControllerTests extends BaseTest {
                 //开始创建请求
                 MockHttpServletRequestBuilder requestBuilder = mockServerTestService.getRequestBuilder(method, url);
                 //设置请求头   如果匹配类型是body-json或者body-xml，需要设置content-type
-                if (StringUtils.equalsIgnoreCase(conditionType, "body-json")) {
+                if (Strings.CI.equals(conditionType, "body-json")) {
                     requestBuilder.header("content-type", "application/json");
-                } else if (StringUtils.equalsIgnoreCase(conditionType, "body-xml")) {
+                } else if (Strings.CI.equals(conditionType, "body-xml")) {
                     requestBuilder.header("content-type", "application/xml");
-                } else if (StringUtils.equalsIgnoreCase(conditionType, "body-kv-x-www")) {
+                } else if (Strings.CI.equals(conditionType, "body-kv-x-www")) {
                     requestBuilder.header("content-type", "application/x-www-form-urlencoded");
-                } else if (StringUtils.equalsIgnoreCase(conditionType, "Body-raw")) {
+                } else if (Strings.CI.equals(conditionType, "Body-raw")) {
                     requestBuilder.header("content-type", "text/plain");
                 }
                 if (CollectionUtils.isNotEmpty(mockMatchRule.getHeader().getMatchRules())) {
@@ -777,7 +778,7 @@ public class ApiDefinitionMockControllerTests extends BaseTest {
                     }
                 }
                 //设置body参数 (get类型的请求不设置）
-                if (this.isNotGetTypeMethod(methodType) && StringUtils.equalsIgnoreCase(mockMatchRule.getBody().getBodyType(), Body.BodyType.FORM_DATA.name()) && CollectionUtils.isNotEmpty(mockMatchRule.getBody().getFormDataBody().getMatchRules())) {
+                if (this.isNotGetTypeMethod(methodType) && Strings.CI.equals(mockMatchRule.getBody().getBodyType(), Body.BodyType.FORM_DATA.name()) && CollectionUtils.isNotEmpty(mockMatchRule.getBody().getFormDataBody().getMatchRules())) {
                     for (KeyValueInfo keyValueInfo : mockMatchRule.getBody().getFormDataBody().getMatchRules()) {
                         requestBuilder.param(keyValueInfo.getKey(), keyValueInfo.getValue());
                         if (!mockMatchRule.getBody().getFormDataBody().isMatchAll()) {
@@ -807,12 +808,12 @@ public class ApiDefinitionMockControllerTests extends BaseTest {
                 //Assertions.assertEquals(mockServerResponse.getStatus(), statusCode);
                 //判断响应头
                 /*for (MsHeader header : headers) {
-                    if (header.getEnable() && !StringUtils.equalsIgnoreCase(mockServerResponse.getContentType(), "application/octet-stream")) {
+                    if (header.getEnable() && !Strings.CI.equals(mockServerResponse.getContentType(), "application/octet-stream")) {
                         Assertions.assertEquals(mockServerResponse.getHeader(header.getKey()), header.getValue());
                     }
                 }*/
                 //判断响应体
-                if (StringUtils.equals(responseBody.getBodyType(), Body.BodyType.BINARY.name())) {
+                if (Strings.CS.equals(responseBody.getBodyType(), Body.BodyType.BINARY.name())) {
                     byte[] returnFileBytes = mockServerResponse.getContentAsByteArray();
                     String fileId = responseBody.getBinaryBody().getFile().getFileId();
                     byte[] bytes = new byte[0];
@@ -862,13 +863,13 @@ public class ApiDefinitionMockControllerTests extends BaseTest {
                 //临时方法的测试  后续随着mockServerV2Domain删除而删除
                 {
                     requestBuilder = mockServerTestService.getRequestBuilder(method, tmpUrl);
-                    if (StringUtils.equalsIgnoreCase(conditionType, "body-json")) {
+                    if (Strings.CI.equals(conditionType, "body-json")) {
                         requestBuilder.header("content-type", "application/json");
-                    } else if (StringUtils.equalsIgnoreCase(conditionType, "body-xml")) {
+                    } else if (Strings.CI.equals(conditionType, "body-xml")) {
                         requestBuilder.header("content-type", "application/xml");
-                    } else if (StringUtils.equalsIgnoreCase(conditionType, "body-kv-x-www")) {
+                    } else if (Strings.CI.equals(conditionType, "body-kv-x-www")) {
                         requestBuilder.header("content-type", "application/x-www-form-urlencoded");
-                    } else if (StringUtils.equalsIgnoreCase(conditionType, "Body-raw")) {
+                    } else if (Strings.CI.equals(conditionType, "Body-raw")) {
                         requestBuilder.header("content-type", "text/plain");
                     }
                     if (CollectionUtils.isNotEmpty(mockMatchRule.getHeader().getMatchRules())) {
@@ -879,7 +880,7 @@ public class ApiDefinitionMockControllerTests extends BaseTest {
                             }
                         }
                     }
-                    if (this.isNotGetTypeMethod(methodType) && StringUtils.equalsIgnoreCase(mockMatchRule.getBody().getBodyType(), Body.BodyType.FORM_DATA.name()) && CollectionUtils.isNotEmpty(mockMatchRule.getBody().getFormDataBody().getMatchRules())) {
+                    if (this.isNotGetTypeMethod(methodType) && Strings.CI.equals(mockMatchRule.getBody().getBodyType(), Body.BodyType.FORM_DATA.name()) && CollectionUtils.isNotEmpty(mockMatchRule.getBody().getFormDataBody().getMatchRules())) {
                         for (KeyValueInfo keyValueInfo : mockMatchRule.getBody().getFormDataBody().getMatchRules()) {
                             requestBuilder.param(keyValueInfo.getKey(), keyValueInfo.getValue());
                             if (!mockMatchRule.getBody().getFormDataBody().isMatchAll()) {
@@ -902,11 +903,11 @@ public class ApiDefinitionMockControllerTests extends BaseTest {
                     mockServerResponse = action.andReturn().getResponse();
                     /*Assertions.assertEquals(mockServerResponse.getStatus(), statusCode);
                     for (MsHeader header : headers) {
-                        if (header.getEnable() && !StringUtils.equalsIgnoreCase(mockServerResponse.getContentType(), "application/octet-stream")) {
+                        if (header.getEnable() && !Strings.CI.equals(mockServerResponse.getContentType(), "application/octet-stream")) {
                             Assertions.assertEquals(mockServerResponse.getHeader(header.getKey()), header.getValue());
                         }
                     }*/
-                    if (StringUtils.equals(responseBody.getBodyType(), Body.BodyType.BINARY.name())) {
+                    if (Strings.CS.equals(responseBody.getBodyType(), Body.BodyType.BINARY.name())) {
                         byte[] returnFileBytes = mockServerResponse.getContentAsByteArray();
                         String fileId = responseBody.getBinaryBody().getFile().getFileId();
                         byte[] bytes = new byte[0];
@@ -957,7 +958,7 @@ public class ApiDefinitionMockControllerTests extends BaseTest {
     }
 
     private boolean isNotGetTypeMethod(String methodType) {
-        return !StringUtils.equalsAnyIgnoreCase(methodType, HttpMethodConstants.GET.name(), HttpMethodConstants.DELETE.name(), HttpMethodConstants.OPTIONS.name(), HttpMethodConstants.HEAD.name());
+        return !Strings.CI.equalsAny(methodType, HttpMethodConstants.GET.name(), HttpMethodConstants.DELETE.name(), HttpMethodConstants.OPTIONS.name(), HttpMethodConstants.HEAD.name());
     }
 
     private void initMockConfigTestData() throws Exception {

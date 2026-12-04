@@ -24,6 +24,7 @@ import io.metersphere.system.excel.domain.ExcelErrData;
 import lombok.Getter;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -138,7 +139,7 @@ public class XMindCaseParser {
                 // 格式化一个用例
                 this.formatTestCase(title, parent.getPath(), item.getChildren() != null ? item.getChildren().getAttached() : null);
             } else {
-                if (StringUtils.equalsIgnoreCase(parent.getPath().trim(), Translator.get("functional_case.module.default.name"))) {
+                if (Strings.CI.equals(parent.getPath().trim(), Translator.get("functional_case.module.default.name"))) {
                     process.add(Translator.get("incorrect_format"), Translator.get("functional_case.module.default.name.add_error"));
                     return;
                 }
@@ -228,7 +229,7 @@ public class XMindCaseParser {
             String[] nodes = module.split("/");
             //模块名不能为空
             for (int i = 0; i < nodes.length; i++) {
-                if (i != 0 && StringUtils.equals(nodes[i].trim(), StringUtils.EMPTY)) {
+                if (i != 0 && Strings.CS.equals(nodes[i].trim(), StringUtils.EMPTY)) {
                     validate = false;
                     break;
                 }
@@ -285,7 +286,7 @@ public class XMindCaseParser {
             String priorityFieldName = priorityField.getFieldName();
             String translatedPriorityFieldName = Translator.get("custom_field.functional_priority");
             Object priorityValue = customData.get(priorityFieldName);
-            if (priorityValue == null && !StringUtils.equals(priorityFieldName, translatedPriorityFieldName)) {
+            if (priorityValue == null && !Strings.CS.equals(priorityFieldName, translatedPriorityFieldName)) {
                 priorityValue = customData.get(translatedPriorityFieldName);
             }
             if (StringUtils.isBlank(Objects.toString(priorityValue, StringUtils.EMPTY))) {
@@ -321,8 +322,8 @@ public class XMindCaseParser {
 
     private TemplateCustomFieldDTO getFunctionalPriorityField() {
         return customFieldsMap.values().stream()
-                .filter(field -> StringUtils.equalsIgnoreCase(field.getInternalFieldKey(), FUNCTIONAL_PRIORITY_KEY)
-                        || StringUtils.equalsIgnoreCase(field.getFieldName(), Translator.get("custom_field.functional_priority")))
+                .filter(field -> Strings.CI.equals(field.getInternalFieldKey(), FUNCTIONAL_PRIORITY_KEY)
+                        || Strings.CI.equals(field.getFieldName(), Translator.get("custom_field.functional_priority")))
                 .findFirst()
                 .orElse(null);
     }
@@ -453,11 +454,11 @@ public class XMindCaseParser {
 
     private String parseCasePriority(String casePrefix) {
         String prefix = StringUtils.defaultString(casePrefix).trim();
-        if (!StringUtils.startsWithIgnoreCase(prefix, "case")) {
+        if (!Strings.CI.startsWith(prefix, "case")) {
             return StringUtils.EMPTY;
         }
         String priority = prefix.substring("case".length()).trim();
-        priority = StringUtils.removeStart(priority, "-").trim();
+        priority = Strings.CS.removeStart(priority, "-").trim();
         return priority.toUpperCase(Locale.ROOT);
     }
 

@@ -19,7 +19,7 @@ import io.metersphere.project.api.assertion.MsResponseCodeAssertion;
 import io.metersphere.sdk.constants.MsAssertionCondition;
 import io.metersphere.sdk.util.CommonBeanFactory;
 import io.metersphere.sdk.util.EnumValidator;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -147,7 +147,7 @@ public class ApiTestCaseDTOParser {
             //接口定义json_schema
             if (msTestElement instanceof MsHTTPElement) {
                 MsHTTPElement apiMsHTTPElement = (MsHTTPElement) msTestElement;
-                if (StringUtils.equals(apiMsHTTPElement.getBody().getBodyType(), Body.BodyType.JSON.name()) && apiMsHTTPElement.getBody().getJsonBody().getEnableJsonSchema()) {
+                if (Strings.CS.equals(apiMsHTTPElement.getBody().getBodyType(), Body.BodyType.JSON.name()) && apiMsHTTPElement.getBody().getJsonBody().getEnableJsonSchema()) {
                     msHTTPElement.getBody().getJsonBody().setJsonSchema(apiMsHTTPElement.getBody().getJsonBody().getJsonSchema());
                 }
 

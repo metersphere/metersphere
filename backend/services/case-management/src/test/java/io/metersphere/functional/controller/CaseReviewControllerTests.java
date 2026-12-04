@@ -29,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -495,7 +496,7 @@ public class CaseReviewControllerTests extends BaseTest {
         // 返回的数据量不超过规定要返回的数据量相同
         Assertions.assertTrue(JSON.parseArray(JSON.toJSONString(pageData.getList())).size() <= request.getPageSize());
         List<CaseReviewDTO> caseReviewDTOS = JSON.parseArray(JSON.toJSONString(pageData.getList()), CaseReviewDTO.class);
-        List<CaseReviewDTO> caseReviewOne = caseReviewDTOS.stream().filter(t -> StringUtils.equals(t.getName(), "创建评审更新1")).toList();
+        List<CaseReviewDTO> caseReviewOne = caseReviewDTOS.stream().filter(t -> Strings.CS.equals(t.getName(), "创建评审更新1")).toList();
         Assertions.assertTrue(caseReviewOne.getFirst().getPassCount() > 0);
         Assertions.assertTrue(caseReviewOne.getFirst().getUnPassCount() > 0);
         Assertions.assertTrue(caseReviewOne.getFirst().getUnderReviewedCount() > 0);
@@ -609,7 +610,7 @@ public class CaseReviewControllerTests extends BaseTest {
         this.requestPostWithOkAndReturn(BATCH_MOVE_CASE_REVIEW, request);
         caseReviews = getCaseReviews("创建评审更新1");
         String moduleIdNew = caseReviews.getFirst().getModuleId();
-        Assertions.assertTrue(StringUtils.equals(moduleId, moduleIdNew));
+        Assertions.assertTrue(Strings.CS.equals(moduleId, moduleIdNew));
         request = new CaseReviewBatchRequest();
         request.setProjectId(projectId);
         request.setMoveModuleId("CASE_REVIEW_REAL_MODULE_ID2");
@@ -617,7 +618,7 @@ public class CaseReviewControllerTests extends BaseTest {
         this.requestPostWithOkAndReturn(BATCH_MOVE_CASE_REVIEW, request);
         caseReviews = getCaseReviews("创建评审更新1");
         String moduleIdNewOne = caseReviews.getFirst().getModuleId();
-        Assertions.assertTrue(StringUtils.equals(moduleIdNewOne, moduleIdNew));
+        Assertions.assertTrue(Strings.CS.equals(moduleIdNewOne, moduleIdNew));
         request.setMoveModuleId(null);
         request.setSelectAll(false);
         this.requestPost(BATCH_MOVE_CASE_REVIEW, request).andExpect(status().is5xxServerError());

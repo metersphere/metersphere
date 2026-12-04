@@ -26,6 +26,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.beanutils.BeanMap;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -74,7 +75,7 @@ public class FunctionalCaseCommentService {
         FunctionalCase functionalCase = checkCase(functionalCaseCommentRequest.getCaseId());
         FunctionalCaseComment functionalCaseComment = getFunctionalCaseComment(functionalCaseCommentRequest, userId);
         functionalCaseCommentRequest.setProjectId(functionalCase.getProjectId());
-        if (StringUtils.equals(functionalCaseCommentRequest.getEvent(), NoticeConstants.Event.REPLY)) {
+        if (Strings.CS.equals(functionalCaseCommentRequest.getEvent(), NoticeConstants.Event.REPLY)) {
             return saveCommentWidthReply(functionalCaseCommentRequest, functionalCaseComment, userId);
         } else {
             return saveCommentOrAt(functionalCaseCommentRequest, functionalCaseComment, userId);
@@ -126,7 +127,7 @@ public class FunctionalCaseCommentService {
         //发送@ 通知人
         sendNotice(functionalCaseCommentRequest, userId, functionalCaseDTO);
         //发送系统设置的评论通知
-        if (StringUtils.isBlank(functionalCaseCommentRequest.getParentId()) && !StringUtils.equals(functionalCaseCommentRequest.getEvent(),NoticeConstants.Event.COMMENT)) {
+        if (StringUtils.isBlank(functionalCaseCommentRequest.getParentId()) && !Strings.CS.equals(functionalCaseCommentRequest.getEvent(),NoticeConstants.Event.COMMENT)) {
             functionalCaseCommentRequest.setEvent(NoticeConstants.Event.COMMENT);
             sendNotice(functionalCaseCommentRequest, userId, functionalCaseDTO);
         }
@@ -193,9 +194,9 @@ public class FunctionalCaseCommentService {
 
     private static void setLanguage(String language) {
         Locale locale = Locale.SIMPLIFIED_CHINESE;
-        if (StringUtils.containsIgnoreCase(language, "US")) {
+        if (Strings.CI.contains(language, "US")) {
             locale = Locale.US;
-        } else if (StringUtils.containsIgnoreCase(language, "TW")){
+        } else if (Strings.CI.contains(language, "TW")){
             locale = Locale.TAIWAN;
         }
         LocaleContextHolder.setLocale(locale);
@@ -233,7 +234,7 @@ public class FunctionalCaseCommentService {
             return;
         }
         //只有评论人自己可以删除当前评论
-        if (!StringUtils.equalsIgnoreCase(functionalCaseComment.getCreateUser(), userId)) {
+        if (!Strings.CI.equals(functionalCaseComment.getCreateUser(), userId)) {
             throw new MSException(Translator.get("case_comment.user_self"));
         }
         //删除选中的评论下的所有回复
@@ -329,7 +330,7 @@ public class FunctionalCaseCommentService {
     public FunctionalCaseComment updateComment(FunctionalCaseCommentRequest functionalCaseCommentRequest, String userId) {
         checkCase(functionalCaseCommentRequest.getCaseId());
         FunctionalCaseComment functionalCaseComment = getFunctionalCaseCommentByUpdate(functionalCaseCommentRequest);
-        if (StringUtils.equals(functionalCaseCommentRequest.getEvent(), NoticeConstants.Event.REPLY)) {
+        if (Strings.CS.equals(functionalCaseCommentRequest.getEvent(), NoticeConstants.Event.REPLY)) {
             return updateCommentWidthNotice(functionalCaseCommentRequest, functionalCaseComment, userId);
         } else {
             return updateCommentWidthOutNotice(functionalCaseCommentRequest, functionalCaseComment, userId);
@@ -344,7 +345,7 @@ public class FunctionalCaseCommentService {
         }
         functionalCaseCommentMapper.updateByPrimaryKeySelective(functionalCaseComment);
         FunctionalCaseDTO functionalCaseDTO = functionalCaseNoticeService.getFunctionalCaseDTO(functionalCaseCommentRequest);
-        if (StringUtils.isNotBlank(functionalCaseCommentRequest.getNotifier()) && StringUtils.equals(functionalCaseCommentRequest.getEvent(),NoticeConstants.Event.AT)) {
+        if (StringUtils.isNotBlank(functionalCaseCommentRequest.getNotifier()) && Strings.CS.equals(functionalCaseCommentRequest.getEvent(),NoticeConstants.Event.AT)) {
             sendNotice(functionalCaseCommentRequest, userId, functionalCaseDTO);
         }
         return  functionalCaseComment;

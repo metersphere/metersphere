@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -67,7 +67,7 @@ public class TestPlanCreateRequest {
     }
 
     public boolean isGroupOption() {
-        return StringUtils.equals(this.type, TestPlanConstants.TEST_PLAN_TYPE_GROUP) || !StringUtils.equals(this.groupId, TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID);
+        return Strings.CS.equals(this.type, TestPlanConstants.TEST_PLAN_TYPE_GROUP) || !Strings.CS.equals(this.groupId, TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID);
     }
 
     @Schema(description = "查询用例的条件")

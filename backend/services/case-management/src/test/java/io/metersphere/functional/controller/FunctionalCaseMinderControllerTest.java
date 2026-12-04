@@ -24,6 +24,7 @@ import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.context.jdbc.Sql;
@@ -310,14 +311,14 @@ public class FunctionalCaseMinderControllerTest extends BaseTest {
 
         FunctionalCase functionalCase = functionalCaseMapper.selectByPrimaryKey("TEST_FUNCTIONAL_MINDER_CASE_ID_1");
         System.out.println(functionalCase);
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(functionalCase.getName(),"TEST_MINDER_MODULE_ID_GYQ_更新"));
+        Assertions.assertTrue(Strings.CI.equals(functionalCase.getName(),"TEST_MINDER_MODULE_ID_GYQ_更新"));
         FunctionalCaseCustomFieldExample customFieldExample = new FunctionalCaseCustomFieldExample();
         customFieldExample.createCriteria().andCaseIdEqualTo("TEST_FUNCTIONAL_MINDER_CASE_ID_1").andFieldIdEqualTo("custom_field_minder_gyq_id_3");
         List<FunctionalCaseCustomField> functionalCaseCustomFields = functionalCaseCustomFieldMapper.selectByExample(customFieldExample);
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(functionalCaseCustomFields.getFirst().getValue(),"P0"));
+        Assertions.assertTrue(Strings.CI.equals(functionalCaseCustomFields.getFirst().getValue(),"P0"));
 
         FunctionalCaseModule functionalCaseModule = functionalCaseModuleMapper.selectByPrimaryKey("TEST_MINDER_MODULE_ID_GYQ7");
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(functionalCaseModule.getName(),"移动7"));
+        Assertions.assertTrue(Strings.CI.equals(functionalCaseModule.getName(),"移动7"));
 
         FunctionalCaseModule functionalCaseModule1 = functionalCaseModuleMapper.selectByPrimaryKey("TEST_MINDER_MODULE_ID_GYQ_A");
         Assertions.assertNull(functionalCaseModule1);
@@ -328,10 +329,10 @@ public class FunctionalCaseMinderControllerTest extends BaseTest {
         Assertions.assertTrue(CollectionUtils.isNotEmpty(functionalCases));
 
         MindAdditionalNode mindAdditionalNode = mindAdditionalNodeMapper.selectByPrimaryKey("additional2");
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(mindAdditionalNode.getName(),"additional2更新"));
+        Assertions.assertTrue(Strings.CI.equals(mindAdditionalNode.getName(),"additional2更新"));
 
 
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(mindAdditionalNode.getParentId(),"TEST_MINDER_MODULE_ID_GYQ"));
+        Assertions.assertTrue(Strings.CI.equals(mindAdditionalNode.getParentId(),"TEST_MINDER_MODULE_ID_GYQ"));
         functionalCaseExample = new FunctionalCaseExample();
         functionalCaseExample.createCriteria().andNameEqualTo("新增用例");
         functionalCases = functionalCaseMapper.selectByExample(functionalCaseExample);
@@ -341,7 +342,7 @@ public class FunctionalCaseMinderControllerTest extends BaseTest {
         customFieldExample = new FunctionalCaseCustomFieldExample();
         customFieldExample.createCriteria().andCaseIdEqualTo(functionalCases.getFirst().getId()).andFieldIdEqualTo("custom_field_minder_gyq_id_3");
         functionalCaseCustomFields = functionalCaseCustomFieldMapper.selectByExample(customFieldExample);
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(functionalCaseCustomFields.getFirst().getValue(),"P2"));
+        Assertions.assertTrue(Strings.CI.equals(functionalCaseCustomFields.getFirst().getValue(),"P2"));
         FunctionalCaseModuleExample functionalCaseModuleExample = new FunctionalCaseModuleExample();
         functionalCaseModuleExample.createCriteria().andNameEqualTo("新增9");
         List<FunctionalCaseModule> functionalCaseModules = functionalCaseModuleMapper.selectByExample(functionalCaseModuleExample);

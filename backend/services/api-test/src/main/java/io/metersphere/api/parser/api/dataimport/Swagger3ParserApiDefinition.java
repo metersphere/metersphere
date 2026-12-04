@@ -34,6 +34,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.json.JSONObject;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -215,7 +216,7 @@ public class Swagger3ParserApiDefinition extends HttpApiDefinitionImportAbstract
                     Map.Entry<String, io.swagger.v3.oas.models.media.MediaType> mediaType = iterator.next();
                     setRequestBodyData(mediaType.getKey(), mediaType.getValue(), request.getBody());
                     // 如果key不包含Content-Type  则默认添加Content-Type
-                    if (headers.stream().noneMatch(header -> StringUtils.equals(header.getKey(), ApiConstants.CONTENT_TYPE))) {
+                    if (headers.stream().noneMatch(header -> Strings.CS.equals(header.getKey(), ApiConstants.CONTENT_TYPE))) {
                         MsHeader header = new MsHeader();
                         header.setKey(ApiConstants.CONTENT_TYPE);
                         header.setValue(mediaType.getKey());
@@ -241,7 +242,7 @@ public class Swagger3ParserApiDefinition extends HttpApiDefinitionImportAbstract
         List<String> required = item.getRequired();
         List<WWWFormKV> formDataKVS = new ArrayList<>();
         item.getProperties().forEach((key, value) -> {
-            if (value != null && !StringUtils.equals(PropertyConstant.OBJECT, value.getType())) {
+            if (value != null && !Strings.CS.equals(PropertyConstant.OBJECT, value.getType())) {
                 FormDataKV formDataKV = new FormDataKV();
                 formDataKV.setKey(key);
                 formDataKV.setValue(value.getExample());
@@ -266,7 +267,7 @@ public class Swagger3ParserApiDefinition extends HttpApiDefinitionImportAbstract
         List<String> required = item.getRequired();
         List<FormDataKV> formDataKVS = new ArrayList<>();
         item.getProperties().forEach((key, value) -> {
-            if (value != null && !StringUtils.equals(PropertyConstant.OBJECT, value.getType())) {
+            if (value != null && !Strings.CS.equals(PropertyConstant.OBJECT, value.getType())) {
                 FormDataKV formDataKV = new FormDataKV();
                 formDataKV.setKey(key);
                 formDataKV.setValue(value.getExample());
@@ -275,7 +276,7 @@ public class Swagger3ParserApiDefinition extends HttpApiDefinitionImportAbstract
                 formDataKV.setParamType(value.getType());
                 formDataKV.setMinLength(value.getMinLength());
                 formDataKV.setMaxLength(value.getMaxLength());
-                if (StringUtils.equals(value.getType(), PropertyConstant.FILE)) {
+                if (Strings.CS.equals(value.getType(), PropertyConstant.FILE)) {
                     formDataKV.setFiles(new ArrayList<>());
                 }
                 formDataKVS.add(formDataKV);
@@ -290,7 +291,7 @@ public class Swagger3ParserApiDefinition extends HttpApiDefinitionImportAbstract
             responseBody.forEach((key, value) -> {
                 HttpResponse httpResponse = new HttpResponse();
                 //TODO headers
-                httpResponse.setStatusCode(StringUtils.equals("default", key) ? "200" : key);
+                httpResponse.setStatusCode(Strings.CS.equals("default", key) ? "200" : key);
                 ResponseBody body = new ResponseBody();
                 Map<String, io.swagger.v3.oas.models.headers.Header> headers = value.getHeaders();
                 if (MapUtils.isNotEmpty(headers)) {
@@ -307,7 +308,7 @@ public class Swagger3ParserApiDefinition extends HttpApiDefinitionImportAbstract
                 if (value.getContent() != null) {
                     value.getContent().forEach((k, v) -> {
                         setResponseBodyData(k, v, body);
-                        if (requestHeaders.stream().noneMatch(header -> StringUtils.equals(header.getKey(), ApiConstants.ACCEPT))) {
+                        if (requestHeaders.stream().noneMatch(header -> Strings.CS.equals(header.getKey(), ApiConstants.ACCEPT))) {
                             MsHeader header = new MsHeader();
                             header.setKey(ApiConstants.ACCEPT);
                             header.setValue(k);
@@ -324,11 +325,11 @@ public class Swagger3ParserApiDefinition extends HttpApiDefinitionImportAbstract
             // 判断  如果是200  默认defaultFlag为true 否则的话  随机挑一个为true
             if (CollectionUtils.isNotEmpty(response)) {
                 response.forEach(httpResponse -> {
-                    if (StringUtils.equals("200", httpResponse.getStatusCode())) {
+                    if (Strings.CS.equals("200", httpResponse.getStatusCode())) {
                         httpResponse.setDefaultFlag(true);
                     }
                 });
-                if (response.stream().noneMatch(httpResponse -> StringUtils.equals("200", httpResponse.getStatusCode()))) {
+                if (response.stream().noneMatch(httpResponse -> Strings.CS.equals("200", httpResponse.getStatusCode()))) {
                     response.getFirst().setDefaultFlag(true);
                 }
             }
@@ -458,7 +459,7 @@ public class Swagger3ParserApiDefinition extends HttpApiDefinitionImportAbstract
         String modulePath = StringUtils.EMPTY;
         if (CollectionUtils.isNotEmpty(operation.getTags())) {
             modulePath = operation.getTags().getFirst();
-            if (!StringUtils.startsWith(modulePath, "/")) {
+            if (!Strings.CS.startsWith(modulePath, "/")) {
                 modulePath = "/" + modulePath;
             }
         }
@@ -598,7 +599,7 @@ public class Swagger3ParserApiDefinition extends HttpApiDefinitionImportAbstract
 
     private JsonSchemaItem parseSchema(Schema<?> schema, Set refModelSet) {
         if (schema != null) {
-            if (StringUtils.equals(schema.getType(), PropertyConstant.NULL)) {
+            if (Strings.CS.equals(schema.getType(), PropertyConstant.NULL)) {
                 return parseNull();
             }
             return switch (schema) {

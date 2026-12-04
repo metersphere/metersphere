@@ -22,6 +22,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
@@ -54,10 +55,10 @@ public class MessageListener {
                     ApiExecuteResourceType resourceType = EnumValidator.validateEnum(ApiExecuteResourceType.class, dto.getResourceType());
                     boolean isStop = switch (resourceType) {
                         case API_CASE, TEST_PLAN_API_CASE, PLAN_RUN_API_CASE ->
-                                StringUtils.equals(apiReportMapper.selectByPrimaryKey(dto.getReportId()).getExecStatus(), ExecStatus.STOPPED.name())
+                                Strings.CS.equals(apiReportMapper.selectByPrimaryKey(dto.getReportId()).getExecStatus(), ExecStatus.STOPPED.name())
                                         && deleteQueue(dto.getQueueId());
                         case API_SCENARIO, TEST_PLAN_API_SCENARIO, PLAN_RUN_API_SCENARIO ->
-                                StringUtils.equals(apiScenarioReportMapper.selectByPrimaryKey(dto.getReportId()).getExecStatus(), ExecStatus.STOPPED.name())
+                                Strings.CS.equals(apiScenarioReportMapper.selectByPrimaryKey(dto.getReportId()).getExecStatus(), ExecStatus.STOPPED.name())
                                         && deleteQueue(dto.getQueueId());
                         default -> false;
                     };
@@ -168,6 +169,6 @@ public class MessageListener {
     }
 
     private boolean isStopOnFailure(ApiNoticeDTO dto) {
-        return BooleanUtils.isTrue(dto.getRunModeConfig().getStopOnFailure()) && StringUtils.equals(dto.getReportStatus(), ResultStatus.ERROR.name());
+        return BooleanUtils.isTrue(dto.getRunModeConfig().getStopOnFailure()) && Strings.CS.equals(dto.getReportStatus(), ResultStatus.ERROR.name());
     }
 }

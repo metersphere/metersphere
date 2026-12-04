@@ -42,7 +42,7 @@ import io.metersphere.system.service.PluginService;
 import io.metersphere.system.uid.IDGenerator;
 import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -154,8 +154,8 @@ public class BugControllerTests extends BaseTest {
         Assertions.assertTrue(JSON.parseArray(JSON.toJSONString(pageData.getList())).size() <= bugRequest.getPageSize());
         // 返回值中取出第一条数据, 并判断是否包含关键字default
         BugDTO bugDTO = JSON.parseArray(JSON.toJSONString(pageData.getList()), BugDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(bugDTO.getTitle(), bugRequest.getKeyword())
-                || StringUtils.contains(bugDTO.getId(), bugRequest.getKeyword()));
+        Assertions.assertTrue(Strings.CS.contains(bugDTO.getTitle(), bugRequest.getKeyword())
+                || Strings.CS.contains(bugDTO.getId(), bugRequest.getKeyword()));
 
         // sort不为空
         Map<String, String> sort = new HashMap<>();
@@ -265,7 +265,7 @@ public class BugControllerTests extends BaseTest {
         request.setTags(null);
         // 处理人为空
         request.setTitle("default-bug-title");
-        List<BugCustomFieldDTO> noHandleUser = request.getCustomFields().stream().filter(field -> !StringUtils.equals(field.getId(), "handleUser")).toList();
+        List<BugCustomFieldDTO> noHandleUser = request.getCustomFields().stream().filter(field -> !Strings.CS.equals(field.getId(), "handleUser")).toList();
         request.setCustomFields(noHandleUser);
         paramMap = getMultiPartParam(request, file);
         this.requestMultipart(BUG_ADD, paramMap).andExpect(status().is5xxServerError());
@@ -275,7 +275,7 @@ public class BugControllerTests extends BaseTest {
         this.requestMultipart(BUG_ADD, paramMap).andExpect(status().isBadRequest());
         // 状态为空
         request.setTemplateId("default-bug-template");
-        List<BugCustomFieldDTO> noStatus = request.getCustomFields().stream().filter(field -> !StringUtils.equals(field.getId(), "status")).toList();
+        List<BugCustomFieldDTO> noStatus = request.getCustomFields().stream().filter(field -> !Strings.CS.equals(field.getId(), "status")).toList();
         request.setCustomFields(noStatus);
         paramMap = getMultiPartParam(request, file);
         this.requestMultipart(BUG_ADD, paramMap).andExpect(status().is5xxServerError());
@@ -322,7 +322,7 @@ public class BugControllerTests extends BaseTest {
     @Order(8)
     void testUpdateBugWithEmptyField() throws Exception {
         BugEditRequest request = buildRequest(true);
-        List<BugCustomFieldDTO> statusAndHandleUser = request.getCustomFields().stream().filter(field -> StringUtils.equalsAny(field.getId(), "status", "handleUser")).toList();
+        List<BugCustomFieldDTO> statusAndHandleUser = request.getCustomFields().stream().filter(field -> Strings.CS.equalsAny(field.getId(), "status", "handleUser")).toList();
         request.setCustomFields(statusAndHandleUser);
         String filePath = Objects.requireNonNull(this.getClass().getClassLoader().getResource("file/test.xlsx")).getPath();
         File file = new File(filePath);

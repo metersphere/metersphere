@@ -11,6 +11,7 @@ import io.metersphere.system.dto.sdk.OptionDTO;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,13 +50,13 @@ public class BugNoticeService {
         if (CollectionUtils.isNotEmpty(request.getCustomFields())) {
             List<OptionDTO> fields = new ArrayList<>();
             request.getCustomFields().forEach(field -> {
-                if (StringUtils.equals(field.getId(), CUSTOM_TITLE)) {
+                if (Strings.CS.equals(field.getId(), CUSTOM_TITLE)) {
                     // TITLE {标题为空时, 从自定义字段中获取标题}
                     notice.setTitle(field.getValue());
-                } else if (StringUtils.equalsIgnoreCase(field.getId(), CUSTOM_STATUS)) {
+                } else if (Strings.CI.equals(field.getId(), CUSTOM_STATUS)) {
                     // 状态 {从自定义字段中获取状态}
                     notice.setStatus(PluginUtils.parseArray(field.getText()).getFirst().toString());
-                } else if (StringUtils.equalsIgnoreCase(field.getId(), CUSTOM_HANDLE_USER)) {
+                } else if (Strings.CI.equals(field.getId(), CUSTOM_HANDLE_USER)) {
                     // 处理人 {从自定义字段中获取状态}
                     notice.setHandleUser(PluginUtils.parseArray(field.getText()).getFirst().toString());
                 } else {
@@ -138,7 +139,7 @@ public class BugNoticeService {
         // 封装通知自定义字段
         OptionDTO option = new OptionDTO();
         option.setId(field.getName());
-        if (StringUtils.isNotEmpty(field.getText()) && !StringUtils.equals(field.getText(), EMPTY_MULTIPLE)) {
+        if (StringUtils.isNotEmpty(field.getText()) && !Strings.CS.equals(field.getText(), EMPTY_MULTIPLE)) {
             option.setName(field.getText());
         } else {
             option.setName(field.getValue());

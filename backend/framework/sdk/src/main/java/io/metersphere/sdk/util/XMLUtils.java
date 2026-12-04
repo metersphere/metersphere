@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.dom4j.Document;
 import org.dom4j.DocumentException;
 import org.dom4j.Element;
@@ -109,27 +110,27 @@ public class XMLUtils {
             public void characters(char[] ch, int start, int length) throws SAXException {
                 String text = new String(ch, start, length);
                 if (length == 1) {
-                    if (StringUtils.equals("&", text)) {
+                    if (Strings.CS.equals("&", text)) {
                         char[] escape = "&amp;".toCharArray();
                         super.characters(escape, start, escape.length);
                         return;
                     }
-                    if (StringUtils.equals("\"", text)) {
+                    if (Strings.CS.equals("\"", text)) {
                         char[] escape = "&quot;".toCharArray();
                         super.characters(escape, start, escape.length);
                         return;
                     }
-                    if (StringUtils.equals("'", text)) {
+                    if (Strings.CS.equals("'", text)) {
                         char[] escape = "&apos;".toCharArray();
                         super.characters(escape, start, escape.length);
                         return;
                     }
-                    if (StringUtils.equals("<", text)) {
+                    if (Strings.CS.equals("<", text)) {
                         char[] escape = "&lt;".toCharArray();
                         super.characters(escape, start, escape.length);
                         return;
                     }
-                    if (StringUtils.equals(">", text)) {
+                    if (Strings.CS.equals(">", text)) {
                         char[] escape = "&gt;".toCharArray();
                         super.characters(escape, start, escape.length);
                         return;

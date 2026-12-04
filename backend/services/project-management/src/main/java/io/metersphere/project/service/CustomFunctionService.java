@@ -34,7 +34,7 @@ import io.metersphere.system.uid.IDGenerator;
 import io.metersphere.system.utils.ServiceUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -200,11 +200,11 @@ public class CustomFunctionService {
             OperationHistoryDTO dto = new OperationHistoryDTO();
             BeanUtils.copyBean(dto, h);
             dto.setCreateUserName(userMap.get(h.getCreateUser()) == null ? h.getCreateUser() : userMap.get(h.getCreateUser()));
-            if (StringUtils.equals(dto.getType(), OperationLogType.ADD.name())) {
+            if (Strings.CS.equals(dto.getType(), OperationLogType.ADD.name())) {
                 dto.setType(Translator.get("add"));
-            } else if (StringUtils.equals(dto.getType(), OperationLogType.UPDATE.name())) {
+            } else if (Strings.CS.equals(dto.getType(), OperationLogType.UPDATE.name())) {
                 dto.setType(Translator.get("update"));
-            } else if (StringUtils.equals(dto.getType(), OperationLogType.DELETE.name())) {
+            } else if (Strings.CS.equals(dto.getType(), OperationLogType.DELETE.name())) {
                 dto.setType(Translator.get("delete"));
             }
             return dto;

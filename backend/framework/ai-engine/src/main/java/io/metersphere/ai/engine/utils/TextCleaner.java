@@ -1,6 +1,6 @@
 package io.metersphere.ai.engine.utils;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.BufferedReader;
 import java.io.StringReader;
@@ -197,7 +197,7 @@ public class TextCleaner {
             String line = lines[i];
             line = formMdTitle(line);
             // 如果行包含 featureCaseEnd，featureCaseEnd 后面去掉换行符，则不添加换行符
-            if (StringUtils.containsIgnoreCase(line, "featureCaseEnd")) {
+            if (Strings.CI.contains(line, "featureCaseEnd")) {
                 result.append(line.trim());
             } else if( i == lines.length - 1) {
                 // 最后一行不添加换行符

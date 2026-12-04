@@ -17,6 +17,7 @@ import io.metersphere.sdk.util.LogUtils;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -76,7 +77,7 @@ public class MetersphereParserApiDefinition implements ApiDefinitionImportParser
             List<ApiDefinitionDetail> importDetail = entry.getValue();
             List<ApiDefinitionDetail> existenceApiDefinitionList = existenceProtocolMap.containsKey(protocol) ? existenceProtocolMap.get(protocol) : new ArrayList<>();
 
-            if (StringUtils.equalsIgnoreCase(protocol, "HTTP")) {
+            if (Strings.CI.equals(protocol, "HTTP")) {
                 //HTTP类型，通过 Method & Path 组合判断，接口是否存在
                 Map<String, ApiDefinitionDetail> savedApiDefinitionMap = existenceApiDefinitionList.stream().collect(Collectors.toMap(t -> t.getMethod() + t.getPath(), t -> t, (oldValue, newValue) -> newValue));
                 Map<String, ApiDefinitionDetail> importDataMap = importDetail.stream().collect(Collectors.toMap(t -> t.getMethod() + t.getPath(), t -> t, (oldValue, newValue) -> newValue));
@@ -159,7 +160,7 @@ public class MetersphereParserApiDefinition implements ApiDefinitionImportParser
         Map<String, List<ApiDefinitionMockDTO>> uniqueMockMap = new HashMap<>();
         apiDefinitions.forEach((api) -> {
             String key = api.getProtocol() + StringUtils.SPACE + api.getModulePath() + StringUtils.SPACE + api.getName();
-            if (StringUtils.equalsIgnoreCase(api.getProtocol(), "http")) {
+            if (Strings.CI.equals(api.getProtocol(), "http")) {
                 key = api.getMethod() + StringUtils.SPACE + api.getPath();
             }
 

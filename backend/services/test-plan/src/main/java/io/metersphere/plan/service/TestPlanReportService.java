@@ -41,6 +41,7 @@ import io.metersphere.system.utils.ServiceUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -366,7 +367,7 @@ public class TestPlanReportService {
              * 3. 汇总报告数据 {执行时跳过}
              * 3. 报告后置处理 (计算通过率, 执行率, 执行状态...) {执行时跳过}
              */
-            List<String> childPlanIds = plans.stream().filter(plan -> StringUtils.equals(plan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN)).map(TestPlan::getId).toList();
+            List<String> childPlanIds = plans.stream().filter(plan -> Strings.CS.equals(plan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN)).map(TestPlan::getId).toList();
 
             boolean isGroupReports = plans.size() > 1;
             plans.forEach(plan -> {
@@ -424,7 +425,7 @@ public class TestPlanReportService {
         TestPlanReport report = new TestPlanReport();
         BeanUtils.copyBean(report, genParam);
         report.setId(genParam.getIntegrated() ? genParam.getGroupReportId() : prepareId);
-        report.setName((StringUtils.equals(genParam.getTestPlanId(), reportManualParam.getTargetId()) && StringUtils.isNotBlank(reportManualParam.getManualName())) ?
+        report.setName((Strings.CS.equals(genParam.getTestPlanId(), reportManualParam.getTargetId()) && StringUtils.isNotBlank(reportManualParam.getManualName())) ?
                 reportManualParam.getManualName() : genParam.getTestPlanName() + "-" + DateUtils.getTimeStr(System.currentTimeMillis()));
         report.setCreateUser(currentUser);
         report.setCreateTime(System.currentTimeMillis());
@@ -795,7 +796,7 @@ public class TestPlanReportService {
             TestPlanReportExample reportExample = new TestPlanReportExample();
             reportExample.createCriteria().andParentIdEqualTo(reportId).andIntegratedEqualTo(false);
             List<TestPlanReport> testPlanReports = testPlanReportMapper.selectByExample(reportExample);
-            long planPassCount = testPlanReports.stream().filter(report -> StringUtils.equals(ResultStatus.SUCCESS.name(), report.getResultStatus())).count();
+            long planPassCount = testPlanReports.stream().filter(report -> Strings.CS.equals(ResultStatus.SUCCESS.name(), report.getResultStatus())).count();
             planReportDetail.setPassCountOfPlan((int) planPassCount);
             planReportDetail.setFailCountOfPlan(planReportDetail.getPlanCount() - planReportDetail.getPassCountOfPlan());
         }
@@ -1244,7 +1245,7 @@ public class TestPlanReportService {
         genPreParam.setExecStatus(ExecStatus.PENDING.name());
         genPreParam.setResultStatus("-");
         // 是否集成报告(计划组报告), 目前根据是否计划组来区分
-        genPreParam.setIntegrated(StringUtils.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP));
+        genPreParam.setIntegrated(Strings.CS.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP));
         genPreParam.setGroupReportId(groupReportId);
         return genPreParam;
     }
@@ -1275,7 +1276,7 @@ public class TestPlanReportService {
     private List<TestPlan> getPlans(String groupOrPlanId) {
         TestPlan testPlan = checkPlan(groupOrPlanId);
         List<TestPlan> plans = new ArrayList<>();
-        if (StringUtils.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+        if (Strings.CS.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
             // 计划组
             TestPlanExample example = new TestPlanExample();
             example.createCriteria().andGroupIdEqualTo(groupOrPlanId);
@@ -1342,7 +1343,7 @@ public class TestPlanReportService {
         if (CollectionUtils.isNotEmpty(collections)) {
             TestPlanReportDetailPageRequest reportDetail = new TestPlanReportDetailPageRequest();
             BeanUtils.copyBean(reportDetail, request);
-            String sort = StringUtils.replace(request.getSortString(), "request_time", "request_duration");
+            String sort = Strings.CS.replace(request.getSortString(), "request_time", "request_duration");
             collections.forEach(item -> {
                 reportDetail.setCollectionId(item.getId());
                 reportDetail.setDetailReportIds(getActualReportIds(request.getReportId()));
@@ -1436,11 +1437,11 @@ public class TestPlanReportService {
             return Map.of();
         }
         List<TestPlanBaseModule> modules = new ArrayList<>();
-        if (StringUtils.equals(caseType, CaseType.FUNCTIONAL_CASE.getKey())) {
+        if (Strings.CS.equals(caseType, CaseType.FUNCTIONAL_CASE.getKey())) {
             modules = extTestPlanReportFunctionalCaseMapper.getPlanExecuteCaseModules(moduleIds);
-        } else if (StringUtils.equals(caseType, CaseType.API_CASE.getKey())) {
+        } else if (Strings.CS.equals(caseType, CaseType.API_CASE.getKey())) {
             modules = extTestPlanReportApiCaseMapper.getPlanExecuteCaseModules(moduleIds);
-        } else if (StringUtils.equals(caseType, CaseType.SCENARIO_CASE.getKey())) {
+        } else if (Strings.CS.equals(caseType, CaseType.SCENARIO_CASE.getKey())) {
             modules = extTestPlanReportApiScenarioMapper.getPlanExecuteCaseModules(moduleIds);
         }
         return modules.stream().collect(Collectors.toMap(TestPlanBaseModule::getId, TestPlanBaseModule::getName));

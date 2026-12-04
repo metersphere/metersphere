@@ -26,6 +26,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -199,11 +200,11 @@ public class ApiBatchRunBaseService {
     }
 
     public boolean isParallel(String runMode) {
-        return StringUtils.equals(runMode, ApiBatchRunMode.PARALLEL.name());
+        return Strings.CS.equals(runMode, ApiBatchRunMode.PARALLEL.name());
     }
 
     public String getEnvId(ApiRunModeConfigDTO runModeConfig, String caseEnvId) {
-        if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || StringUtils.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
+        if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || Strings.CS.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
             return caseEnvId;
         }
         return runModeConfig.getEnvironmentId();
@@ -218,7 +219,7 @@ public class ApiBatchRunBaseService {
         removeRunningTaskCache(taskId);
         ExecTask originExecTask = execTaskMapper.selectByPrimaryKey(taskId);
         // 出现异常，导致任务没有开始，则不更新任务状态
-        if (!StringUtils.equals(originExecTask.getStatus(), ExecStatus.PENDING.name())) {
+        if (!Strings.CS.equals(originExecTask.getStatus(), ExecStatus.PENDING.name())) {
             // 更新任务状态
             ExecTask execTask = new ExecTask();
             execTask.setEndTime(System.currentTimeMillis());

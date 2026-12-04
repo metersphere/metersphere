@@ -20,6 +20,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -93,7 +94,7 @@ public class FileModuleService extends ModuleTreeService implements CleanupProje
      */
     protected void checkDataValidity(FileModule fileModule) {
         FileModuleExample example = new FileModuleExample();
-        if (!StringUtils.equalsIgnoreCase(fileModule.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (!Strings.CI.equals(fileModule.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             //检查父ID是否存在
             example.createCriteria().andIdEqualTo(fileModule.getParentId());
             if (fileModuleMapper.countByExample(example) == 0) {
@@ -121,7 +122,7 @@ public class FileModuleService extends ModuleTreeService implements CleanupProje
     }
 
     private String getRootNodeId(FileModule fileModule) {
-        if (StringUtils.equals(fileModule.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (Strings.CS.equals(fileModule.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             return fileModule.getId();
         } else {
             FileModule parentModule = fileModuleMapper.selectByPrimaryKey(fileModule.getParentId());

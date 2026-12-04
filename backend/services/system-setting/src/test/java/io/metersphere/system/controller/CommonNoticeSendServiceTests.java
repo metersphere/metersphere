@@ -26,6 +26,7 @@ import io.metersphere.system.notice.constants.NoticeConstants;
 import io.metersphere.system.service.CommonNoticeSendService;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -92,7 +93,7 @@ public class CommonNoticeSendServiceTests extends BaseTest {
         functionalCaseDTO.setFields(optionDTOList);
 
         String jsonObject = JSON.toJSONString(functionalCaseDTO);
-        if (!StringUtils.equals("{}", jsonObject) && !StringUtils.equals("[]", jsonObject)) {
+        if (!Strings.CS.equals("{}", jsonObject) && !Strings.CS.equals("[]", jsonObject)) {
             source.set(JSON.toJSONString(functionalCaseDTO));
         }
 
@@ -100,7 +101,7 @@ public class CommonNoticeSendServiceTests extends BaseTest {
         String v = source.get();
         if (StringUtils.isNotBlank(v)) {
             // array
-            if (StringUtils.startsWith(v, "[")) {
+            if (Strings.CS.startsWith(v, "[")) {
                 resources.addAll(JSON.parseArray(v, Map.class));
             }
             // map
@@ -131,7 +132,7 @@ public class CommonNoticeSendServiceTests extends BaseTest {
         ApiDefinition aspectGyqApiOne = apiDefinitionMapper.selectByPrimaryKey("aspect_gyq_api_one");
 
         String jsonObject = JSON.toJSONString(aspectGyqApiOne);
-        if (!StringUtils.equals("{}", jsonObject) && !StringUtils.equals("[]", jsonObject)) {
+        if (!Strings.CS.equals("{}", jsonObject) && !Strings.CS.equals("[]", jsonObject)) {
             source.set(JSON.toJSONString(aspectGyqApiOne));
         }
 
@@ -139,7 +140,7 @@ public class CommonNoticeSendServiceTests extends BaseTest {
         String v = source.get();
         if (StringUtils.isNotBlank(v)) {
             // array
-            if (StringUtils.startsWith(v, "[")) {
+            if (Strings.CS.startsWith(v, "[")) {
                 resources.addAll(JSON.parseArray(v, Map.class));
             }
             // map
@@ -170,7 +171,7 @@ public class CommonNoticeSendServiceTests extends BaseTest {
         ApiScenario aspectGyqApiScenarioOne = apiScenarioMapper.selectByPrimaryKey("aspect_gyq_api_scenario_one");
 
         String jsonObject = JSON.toJSONString(aspectGyqApiScenarioOne);
-        if (!StringUtils.equals("{}", jsonObject) && !StringUtils.equals("[]", jsonObject)) {
+        if (!Strings.CS.equals("{}", jsonObject) && !Strings.CS.equals("[]", jsonObject)) {
             source.set(JSON.toJSONString(aspectGyqApiScenarioOne));
         }
 
@@ -178,7 +179,7 @@ public class CommonNoticeSendServiceTests extends BaseTest {
         String v = source.get();
         if (StringUtils.isNotBlank(v)) {
             // array
-            if (StringUtils.startsWith(v, "[")) {
+            if (Strings.CS.startsWith(v, "[")) {
                 resources.addAll(JSON.parseArray(v, Map.class));
             }
             // map
@@ -209,7 +210,7 @@ public class CommonNoticeSendServiceTests extends BaseTest {
         TestPlan aspectGyqTestPlanOne = testPlanMapper.selectByPrimaryKey("aspect_gyq_test_plan_one");
 
         String jsonObject = JSON.toJSONString(aspectGyqTestPlanOne);
-        if (!StringUtils.equals("{}", jsonObject) && !StringUtils.equals("[]", jsonObject)) {
+        if (!Strings.CS.equals("{}", jsonObject) && !Strings.CS.equals("[]", jsonObject)) {
             source.set(JSON.toJSONString(aspectGyqTestPlanOne));
         }
 
@@ -217,7 +218,7 @@ public class CommonNoticeSendServiceTests extends BaseTest {
         String v = source.get();
         if (StringUtils.isNotBlank(v)) {
             // array
-            if (StringUtils.startsWith(v, "[")) {
+            if (Strings.CS.startsWith(v, "[")) {
                 resources.addAll(JSON.parseArray(v, Map.class));
             }
             // map
@@ -248,7 +249,7 @@ public class CommonNoticeSendServiceTests extends BaseTest {
         CaseReview aspectGyqCaseReviewOne = caseReviewMapper.selectByPrimaryKey("aspect_gyq_case_review_one");
 
         String jsonObject = JSON.toJSONString(aspectGyqCaseReviewOne);
-        if (!StringUtils.equals("{}", jsonObject) && !StringUtils.equals("[]", jsonObject)) {
+        if (!Strings.CS.equals("{}", jsonObject) && !Strings.CS.equals("[]", jsonObject)) {
             source.set(JSON.toJSONString(aspectGyqCaseReviewOne));
         }
 
@@ -256,7 +257,7 @@ public class CommonNoticeSendServiceTests extends BaseTest {
         String v = source.get();
         if (StringUtils.isNotBlank(v)) {
             // array
-            if (StringUtils.startsWith(v, "[")) {
+            if (Strings.CS.startsWith(v, "[")) {
                 resources.addAll(JSON.parseArray(v, Map.class));
             }
             // map

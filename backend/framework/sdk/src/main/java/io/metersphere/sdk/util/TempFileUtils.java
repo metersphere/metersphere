@@ -3,6 +3,7 @@ package io.metersphere.sdk.util;
 import io.metersphere.sdk.exception.MSException;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -16,11 +17,11 @@ public class TempFileUtils {
     }
 
     public static boolean isImage(String type) {
-        return StringUtils.equalsAnyIgnoreCase(type, "jpg", "jpeg", "png", "gif", "bmp", "svg", "ico", "webp", "apng", "avif","pdf");
+        return Strings.CI.equalsAny(type, "jpg", "jpeg", "png", "gif", "bmp", "svg", "ico", "webp", "apng", "avif","pdf");
     }
 
     public static String getFileNameByPath(String filePath) {
-        if (StringUtils.contains(filePath, "/")) {
+        if (Strings.CS.contains(filePath, "/")) {
             return StringUtils.substringAfterLast(filePath, "/");
         } else {
             return filePath;

@@ -8,6 +8,7 @@ import io.metersphere.plugin.api.spi.AbstractJmeterElementConverter;
 import io.metersphere.sdk.util.LogUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.control.*;
 import org.apache.jmeter.protocol.java.sampler.JSR223Sampler;
 import org.apache.jmeter.sampler.TestAction;
@@ -41,7 +42,7 @@ public class MsLoopControllerConverter extends AbstractJmeterElementConverter<Ms
         parseChild(groupTree, element, config);
 
         //如果是while循环，需要添加一个循环控制器超时处理
-        if (StringUtils.equals(element.getLoopType(), LoopType.WHILE.name()) && element.getWhileController() != null) {
+        if (Strings.CS.equals(element.getLoopType(), LoopType.WHILE.name()) && element.getWhileController() != null) {
             String ifCondition = "${__jexl3(${__time(,)} - ${\"" + element.getCurrentTime() + "\"} >" + element.getWhileController().getTimeout() + ")}";
             IfController ifController = ifController(ifCondition, element.getEnable());
             TestAction testAction = new TestAction();
@@ -59,7 +60,7 @@ public class MsLoopControllerConverter extends AbstractJmeterElementConverter<Ms
 
 
     private HashTree controller(HashTree tree, MsLoopController element) {
-        if (StringUtils.equals(element.getLoopType(), LoopType.WHILE.name()) && element.getWhileController() != null) {
+        if (Strings.CS.equals(element.getLoopType(), LoopType.WHILE.name()) && element.getWhileController() != null) {
             RunTime runTime = new RunTime();
             runTime.setEnabled(true);
             runTime.setProperty(TestElement.TEST_CLASS, RunTime.class.getName());
@@ -70,7 +71,7 @@ public class MsLoopControllerConverter extends AbstractJmeterElementConverter<Ms
             }
             runTime.setRuntime(timeout);
             String condition;
-            if (StringUtils.equals(WhileConditionType.CONDITION.name(), element.getWhileController().getConditionType())) {
+            if (Strings.CS.equals(WhileConditionType.CONDITION.name(), element.getWhileController().getConditionType())) {
                 condition = element.getWhileController().getMsWhileVariable().getConditionValue();
             } else {
                 condition = element.getWhileController().getMsWhileScript().getScriptValue();
@@ -80,10 +81,10 @@ public class MsLoopControllerConverter extends AbstractJmeterElementConverter<Ms
             addPreProc(ifHashTree, element);
             return ifHashTree.add(initWhileController(element, ifCondition));
         }
-        if (StringUtils.equals(element.getLoopType(), LoopType.FOREACH.name()) && element.getForEachController() != null) {
+        if (Strings.CS.equals(element.getLoopType(), LoopType.FOREACH.name()) && element.getForEachController() != null) {
             return tree.add(initForeachController(element));
         }
-        if (StringUtils.equals(element.getLoopType(), LoopType.LOOP_COUNT.name()) && element.getMsCountController() != null) {
+        if (Strings.CS.equals(element.getLoopType(), LoopType.LOOP_COUNT.name()) && element.getMsCountController() != null) {
             String ifCondition = StringUtils.join("${__jexl3(", element.getMsCountController().getLoops(), " > 0 ", ")}");
             HashTree ifHashTree = tree.add(ifController(ifCondition, element.getEnable()));
             return ifHashTree.add(initLoopController(element));
@@ -150,17 +151,17 @@ public class MsLoopControllerConverter extends AbstractJmeterElementConverter<Ms
         constantTimer.setEnabled(element.getEnable());
         constantTimer.setProperty(TestElement.TEST_CLASS, ConstantTimer.class.getName());
         constantTimer.setProperty(TestElement.GUI_CLASS, SaveService.aliasToClass("ConstantTimerGui"));
-        if (StringUtils.equals(element.getLoopType(), LoopType.WHILE.name()) && element.getWhileController() != null) {
+        if (Strings.CS.equals(element.getLoopType(), LoopType.WHILE.name()) && element.getWhileController() != null) {
             return null;
         }
-        if (StringUtils.equals(element.getLoopType(), LoopType.FOREACH.name()) && element.getForEachController() != null &&
+        if (Strings.CS.equals(element.getLoopType(), LoopType.FOREACH.name()) && element.getForEachController() != null &&
                 element.getForEachController().getLoopTime() > 0) {
             constantTimer.setProperty("ConstantTimer.delay", element.getForEachController().getLoopTime());
             constantTimer.setDelay(element.getForEachController().getLoopTime() + StringUtils.EMPTY);
             constantTimer.setName(element.getForEachController().getLoopTime() + " ms");
             return constantTimer;
         }
-        if (StringUtils.equals(element.getLoopType(), LoopType.LOOP_COUNT.name()) && element.getMsCountController() != null &&
+        if (Strings.CS.equals(element.getLoopType(), LoopType.LOOP_COUNT.name()) && element.getMsCountController() != null &&
                 element.getMsCountController().getLoopTime() > 0) {
             constantTimer.setProperty("ConstantTimer.delay", element.getMsCountController().getLoopTime() + "");
             constantTimer.setDelay(element.getMsCountController().getLoopTime() + StringUtils.EMPTY);

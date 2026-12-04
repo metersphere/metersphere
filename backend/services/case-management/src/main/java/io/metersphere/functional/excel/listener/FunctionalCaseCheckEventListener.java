@@ -23,6 +23,7 @@ import io.metersphere.system.dto.sdk.TemplateCustomFieldDTO;
 import io.metersphere.system.excel.domain.ExcelErrData;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.Serial;
@@ -224,7 +225,7 @@ public class FunctionalCaseCheckEventListener extends AnalysisEventListener<Map<
      * @param errMsg
      */
     private void validateStep(FunctionalCaseExcelData data, StringBuilder errMsg) {
-        if (StringUtils.equalsIgnoreCase(data.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.STEP.name())) {
+        if (Strings.CI.equals(data.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.STEP.name())) {
             getSteps(data, errMsg);
         }
     }
@@ -396,7 +397,7 @@ public class FunctionalCaseCheckEventListener extends AnalysisEventListener<Map<
             String[] nodes = module.split("/", -1);
             //模块名不能为空
             for (int i = 0; i < nodes.length; i++) {
-                if (i != 0 && StringUtils.equals(nodes[i].trim(), StringUtils.EMPTY)) {
+                if (i != 0 && Strings.CS.equals(nodes[i].trim(), StringUtils.EMPTY)) {
                     errMsg.append(Translator.get("module_not_null"))
                             .append(ERROR_MSG_SEPARATOR);
                     break;
@@ -423,10 +424,10 @@ public class FunctionalCaseCheckEventListener extends AnalysisEventListener<Map<
         if (StringUtils.isBlank(normalizedModule)) {
             return normalizedModule;
         }
-        if (!StringUtils.startsWith(normalizedModule, "/")) {
+        if (!Strings.CS.startsWith(normalizedModule, "/")) {
             normalizedModule = "/" + normalizedModule;
         }
-        while (normalizedModule.length() > 1 && StringUtils.endsWith(normalizedModule, "/")) {
+        while (normalizedModule.length() > 1 && Strings.CS.endsWith(normalizedModule, "/")) {
             normalizedModule = normalizedModule.substring(0, normalizedModule.length() - 1);
         }
         return normalizedModule;
@@ -453,25 +454,25 @@ public class FunctionalCaseCheckEventListener extends AnalysisEventListener<Map<
                 field = excelHeadToFieldNameDic.get(field);
             }
 
-            if (StringUtils.equals(field, "id")) {
+            if (Strings.CS.equals(field, "id")) {
                 data.setName(value);
-            } else if (StringUtils.equals(field, "num")) {
+            } else if (Strings.CS.equals(field, "num")) {
                 data.setNum(value);
-            } else if (StringUtils.equals(field, "name")) {
+            } else if (Strings.CS.equals(field, "name")) {
                 data.setName(value);
-            } else if (StringUtils.equals(field, "module")) {
+            } else if (Strings.CS.equals(field, "module")) {
                 data.setModule(value);
-            } else if (StringUtils.equals(field, "tags")) {
+            } else if (Strings.CS.equals(field, "tags")) {
                 data.setTags(value);
-            } else if (StringUtils.equals(field, "prerequisite")) {
+            } else if (Strings.CS.equals(field, "prerequisite")) {
                 data.setPrerequisite(value);
-            } else if (StringUtils.equals(field, "description")) {
+            } else if (Strings.CS.equals(field, "description")) {
                 data.setDescription(value);
-            } else if (StringUtils.equals(field, "textDescription")) {
+            } else if (Strings.CS.equals(field, "textDescription")) {
                 data.setTextDescription(value);
-            } else if (StringUtils.equals(field, "expectedResult")) {
+            } else if (Strings.CS.equals(field, "expectedResult")) {
                 data.setExpectedResult(value);
-            } else if (StringUtils.equals(field, "caseEditType")) {
+            } else if (Strings.CS.equals(field, "caseEditType")) {
                 data.setCaseEditType(value);
             } else {
                 data.getCustomData().put(field, value);
@@ -545,7 +546,7 @@ public class FunctionalCaseCheckEventListener extends AnalysisEventListener<Map<
 
     private Integer findColIndex(String colName) {
         for (Integer key : headMap.keySet()) {
-            if (StringUtils.equals(headMap.get(key), colName)) {
+            if (Strings.CS.equals(headMap.get(key), colName)) {
                 return key;
             }
         }

@@ -26,7 +26,7 @@ import io.metersphere.system.service.BaseStatusItemService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -203,8 +203,8 @@ public class OrganizationStatusFlowSettingControllerTest extends BaseTest {
         List<StatusItem> statusItems = baseStatusItemService.getByScopeIdAndScene(scopeId, TemplateScene.BUG.name());
         Assertions.assertEquals(statusFlows.size() + 1, statusItems.size());
         for (StatusItem item : statusItems) {
-            if (!StringUtils.equals(item.getId(), statusItemId)) {
-                Assertions.assertEquals(statusFlows.stream().filter(i -> StringUtils.equals(i.getFromId(), item.getId())).count(), 1);
+            if (!Strings.CS.equals(item.getId(), statusItemId)) {
+                Assertions.assertEquals(statusFlows.stream().filter(i -> Strings.CS.equals(i.getFromId(), item.getId())).count(), 1);
             }
         }
     }
@@ -534,7 +534,7 @@ public class OrganizationStatusFlowSettingControllerTest extends BaseTest {
         List<StatusItem> projectStatusItems = baseStatusItemService.getByScopeIdAndScene(DEFAULT_PROJECT_ID, TemplateScene.BUG.name());
         for (int i = 0; i < projectStatusItems.size(); i++) {
             StatusItem projectStatusItem = projectStatusItems.get(i);
-            StatusItem statusItem = statusItems.stream().filter(item -> StringUtils.equals(item.getId(), projectStatusItem.getRefId()))
+            StatusItem statusItem = statusItems.stream().filter(item -> Strings.CS.equals(item.getId(), projectStatusItem.getRefId()))
                     .findFirst().orElse(null);
             Assertions.assertEquals(statusItem.getPos(), projectStatusItem.getPos());
         }
@@ -546,7 +546,7 @@ public class OrganizationStatusFlowSettingControllerTest extends BaseTest {
         for (int i = 0; i < statusIds.size(); i++) {
             String statusId = statusIds.get(i);
             // 根据statusId 查询
-            StatusItem statusItem = statusItems.stream().filter(item -> StringUtils.equals(item.getId(), statusId))
+            StatusItem statusItem = statusItems.stream().filter(item -> Strings.CS.equals(item.getId(), statusId))
                     .findFirst().orElse(null);
             Assertions.assertEquals(statusItem.getPos(), i);
         }

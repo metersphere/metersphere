@@ -22,6 +22,7 @@ import io.metersphere.system.service.PluginLoadService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.pf4j.PluginWrapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -60,7 +61,7 @@ public class ProjectTemplateService extends BaseTemplateService {
         List<Template> templates = super.list(projectId, scene);
         List<ProjectTemplateDTO> templateDTOS = templates.stream().map(item -> BeanUtils.copyBean(new ProjectTemplateDTO(), item)).collect(Collectors.toList());
         // 缺陷模板需要获取第三方平台模板
-        if (StringUtils.equals(scene, TemplateScene.BUG.name())) {
+        if (Strings.CS.equals(scene, TemplateScene.BUG.name())) {
             Template pluginBugTemplate = getPluginBugTemplate(projectId);
             if (pluginBugTemplate != null) {
                 ProjectTemplateDTO pluginTemplate = BeanUtils.copyBean(new ProjectTemplateDTO(), pluginBugTemplate);
@@ -73,7 +74,7 @@ public class ProjectTemplateService extends BaseTemplateService {
         // 查询项目下设置中配置的默认模板
         String defaultProjectId = getDefaultTemplateId(projectId, scene);
         ProjectTemplateDTO defaultTemplate = templateDTOS.stream()
-                .filter(t -> StringUtils.equals(defaultProjectId, t.getId()))
+                .filter(t -> Strings.CS.equals(defaultProjectId, t.getId()))
                 .findFirst()
                 .orElse(null);
 
@@ -99,7 +100,7 @@ public class ProjectTemplateService extends BaseTemplateService {
      * @return
      */
     private List<Template> addPluginBugTemplate(String projectId, String scene, List<Template> templates) {
-        if (StringUtils.equals(scene, TemplateScene.BUG.name())) {
+        if (Strings.CS.equals(scene, TemplateScene.BUG.name())) {
             Template pluginBugTemplate = getPluginBugTemplate(projectId);
             if (pluginBugTemplate != null) {
                 templates.add(pluginBugTemplate);
@@ -165,7 +166,7 @@ public class ProjectTemplateService extends BaseTemplateService {
         TemplateDTO templateDTO = getTemplateDTO(template);
         List<CustomFieldOption> memberCustomOption = getMemberOptions(projectId);
         templateDTO.getCustomFields().forEach(item -> {
-            if (StringUtils.equalsAnyIgnoreCase(item.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
+            if (Strings.CI.equalsAny(item.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
                 item.setOptions(memberCustomOption);
             }
         });
@@ -247,7 +248,7 @@ public class ProjectTemplateService extends BaseTemplateService {
         List<ProjectTemplateDTO> templateDTOS = templates.stream().map(item -> BeanUtils.copyBean(new ProjectTemplateDTO(), item)).toList();
 
         ProjectTemplateDTO defaultTemplate = templateDTOS.stream()
-                .filter(t -> StringUtils.equals(defaultProjectId, t.getId()))
+                .filter(t -> Strings.CS.equals(defaultProjectId, t.getId()))
                 .findFirst()
                 .orElse(null);
 
@@ -357,7 +358,7 @@ public class ProjectTemplateService extends BaseTemplateService {
      */
     protected void checkDefault(Template template) {
         String defaultTemplateId = getDefaultTemplateId(template.getScopeId(), template.getScene());
-        if (StringUtils.equals(template.getId(), defaultTemplateId)) {
+        if (Strings.CS.equals(template.getId(), defaultTemplateId)) {
             throw new MSException(DEFAULT_TEMPLATE_PERMISSION);
         }
     }
@@ -371,7 +372,7 @@ public class ProjectTemplateService extends BaseTemplateService {
         Template template = get(id);
         if (template == null) {
             Template pluginBugTemplate = getPluginBugTemplate(projectId);
-            if (pluginBugTemplate != null && StringUtils.equals(pluginBugTemplate.getId(), id)) {
+            if (pluginBugTemplate != null && Strings.CS.equals(pluginBugTemplate.getId(), id)) {
                 template = pluginBugTemplate;
             }
         }

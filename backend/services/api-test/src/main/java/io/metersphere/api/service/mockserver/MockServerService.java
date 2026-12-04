@@ -29,6 +29,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -61,7 +62,7 @@ public class MockServerService {
     private FileManagementService fileManagementService;
 
     private boolean isUrlParamMethod(String method) {
-        return StringUtils.equalsAnyIgnoreCase(method,
+        return Strings.CI.equalsAny(method,
                 HttpMethodConstants.GET.name(),
                 HttpMethodConstants.DELETE.name(),
                 HttpMethodConstants.OPTIONS.name(),
@@ -88,7 +89,7 @@ public class MockServerService {
         }
 
         // Check if method and path match the API definition
-        if (!StringUtils.equalsIgnoreCase(method, apiDefinition.getMethod()) || !MockServerUtils.checkUrlMatch(apiDefinition.getPath(), requestUrlSuffix)) {
+        if (!Strings.CI.equals(method, apiDefinition.getMethod()) || !MockServerUtils.checkUrlMatch(apiDefinition.getPath(), requestUrlSuffix)) {
             return requestNotFound();
         }
 
@@ -110,7 +111,7 @@ public class MockServerService {
     private ApiDefinition selectByProjectNumAndUrl(String projectNum, String method, String requestUrlSuffix) {
         return extApiDefinitionMapper.selectByProjectNum(projectNum)
                 .stream()
-                .filter(checkDefinition -> StringUtils.equalsIgnoreCase(method, checkDefinition.getMethod()) && MockServerUtils.checkUrlMatch(checkDefinition.getPath(), requestUrlSuffix))
+                .filter(checkDefinition -> Strings.CI.equals(method, checkDefinition.getMethod()) && MockServerUtils.checkUrlMatch(checkDefinition.getPath(), requestUrlSuffix))
                 .findFirst()
                 .orElse(null);
     }
@@ -138,7 +139,7 @@ public class MockServerService {
     private boolean matchBinaryBody(ApiDefinitionMockConfig mockConfig, byte[] binaryFile, String projectId) {
         MockMatchRule matchRule = JSON.parseObject(new String(mockConfig.getMatching()), MockMatchRule.class);
         BodyParamMatchRule bodyParamMatchRule = matchRule.getBody();
-        if (bodyParamMatchRule != null && StringUtils.equals(bodyParamMatchRule.getBodyType(), Body.BodyType.BINARY.name())) {
+        if (bodyParamMatchRule != null && Strings.CS.equals(bodyParamMatchRule.getBodyType(), Body.BodyType.BINARY.name())) {
             BinaryBody binaryBody = bodyParamMatchRule.getBinaryBody();
             if (binaryBody != null && binaryBody.getFile() != null) {
                 ApiFile file = binaryBody.getFile();
@@ -202,7 +203,7 @@ public class MockServerService {
 
                 final String useId = useApiResponseId;
                 mockSelectResponse = responseList.stream()
-                        .filter(responseItem -> StringUtils.equals(responseItem.getId(), useId))
+                        .filter(responseItem -> Strings.CS.equals(responseItem.getId(), useId))
                         .findFirst()
                         .orElse(defaultHttpResponse);
             }
@@ -252,7 +253,7 @@ public class MockServerService {
             String contentType = MediaType.TEXT_PLAIN_VALUE;
             if (TempFileUtils.isImage(fileType)) {
                 contentType = "image/" + fileType;
-                if (StringUtils.equalsIgnoreCase(fileType, "pdf")) {
+                if (Strings.CI.equals(fileType, "pdf")) {
                     contentType = MediaType.APPLICATION_PDF_VALUE;
                 }
             }

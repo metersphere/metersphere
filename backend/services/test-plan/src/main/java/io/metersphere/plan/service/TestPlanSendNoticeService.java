@@ -34,7 +34,7 @@ import io.metersphere.system.service.SystemParameterService;
 import jakarta.annotation.Resource;
 import org.apache.commons.beanutils.BeanMap;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.scheduling.annotation.Async;
@@ -98,9 +98,9 @@ public class TestPlanSendNoticeService {
 
 	private static void setLanguage(String language) {
 		Locale locale = Locale.SIMPLIFIED_CHINESE;
-		if (StringUtils.containsIgnoreCase(language, "US")) {
+		if (Strings.CI.contains(language, "US")) {
 			locale = Locale.US;
-		} else if (StringUtils.containsIgnoreCase(language, "TW")) {
+		} else if (Strings.CI.contains(language, "TW")) {
 			locale = Locale.TAIWAN;
 		}
 		LocaleContextHolder.setLocale(locale);
@@ -204,10 +204,10 @@ public class TestPlanSendNoticeService {
 			User user = userMapper.selectByPrimaryKey(currentUser);
 			setLanguage(user.getLanguage());
 			Map<String, String> defaultTemplateMap = MessageTemplateUtils.getDefaultTemplateMap();
-			String template = defaultTemplateMap.get(StringUtils.equals(report.getResultStatus(), ResultStatus.SUCCESS.name()) ?
+			String template = defaultTemplateMap.get(Strings.CS.equals(report.getResultStatus(), ResultStatus.SUCCESS.name()) ?
 					NoticeConstants.TemplateText.TEST_PLAN_TASK_EXECUTE_SUCCESSFUL : NoticeConstants.TemplateText.TEST_PLAN_TASK_EXECUTE_FAILED);
 			Map<String, String> defaultSubjectMap = MessageTemplateUtils.getDefaultTemplateSubjectMap();
-			String subject = defaultSubjectMap.get(StringUtils.equals(report.getResultStatus(), ResultStatus.SUCCESS.name()) ?
+			String subject = defaultSubjectMap.get(Strings.CS.equals(report.getResultStatus(), ResultStatus.SUCCESS.name()) ?
 					NoticeConstants.TemplateText.TEST_PLAN_TASK_EXECUTE_SUCCESSFUL : NoticeConstants.TemplateText.TEST_PLAN_TASK_EXECUTE_FAILED);
 			TestPlanMessageDTO messageDTO = buildMessageNotice(planId, report, currentUser);
 			BeanMap beanMap = new BeanMap(messageDTO);
@@ -219,9 +219,9 @@ public class TestPlanSendNoticeService {
 			paramMap.put("Language", user.getLanguage());
 			paramMap.put("createUser", testPlan.getCreateUser());
 			NoticeModel noticeModel = NoticeModel.builder().operator(currentUser).excludeSelf(false)
-					.context(template).subject(subject).paramMap(paramMap).event(StringUtils.equals(report.getResultStatus(), ResultStatus.SUCCESS.name()) ?
+					.context(template).subject(subject).paramMap(paramMap).event(Strings.CS.equals(report.getResultStatus(), ResultStatus.SUCCESS.name()) ?
 							NoticeConstants.Event.EXECUTE_SUCCESSFUL : NoticeConstants.Event.EXECUTE_FAILED).build();
-			noticeSendService.send(StringUtils.equals(TaskTriggerMode.API.name(), report.getTriggerMode()) ?
+			noticeSendService.send(Strings.CS.equals(TaskTriggerMode.API.name(), report.getTriggerMode()) ?
 					NoticeConstants.TaskType.JENKINS_TASK : NoticeConstants.TaskType.TEST_PLAN_TASK, noticeModel);
 		}
 	}

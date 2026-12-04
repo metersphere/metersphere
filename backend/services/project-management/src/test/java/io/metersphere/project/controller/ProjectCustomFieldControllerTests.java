@@ -20,7 +20,7 @@ import io.metersphere.system.service.UserLoginService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -243,7 +243,7 @@ public class ProjectCustomFieldControllerTests extends BaseTest {
             Assertions.assertEquals(customField, resultItem);
             Assertions.assertEquals(resultItem.getScene(), scene);
 
-            if (StringUtils.equalsAny(resultItem.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
+            if (Strings.CS.equalsAny(resultItem.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
                 List<CustomFieldOption> options = resultList.get(i).getOptions();
                 Assertions.assertEquals(options.size(), 1);
                 Assertions.assertEquals(options.getFirst().getValue(), "CREATE_USER");

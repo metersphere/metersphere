@@ -19,6 +19,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -247,7 +248,7 @@ public class ApiScenarioSelectAssociateService {
                 Map<String, List<ApiScenarioStepDTO>> currentScenarioParentStepMap = apiScenarioStepDTOS
                         .stream()
                         .collect(Collectors.groupingBy(step -> {
-                            if (StringUtils.equals(step.getParentId(), "NONE")) {
+                            if (Strings.CS.equals(step.getParentId(), "NONE")) {
                                 step.setParentId(StringUtils.EMPTY);
                             }
                             return Optional.ofNullable(step.getParentId()).orElse(StringUtils.EMPTY);

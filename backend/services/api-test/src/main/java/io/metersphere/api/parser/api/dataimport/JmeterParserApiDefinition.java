@@ -22,6 +22,7 @@ import io.metersphere.system.service.ApiPluginService;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jorphan.collections.HashTree;
 
 import java.io.InputStream;
@@ -176,7 +177,7 @@ public class JmeterParserApiDefinition implements ApiDefinitionImportParser<ApiD
         Map<String, ApiDefinitionDetail> savedApiDefinitionMap = null;
         Map<String, ApiDefinitionDetail> importDataMap = null;
 
-        if (StringUtils.equalsIgnoreCase(protocol, ApiConstants.HTTP_PROTOCOL)) {
+        if (Strings.CI.equals(protocol, ApiConstants.HTTP_PROTOCOL)) {
             savedApiDefinitionMap = existenceApiData.stream().collect(Collectors.toMap(t -> t.getMethod() + t.getPath(), t -> t, (oldValue, newValue) -> newValue));
             importDataMap = importData.stream().collect(Collectors.toMap(t -> t.getMethod() + t.getPath(), t -> t, (oldValue, newValue) -> newValue));
         } else {

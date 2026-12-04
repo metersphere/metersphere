@@ -19,7 +19,7 @@ import io.metersphere.system.mapper.UserKeyMapper;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.RandomStringUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -138,7 +138,7 @@ public class UserKeyService {
 
     public void checkUserKeyOwner(String id, String userId) {
         UserKey userKey = checkUserKey(id);
-        if (!StringUtils.equals(userKey.getCreateUser(), userId)) {
+        if (!Strings.CS.equals(userKey.getCreateUser(), userId)) {
             throw new MSException(Translator.get("current_user_can_not_operation_api_key"));
         }
     }

@@ -12,7 +12,7 @@ import io.metersphere.system.notice.utils.MessageTemplateUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.SerializationUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -55,7 +55,7 @@ public class NoticeSendService {
     }
 
     private AbstractNoticeSender getDingSender(String dingType) {
-        if (StringUtils.equalsIgnoreCase(dingType, NoticeConstants.DingType.ENTERPRISE)) {
+        if (Strings.CI.equals(dingType, NoticeConstants.DingType.ENTERPRISE)) {
             return dingEnterPriseNoticeSender;
         }else{
             return dingCustomNoticeSender;
@@ -73,7 +73,7 @@ public class NoticeSendService {
             List<MessageDetail> messageDetails = messageDetailService.searchMessageByTypeAndProjectId(taskType, projectId);
             // 异步发送通知
             messageDetails.stream()
-                    .filter(messageDetail -> StringUtils.equals(messageDetail.getEvent(), noticeModel.getEvent()))
+                    .filter(messageDetail -> Strings.CS.equals(messageDetail.getEvent(), noticeModel.getEvent()))
                     .forEach(messageDetail -> {
                         MessageDetail m = SerializationUtils.clone(messageDetail);
                         NoticeModel n = SerializationUtils.clone(noticeModel);
@@ -92,9 +92,9 @@ public class NoticeSendService {
     private static void setLanguage(NoticeModel noticeModel) {
         String language = (String) noticeModel.getParamMap().get("Language");
         Locale locale = Locale.SIMPLIFIED_CHINESE;
-        if (StringUtils.containsIgnoreCase(language,"US")) {
+        if (Strings.CI.contains(language,"US")) {
             locale = Locale.US;
-        } else if (StringUtils.containsIgnoreCase(language,"TW")){
+        } else if (Strings.CI.contains(language,"TW")){
             locale = Locale.TAIWAN;
         }
         LocaleContextHolder.setLocale(locale);
@@ -102,9 +102,9 @@ public class NoticeSendService {
 
     public void setLanguage(String language) {
         Locale locale = Locale.SIMPLIFIED_CHINESE;
-        if (StringUtils.containsIgnoreCase(language,"US")) {
+        if (Strings.CI.contains(language,"US")) {
             locale = Locale.US;
-        } else if (StringUtils.containsIgnoreCase(language,"TW")){
+        } else if (Strings.CI.contains(language,"TW")){
             locale = Locale.TAIWAN;
         }
         LocaleContextHolder.setLocale(locale);
@@ -120,7 +120,7 @@ public class NoticeSendService {
         try {
             List<MessageDetail> messageDetails;
 
-            if (StringUtils.equals(triggerMode, NoticeConstants.Mode.SCHEDULE)) {
+            if (Strings.CS.equals(triggerMode, NoticeConstants.Mode.SCHEDULE)) {
                 messageDetails = messageDetailService.searchMessageByTestId(noticeModel.getTestId());
             } else {
                 String projectId = (String) noticeModel.getParamMap().get("projectId");
@@ -129,7 +129,7 @@ public class NoticeSendService {
 
             // 异步发送通知
             messageDetails.stream()
-                    .filter(messageDetail -> StringUtils.equals(messageDetail.getEvent(), noticeModel.getEvent()))
+                    .filter(messageDetail -> Strings.CS.equals(messageDetail.getEvent(), noticeModel.getEvent()))
                     .forEach(messageDetail -> {
                         MessageDetail m = SerializationUtils.clone(messageDetail);
                         NoticeModel n = SerializationUtils.clone(noticeModel);
@@ -155,7 +155,7 @@ public class NoticeSendService {
             List<MessageDetail> messageDetails = messageDetailService.searchMessageByTypeAndProjectId(taskType, project.getId());
             // 异步发送通知
             messageDetails.stream()
-                    .filter(messageDetail -> StringUtils.equals(messageDetail.getEvent(), noticeModel.getEvent()))
+                    .filter(messageDetail -> Strings.CS.equals(messageDetail.getEvent(), noticeModel.getEvent()))
                     .forEach(messageDetail -> {
                         MessageDetail m = SerializationUtils.clone(messageDetail);
                         NoticeModel n = SerializationUtils.clone(noticeModel);
@@ -186,7 +186,7 @@ public class NoticeSendService {
             String projectId = (String) noticeModel.getParamMap().get("projectId");
             List<MessageDetail> messageDetails = messageDetailService.searchMessageByTypeAndProjectId(taskType, projectId)
                     .stream()
-                    .filter(messageDetail -> StringUtils.equals(messageDetail.getEvent(), noticeModel.getEvent()))
+                    .filter(messageDetail -> Strings.CS.equals(messageDetail.getEvent(), noticeModel.getEvent()))
                     .toList();
             if (CollectionUtils.isEmpty(messageDetails)) {
                 NoticeModel n = SerializationUtils.clone(noticeModel);

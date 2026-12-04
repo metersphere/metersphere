@@ -55,6 +55,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -272,7 +273,7 @@ public class ApiExecuteService {
             apiExecuteTaskTokenService.initTaskToken(taskItem);
 
             // 判断是否为 K8S 资源池
-            boolean isK8SResourcePool = StringUtils.equals(testResourcePoolDTO.getType(), ResourcePoolTypeEnum.K8S.getName());
+            boolean isK8SResourcePool = Strings.CS.equals(testResourcePoolDTO.getType(), ResourcePoolTypeEnum.K8S.getName());
             if (isK8SResourcePool) {
                 k8sExecute(taskRequest, testResourcePoolDTO);
             } else {
@@ -425,7 +426,7 @@ public class ApiExecuteService {
             });
 
             // 判断是否为 K8S 资源池
-            boolean isK8SResourcePool = StringUtils.equals(testResourcePool.getType(), ResourcePoolTypeEnum.K8S.getName());
+            boolean isK8SResourcePool = Strings.CS.equals(testResourcePool.getType(), ResourcePoolTypeEnum.K8S.getName());
             if (isK8SResourcePool) {
                 k8sBatchExecute(taskRequest, taskInfo, testResourcePool);
             } else {
@@ -540,7 +541,7 @@ public class ApiExecuteService {
             LicenseService licenseService = CommonBeanFactory.getBean(LicenseService.class);
             return Optional.ofNullable(licenseService)
                     .map(LicenseService::validate)
-                    .map(dto -> StringUtils.equals(dto.getStatus(), "valid"))
+                    .map(dto -> Strings.CS.equals(dto.getStatus(), "valid"))
                     .orElse(false);
 
         } catch (Exception e) {
@@ -735,7 +736,7 @@ public class ApiExecuteService {
                         // 本地上传的文件需要 resourceId 查询对应的目录
                         apiExecuteFileInfo.setResourceId(file.getResourceId());
                         apiExecuteFileInfo.setResourceType(file.getResourceType());
-                        if (StringUtils.equals(file.getResourceType(), ApiFileResourceType.API_SCENARIO_STEP.name())) {
+                        if (Strings.CS.equals(file.getResourceType(), ApiFileResourceType.API_SCENARIO_STEP.name())) {
                             apiExecuteFileInfo.setScenarioId(runRequest.getFileStepScenarioMap().get(file.getResourceId()));
                         }
                         return apiExecuteFileInfo;
@@ -873,7 +874,7 @@ public class ApiExecuteService {
     }
 
     private boolean isAllowedStorage(String storage) {
-        return StringUtils.equalsAny(storage, StorageType.MINIO.name(), StorageType.LOCAL.name());
+        return Strings.CS.equalsAny(storage, StorageType.MINIO.name(), StorageType.LOCAL.name());
     }
 
     public void write2Response(InputStream in, HttpServletResponse response) {

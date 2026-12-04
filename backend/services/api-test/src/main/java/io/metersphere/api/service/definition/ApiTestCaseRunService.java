@@ -23,6 +23,7 @@ import io.metersphere.system.service.BaseTaskHubService;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -243,7 +244,7 @@ public class ApiTestCaseRunService {
      * @return
      */
     public String getEnvId(ApiRunModeConfigDTO runModeConfig, String caseEnvId) {
-        if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || StringUtils.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
+        if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || Strings.CS.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
             return caseEnvId;
         }
         return runModeConfig.getEnvironmentId();

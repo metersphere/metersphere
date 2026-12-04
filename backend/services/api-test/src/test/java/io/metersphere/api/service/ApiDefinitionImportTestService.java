@@ -10,7 +10,7 @@ import io.metersphere.api.service.definition.ApiDefinitionImportService;
 import io.metersphere.api.utils.ApiDataUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.stereotype.Service;
 
@@ -92,7 +92,7 @@ public class ApiDefinitionImportTestService extends ApiDefinitionImportService {
         for (Map.Entry<String, ApiDefinition> entry : oldDataMap.entrySet()) {
             ApiDefinition oldData = entry.getValue();
             ApiDefinition newData = newDataMap.get(entry.getKey());
-            if (!StringUtils.equals(oldData.getModuleId(), newData.getModuleId())) {
+            if (!Strings.CS.equals(oldData.getModuleId(), newData.getModuleId())) {
                 diffApiCount++;
             }
         }

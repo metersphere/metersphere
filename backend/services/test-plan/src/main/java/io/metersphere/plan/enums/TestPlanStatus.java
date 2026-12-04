@@ -2,7 +2,7 @@ package io.metersphere.plan.enums;
 
 import io.metersphere.sdk.util.Translator;
 import lombok.Getter;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 public enum TestPlanStatus {
 
@@ -62,7 +62,7 @@ public enum TestPlanStatus {
 
 	public static String getI18nText(String name) {
 		for (TestPlanStatus status : TestPlanStatus.values()) {
-			if (StringUtils.equals(status.getName(), name)) {
+			if (Strings.CS.equals(status.getName(), name)) {
 				return status.getI18nText();
 			}
 		}

@@ -27,6 +27,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -83,7 +84,7 @@ public class ApiScenarioModuleService extends ModuleTreeService {
             lastSize = traverseList.size();
             List<BaseTreeNode> notMatchedList = new ArrayList<>();
             for (BaseTreeNode treeNode : traverseList) {
-                if (!baseTreeNodeMap.containsKey(treeNode.getParentId()) && !StringUtils.equalsIgnoreCase(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+                if (!baseTreeNodeMap.containsKey(treeNode.getParentId()) && !Strings.CI.equals(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
                     notMatchedList.add(treeNode);
                     continue;
                 }
@@ -136,7 +137,7 @@ public class ApiScenarioModuleService extends ModuleTreeService {
      */
     private void checkDataValidity(ApiScenarioModule module) {
         ApiScenarioModuleExample example = new ApiScenarioModuleExample();
-        if (!StringUtils.equals(module.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (!Strings.CS.equals(module.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             example.createCriteria().andIdEqualTo(module.getParentId())
                     .andProjectIdEqualTo(module.getProjectId());
             if (apiScenarioModuleMapper.countByExample(example) == 0) {
@@ -154,7 +155,7 @@ public class ApiScenarioModuleService extends ModuleTreeService {
     }
 
     private String getRootNodeId(ApiScenarioModule module) {
-        if (StringUtils.equals(module.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (Strings.CS.equals(module.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             return module.getId();
         } else {
             ApiScenarioModule parentModule = apiScenarioModuleMapper.selectByPrimaryKey(module.getParentId());
@@ -324,7 +325,7 @@ public class ApiScenarioModuleService extends ModuleTreeService {
             List<BaseTreeNode> modules = extApiScenarioModuleMapper.selectBaseByIds(finalModuleIds);
             totalList.addAll(modules);
             List<String> finalModuleIdList = finalModuleIds;
-            List<String> parentModuleIds = modules.stream().map(BaseTreeNode::getParentId).filter(parentId -> !StringUtils.equalsIgnoreCase(parentId, ModuleConstants.ROOT_NODE_PARENT_ID) && !finalModuleIdList.contains(parentId)).toList();
+            List<String> parentModuleIds = modules.stream().map(BaseTreeNode::getParentId).filter(parentId -> !Strings.CI.equals(parentId, ModuleConstants.ROOT_NODE_PARENT_ID) && !finalModuleIdList.contains(parentId)).toList();
             finalModuleIds.clear();
             finalModuleIds = new ArrayList<>(parentModuleIds);
         }

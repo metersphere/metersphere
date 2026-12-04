@@ -7,6 +7,7 @@ import io.metersphere.sdk.util.LogUtils;
 import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.dto.sdk.TemplateCustomFieldDTO;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +44,7 @@ public abstract class AbstractCustomFieldValidator {
 
     protected void validateRequired(TemplateCustomFieldDTO customField, String value) throws CustomFieldValidateException {
         if (customField.getRequired() && StringUtils.isBlank(value)) {
-            if (StringUtils.equalsIgnoreCase(customField.getInternalFieldKey(),"functional_priority")) {
+            if (Strings.CI.equals(customField.getInternalFieldKey(),"functional_priority")) {
                 return;
             }
             CustomFieldValidateException.throwException(String.format(Translator.get("custom_field_required_tip"), customField.getFieldName()));
@@ -51,7 +52,7 @@ public abstract class AbstractCustomFieldValidator {
     }
 
     protected void validateArrayRequired(TemplateCustomFieldDTO customField, String value) throws CustomFieldValidateException {
-        if (customField.getRequired() && (StringUtils.isBlank(value) || StringUtils.equals(value, "[]"))) {
+        if (customField.getRequired() && (StringUtils.isBlank(value) || Strings.CS.equals(value, "[]"))) {
             CustomFieldValidateException.throwException(String.format(Translator.get("custom_field_required_tip"), customField.getFieldName()));
         }
     }

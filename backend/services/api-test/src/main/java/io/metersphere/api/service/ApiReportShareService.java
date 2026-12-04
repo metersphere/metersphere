@@ -23,6 +23,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -52,7 +53,7 @@ public class ApiReportShareService {
     public void validateExpired(ShareInfo shareInfo) {
         String shareType = shareInfo.getShareType();
         String projectId = "";
-        if (StringUtils.equals(shareType, ShareInfoType.API_SHARE_REPORT.name())) {
+        if (Strings.CS.equals(shareType, ShareInfoType.API_SHARE_REPORT.name())) {
             ApiReport apiReport = apiReportMapper.selectByPrimaryKey(new String(shareInfo.getCustomData()));
             if (apiReport != null && BooleanUtils.isFalse(apiReport.getDeleted())) {
                 projectId = apiReport.getProjectId();

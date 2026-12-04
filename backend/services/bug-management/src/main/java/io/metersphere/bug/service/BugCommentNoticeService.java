@@ -18,6 +18,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.beanutils.BeanMap;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -85,9 +86,9 @@ public class BugCommentNoticeService {
      */
     private static void setLanguage(String language) {
         Locale locale = Locale.SIMPLIFIED_CHINESE;
-        if (StringUtils.containsIgnoreCase(language, "US")) {
+        if (Strings.CI.contains(language, "US")) {
             locale = Locale.US;
-        } else if (StringUtils.containsIgnoreCase(language, "TW")){
+        } else if (Strings.CI.contains(language, "TW")){
             locale = Locale.TAIWAN;
         }
         LocaleContextHolder.setLocale(locale);
@@ -116,7 +117,7 @@ public class BugCommentNoticeService {
     private void setNotifier(BugCommentEditRequest request, BugCommentNoticeDTO bugCommentNoticeDTO) {
         String notifier = request.getNotifier();
         String replyUser = request.getReplyUser();
-        if (StringUtils.equals(request.getEvent(), NoticeConstants.Event.REPLY)) {
+        if (Strings.CS.equals(request.getEvent(), NoticeConstants.Event.REPLY)) {
             // REPLAY事件, 只通知回复人(且不为空);
             bugCommentNoticeDTO.setNotifier(replyUser);
         } else {

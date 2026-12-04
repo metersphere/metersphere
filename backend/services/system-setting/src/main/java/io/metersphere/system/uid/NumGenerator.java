@@ -7,6 +7,7 @@ import io.metersphere.sdk.constants.ApplicationNumScope;
 import io.metersphere.sdk.util.LogUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.redisson.Redisson;
 import org.redisson.api.RIdGenerator;
 import org.springframework.data.redis.core.Cursor;
@@ -73,13 +74,13 @@ public class NumGenerator {
         try (Cursor<String> cursor = stringRedisTemplate.scan(options)) {
             cursor.forEachRemaining(key -> {
                 // 如果 key 包含特定后缀，跳过处理
-                if (StringUtils.contains(key, SUFFIX)) {
+                if (Strings.CS.contains(key, SUFFIX)) {
                     return;
                 }
 
                 // 提取 projectId 并跳过任务作用域的键
                 String projectId = key.split("_")[0];
-                if (StringUtils.equals(ApplicationNumScope.TASK.name(), projectId)) {
+                if (Strings.CS.equals(ApplicationNumScope.TASK.name(), projectId)) {
                     return;
                 }
 

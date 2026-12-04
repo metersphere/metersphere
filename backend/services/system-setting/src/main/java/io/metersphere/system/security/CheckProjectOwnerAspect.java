@@ -7,7 +7,7 @@ import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.mapper.ExtCheckOwnerMapper;
 import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
@@ -50,7 +50,7 @@ public class CheckProjectOwnerAspect {
         CheckProjectOwner checkOwner = method.getAnnotation(CheckProjectOwner.class);
         long count = SessionUtils.getUser().getUserRoles()
                 .stream()
-                .filter(g -> StringUtils.equalsIgnoreCase(g.getId(), InternalUserRole.ADMIN.getValue()))
+                .filter(g -> Strings.CI.equals(g.getId(), InternalUserRole.ADMIN.getValue()))
                 .count();
         if (count > 0) {
             return;

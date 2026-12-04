@@ -30,7 +30,7 @@ import io.metersphere.sdk.util.LogUtils;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.InputStream;
 import java.net.URLDecoder;
@@ -107,7 +107,7 @@ public class HarParserApiDefinition extends HttpApiDefinitionImportAbstractParse
                 for (HttpResponse importRsp : importApi.getResponse()) {
                     boolean isExistence = false;
                     for (HttpResponse existenceRsp : existenceResponseList) {
-                        if (StringUtils.equals(importRsp.getName(), existenceRsp.getName())) {
+                        if (Strings.CS.equals(importRsp.getName(), existenceRsp.getName())) {
                             isExistence = true;
                             existenceRsp.setBody(importRsp.getBody());
                             existenceRsp.setHeaders(importRsp.getHeaders());
@@ -131,7 +131,7 @@ public class HarParserApiDefinition extends HttpApiDefinitionImportAbstractParse
         if (CollectionUtils.isNotEmpty(importRestList) && CollectionUtils.isNotEmpty(existenceRestList)) {
             for (RestParam importRest : importRestList) {
                 for (RestParam existenceRest : existenceRestList) {
-                    if (StringUtils.equals(importRest.getKey(), existenceRest.getKey())) {
+                    if (Strings.CS.equals(importRest.getKey(), existenceRest.getKey())) {
                         importRest.setDescription(existenceRest.getDescription());
                         importRest.setMaxLength(existenceRest.getMaxLength());
                         importRest.setMinLength(existenceRest.getMinLength());
@@ -147,7 +147,7 @@ public class HarParserApiDefinition extends HttpApiDefinitionImportAbstractParse
         if (CollectionUtils.isNotEmpty(importQueryList) && CollectionUtils.isNotEmpty(existenceQueryList)) {
             for (QueryParam importQuery : importQueryList) {
                 for (QueryParam existenceQuery : existenceQueryList) {
-                    if (StringUtils.equals(importQuery.getKey(), existenceQuery.getKey())) {
+                    if (Strings.CS.equals(importQuery.getKey(), existenceQuery.getKey())) {
                         importQuery.setDescription(existenceQuery.getDescription());
                         importQuery.setMaxLength(existenceQuery.getMaxLength());
                         importQuery.setMinLength(existenceQuery.getMinLength());
@@ -163,7 +163,7 @@ public class HarParserApiDefinition extends HttpApiDefinitionImportAbstractParse
         if (CollectionUtils.isNotEmpty(importHeaders) && CollectionUtils.isNotEmpty(existenceHeaders)) {
             for (MsHeader importHeader : importHeaders) {
                 for (MsHeader existenceHeader : existenceHeaders) {
-                    if (StringUtils.equals(importHeader.getKey(), existenceHeader.getKey())) {
+                    if (Strings.CS.equals(importHeader.getKey(), existenceHeader.getKey())) {
                         importHeader.setDescription(existenceHeader.getDescription());
                     }
                 }
@@ -188,7 +188,7 @@ public class HarParserApiDefinition extends HttpApiDefinitionImportAbstractParse
                 if (returnBody.getFormDataBody() != null) {
                     for (FormDataKV importKv : importBody.getFormDataBody().getFormValues()) {
                         for (FormDataKV existenceKv : returnBody.getFormDataBody().getFormValues()) {
-                            if (StringUtils.equals(existenceKv.getKey(), importKv.getKey())) {
+                            if (Strings.CS.equals(existenceKv.getKey(), importKv.getKey())) {
                                 importKv.setDescription(existenceKv.getDescription());
                                 importKv.setMaxLength(existenceKv.getMaxLength());
                                 importKv.setMinLength(existenceKv.getMinLength());
@@ -215,7 +215,7 @@ public class HarParserApiDefinition extends HttpApiDefinitionImportAbstractParse
                 if (returnBody.getWwwFormBody() != null) {
                     for (WWWFormKV importKv : importBody.getWwwFormBody().getFormValues()) {
                         for (WWWFormKV existenceKv : returnBody.getWwwFormBody().getFormValues()) {
-                            if (StringUtils.equals(existenceKv.getKey(), importKv.getKey())) {
+                            if (Strings.CS.equals(existenceKv.getKey(), importKv.getKey())) {
                                 importKv.setDescription(existenceKv.getDescription());
                                 importKv.setMaxLength(existenceKv.getMaxLength());
                                 importKv.setMinLength(existenceKv.getMinLength());
@@ -244,7 +244,7 @@ public class HarParserApiDefinition extends HttpApiDefinitionImportAbstractParse
             HarRequest harRequest = entry.request;
             if (harRequest != null) {
                 // css 、 js 略过
-                if (StringUtils.equalsIgnoreCase(harRequest.method, HttpMethodConstants.GET.name()) && StringUtils.endsWithAny(harRequest.url.toLowerCase(), ".css", ".js", ".png", ".jpg", ".jpeg")) {
+                if (Strings.CI.equals(harRequest.method, HttpMethodConstants.GET.name()) && Strings.CS.endsWithAny(harRequest.url.toLowerCase(), ".css", ".js", ".png", ".jpg", ".jpeg")) {
                     continue;
                 }
                 String url = harRequest.url;

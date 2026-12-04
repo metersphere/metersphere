@@ -30,6 +30,7 @@ import io.metersphere.system.service.UserLoginService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -265,7 +266,7 @@ public class ApiReportService {
         apiReportSteps.sort(Comparator.comparingLong(ApiReportStepDTO::getSort));
         apiReportDTO.setChildren(apiReportSteps);
         apiReportDTO.setTotal((long) apiReportSteps.size());
-        apiReportDTO.setPendingCount(apiReportSteps.stream().filter(step -> StringUtils.equals(ExecStatus.PENDING.name(), step.getStatus()) || StringUtils.isBlank(step.getStatus())).count());
+        apiReportDTO.setPendingCount(apiReportSteps.stream().filter(step -> Strings.CS.equals(ExecStatus.PENDING.name(), step.getStatus()) || StringUtils.isBlank(step.getStatus())).count());
         return apiReportDTO;
     }
 

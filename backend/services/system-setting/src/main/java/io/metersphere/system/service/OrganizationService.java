@@ -26,6 +26,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -435,11 +436,11 @@ public class OrganizationService {
             String roleId = userRoleRelationsByUser.getRoleId();
             String userId = userRoleRelationsByUser.getUserId();
             //收集组织级别的用户组
-            if (StringUtils.equals(sourceId, organizationId)) {
+            if (Strings.CS.equals(sourceId, organizationId)) {
                 getTargetIds(userIdRoleIdMap, roleIdSet, roleId, userId);
             }
             //收集项目id
-            if (!StringUtils.equals(sourceId, organizationId)) {
+            if (!Strings.CS.equals(sourceId, organizationId)) {
                 getTargetIds(userIdProjectIdMap, projectIdSet, sourceId, userId);
             }
         }
@@ -1053,7 +1054,7 @@ public class OrganizationService {
             for (Organization org : orgList) {
                 List<Project> projectsInOrg = new ArrayList<>();
                 for (Project project : allProject) {
-                    if (StringUtils.equals(project.getOrganizationId(), org.getId())) {
+                    if (Strings.CS.equals(project.getOrganizationId(), org.getId())) {
                         projectsInOrg.add(project);
                     }
                 }

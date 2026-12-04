@@ -3,6 +3,7 @@ package io.metersphere.api.utils;
 import io.metersphere.sdk.util.LogUtils;
 import io.metersphere.sdk.util.XMLUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.dom4j.Attribute;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
@@ -190,7 +191,7 @@ public class XMLUtil {
                     node.add(jsonToElement(t, key));
                 });
             } else {
-                if (StringUtils.equals(key, "example")) {
+                if (Strings.CS.equals(key, "example")) {
                     node.setText(((JSONObject) json).get(key).toString());
                 }
             }

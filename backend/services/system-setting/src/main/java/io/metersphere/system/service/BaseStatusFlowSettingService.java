@@ -24,6 +24,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -117,7 +118,7 @@ public class BaseStatusFlowSettingService {
      * @param request
      */
     private void handleSingleChoice(StatusItem statusItem, StatusDefinitionUpdateRequest request) {
-        if (StringUtils.equals(statusItem.getScene(), TemplateScene.BUG.name())) {
+        if (Strings.CS.equals(statusItem.getScene(), TemplateScene.BUG.name())) {
             BugStatusDefinitionType statusDefinitionType = BugStatusDefinitionType.getStatusDefinitionType(request.getDefinitionId());
             if (!statusDefinitionType.getIsSingleChoice()) {
                 return;
@@ -235,7 +236,7 @@ public class BaseStatusFlowSettingService {
             List<StatusItem> statusItems = baseStatusItemService.getByScopeIdAndScene(request.getScopeId(), request.getScene());
             List<StatusFlowUpdateRequest> statusFlowUpdateRequests = statusItems.stream()
                     // 过滤自己
-                    .filter(item -> !StringUtils.equals(item.getId(), addStatusItemId))
+                    .filter(item -> !Strings.CS.equals(item.getId(), addStatusItemId))
                     .map(item -> {
                         StatusFlowUpdateRequest statusFlowRequest = new StatusFlowUpdateRequest();
                         statusFlowRequest.setFromId(item.getId());

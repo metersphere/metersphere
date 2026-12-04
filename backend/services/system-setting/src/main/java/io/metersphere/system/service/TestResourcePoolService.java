@@ -22,6 +22,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -84,7 +85,7 @@ public class TestResourcePoolService {
     }
 
     private static boolean checkNodeOrK8s(TestResourceDTO testResourceDTO, String type) {
-        if (StringUtils.equalsIgnoreCase(type, ResourcePoolTypeEnum.NODE.getName())) {
+        if (Strings.CI.equals(type, ResourcePoolTypeEnum.NODE.getName())) {
             NodeResourcePoolService resourcePoolService = CommonBeanFactory.getBean(NodeResourcePoolService.class);
             if (resourcePoolService != null) {
                 return resourcePoolService.validate(testResourceDTO);
@@ -113,7 +114,7 @@ public class TestResourcePoolService {
         if (CollectionUtils.isEmpty(testResourceDTO.getNodesList())) {
             testResourceDTO.setNodesList(new ArrayList<>());
         }
-        if (StringUtils.equalsIgnoreCase(testResourcePool.getType(), ResourcePoolTypeEnum.NODE.getName())) {
+        if (Strings.CI.equals(testResourcePool.getType(), ResourcePoolTypeEnum.NODE.getName())) {
             TestResourcePoolValidateService testResourcePoolValidateService = CommonBeanFactory.getBean(TestResourcePoolValidateService.class);
             if (testResourcePoolValidateService != null) {
                 testResourcePoolValidateService.validateNodeList(testResourceDTO.getNodesList());
@@ -157,7 +158,7 @@ public class TestResourcePoolService {
                 testResourcePoolDTO.setOrgNames(orgNameList);
             }
             //获取最大并发
-            if (StringUtils.equalsIgnoreCase(pool.getType(), ResourcePoolTypeEnum.NODE.getName())) {
+            if (Strings.CI.equals(pool.getType(), ResourcePoolTypeEnum.NODE.getName())) {
                 int maxConcurrentNumber = 0;
                 for (TestResourceNodeDTO testResourceNodeDTO : testResourceDTO.getNodesList()) {
                     maxConcurrentNumber = maxConcurrentNumber + testResourceNodeDTO.getConcurrentNumber();
@@ -180,7 +181,7 @@ public class TestResourcePoolService {
             if (body == null) {
                 return null;
             }
-            if (body.getData() != null && StringUtils.equalsIgnoreCase("OK", body.getData().toString())) {
+            if (body.getData() != null && Strings.CI.equals("OK", body.getData().toString())) {
                 return null;
             }
             resourcePoolNodeMetric = JSON.parseObject(JSON.toJSONString(body.getData()), ResourcePoolNodeMetric.class);
@@ -338,7 +339,7 @@ public class TestResourcePoolService {
         } else {
             resourcePoolNodeMetric = getNodeMetric(request.getIp(), request.getPort());
             for (TestResourceNodeDTO testResourceNodeDTO : testResourceDTO.getNodesList()) {
-                if (StringUtils.equals(testResourceNodeDTO.getIp(), request.getIp()) && StringUtils.equals(testResourceNodeDTO.getPort(), request.getPort())) {
+                if (Strings.CS.equals(testResourceNodeDTO.getIp(), request.getIp()) && Strings.CS.equals(testResourceNodeDTO.getPort(), request.getPort())) {
                     resourcePoolNodeMetric.setConcurrentNumber(testResourceNodeDTO.getConcurrentNumber());
                     break;
                 }

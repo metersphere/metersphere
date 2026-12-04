@@ -11,7 +11,7 @@ import io.metersphere.project.api.processor.SQLProcessor;
 import io.metersphere.project.api.processor.extract.MsExtract;
 import io.metersphere.project.constants.ScriptLanguageType;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.testelement.AbstractTestElement;
 
 import java.util.LinkedList;
@@ -152,13 +152,13 @@ public class ConverterUtils {
     }
 
     public static String parseScriptLanguage(String scriptLanguage) {
-        if (StringUtils.equalsIgnoreCase(scriptLanguage, "beanshell")) {
+        if (Strings.CI.equals(scriptLanguage, "beanshell")) {
             return ScriptLanguageType.BEANSHELL_JSR233.name();
-        } else if (StringUtils.equalsIgnoreCase(scriptLanguage, "groovy")) {
+        } else if (Strings.CI.equals(scriptLanguage, "groovy")) {
             return ScriptLanguageType.GROOVY.name();
-        } else if (StringUtils.equalsIgnoreCase(scriptLanguage, "javascript")) {
+        } else if (Strings.CI.equals(scriptLanguage, "javascript")) {
             return ScriptLanguageType.JAVASCRIPT.name();
-        } else if (StringUtils.equalsIgnoreCase(scriptLanguage, "python")) {
+        } else if (Strings.CI.equals(scriptLanguage, "python")) {
             return ScriptLanguageType.PYTHON.name();
         } else {
             return scriptLanguage;

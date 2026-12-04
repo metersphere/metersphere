@@ -10,6 +10,7 @@ import io.metersphere.system.notice.utils.MessageTemplateUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -118,7 +119,7 @@ public class MessageDetailService {
             if (!messageTask.getUseDefaultSubject() && StringUtils.isNotBlank(messageTask.getSubject())) {
                 messageDetail.setSubject(messageTask.getSubject());
             } else {
-                if (StringUtils.equals(projectRobot.getPlatform(),"MAIL")) {
+                if (Strings.CS.equals(projectRobot.getPlatform(),"MAIL")) {
                     String subject = getMailSubject(messageTask.getTaskType(), messageTask.getEvent());
                     messageDetail.setSubject(subject);
                 } else {

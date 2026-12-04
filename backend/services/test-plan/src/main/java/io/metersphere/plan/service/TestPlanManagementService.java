@@ -34,6 +34,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
@@ -92,11 +93,11 @@ public class TestPlanManagementService {
     public void filterTestPlanIdWithStatus(Map<String, List<String>> testPlanExecMap, List<String> completedTestPlanIds, List<String> preparedTestPlanIds, List<String> underwayTestPlanIds) {
         testPlanExecMap.forEach((planId, resultList) -> {
             String result = testPlanBaseUtilsService.calculateTestPlanStatus(resultList);
-            if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
+            if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
                 completedTestPlanIds.add(planId);
-            } else if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
+            } else if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
                 underwayTestPlanIds.add(planId);
-            } else if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
+            } else if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
                 preparedTestPlanIds.add(planId);
             }
         });
@@ -153,17 +154,17 @@ public class TestPlanManagementService {
         Map<String, List<String>> testPlanGroupIdMap = new HashMap<>();
         List<String> noGroupPlanIdList = new ArrayList<>();
         Map<String, List<String>> noGroupPlanIdMap = new HashMap<>();
-        if (StringUtils.equalsIgnoreCase(dataType, TestPlanConstants.TEST_PLAN_TYPE_PLAN)) {
+        if (Strings.CI.equals(dataType, TestPlanConstants.TEST_PLAN_TYPE_PLAN)) {
             //只查游离态的测试计划
             for (TestPlan item : testPlanList) {
-                if (StringUtils.equalsIgnoreCase(item.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN) && StringUtils.equals(item.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+                if (Strings.CI.equals(item.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN) && Strings.CS.equals(item.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
                     noGroupPlanIdList.add(item.getId());
                 }
             }
-        } else if (StringUtils.equalsIgnoreCase(dataType, TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+        } else if (Strings.CI.equals(dataType, TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
             //不查游离态的测试计划
             testPlanList = testPlanList.stream().filter(item ->
-                    StringUtils.equalsIgnoreCase(item.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP) || !StringUtils.equals(item.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)
+                    Strings.CI.equals(item.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP) || !Strings.CS.equals(item.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)
             ).toList();
             testPlanGroupIdMap = TestPlanUtils.parseGroupIdMap(testPlanList);
         } else {
@@ -212,7 +213,7 @@ public class TestPlanManagementService {
                 String groupId = entry.getKey();
                 List<String> testPlanIdList = entry.getValue();
                 Map<String, List<String>> testPlanExecResult = testPlanExecMap.containsKey(groupId) ? testPlanExecMap.get(groupId) : new HashMap<>();
-                boolean isRootTestPlan = StringUtils.equalsIgnoreCase(groupId, TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID);
+                boolean isRootTestPlan = Strings.CI.equals(groupId, TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID);
                 boolean groupHasUnPassItem = false;
 
                 for (String testPlanId : testPlanIdList) {
@@ -222,20 +223,20 @@ public class TestPlanManagementService {
                     List<String> executeResultList = testPlanExecResult.containsKey(testPlanId) ? testPlanExecResult.get(testPlanId) : new ArrayList<>();
 
                     double executeRage = CalculateUtils.percentage(
-                            executeResultList.stream().filter(result -> StringUtils.equalsIgnoreCase(result, ResultStatus.SUCCESS.name())).toList().size(),
+                            executeResultList.stream().filter(result -> Strings.CI.equals(result, ResultStatus.SUCCESS.name())).toList().size(),
                             executeResultList.size());
 
                     if (executeRage < passThreshold) {
                         groupHasUnPassItem = true;
                     }
 
-                    if (StringUtils.equalsIgnoreCase(dataType, TestPlanConstants.TEST_PLAN_TYPE_PLAN) && isRootTestPlan) {
+                    if (Strings.CI.equals(dataType, TestPlanConstants.TEST_PLAN_TYPE_PLAN) && isRootTestPlan) {
                         if (executeRage >= passThreshold) {
                             returnDTO.addPassedTestPlanId(testPlanId);
                         } else {
                             returnDTO.addNotPassedTestPlanId(testPlanId);
                         }
-                    } else if (StringUtils.equalsAnyIgnoreCase(dataType, "ALL")) {
+                    } else if (Strings.CI.equalsAny(dataType, "ALL")) {
                         if (executeRage >= passThreshold) {
                             if (isRootTestPlan) {
                                 returnDTO.addPassedTestPlanId(testPlanId);
@@ -255,7 +256,7 @@ public class TestPlanManagementService {
                     }
                 }
 
-                if (!StringUtils.equalsIgnoreCase(dataType, TestPlanConstants.TEST_PLAN_TYPE_PLAN) && !isRootTestPlan) {
+                if (!Strings.CI.equals(dataType, TestPlanConstants.TEST_PLAN_TYPE_PLAN) && !isRootTestPlan) {
                     if (groupHasUnPassItem || CollectionUtils.isEmpty(testPlanIdList)) {
                         returnDTO.addNotPassedTestPlanId(groupId);
                     } else {
@@ -272,38 +273,38 @@ public class TestPlanManagementService {
             String groupId = entry.getKey();
             List<String> testPlanIdList = entry.getValue();
             Map<String, List<String>> testPlanExecResult = testPlanExecMap.containsKey(groupId) ? testPlanExecMap.get(groupId) : new HashMap<>();
-            boolean isRootTestPlan = StringUtils.equalsIgnoreCase(groupId, TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID);
+            boolean isRootTestPlan = Strings.CI.equals(groupId, TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID);
 
             List<String> testPlanStatus = new ArrayList<>();
             for (String testPlanId : testPlanIdList) {
                 List<String> executeResultList = testPlanExecResult.containsKey(testPlanId) ? testPlanExecResult.get(testPlanId) : new ArrayList<>();
                 String result = testPlanBaseUtilsService.calculateTestPlanStatus(executeResultList);
                 testPlanStatus.add(result);
-                if (StringUtils.equalsIgnoreCase(dataType, TestPlanConstants.TEST_PLAN_TYPE_PLAN) && isRootTestPlan) {
-                    if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
+                if (Strings.CI.equals(dataType, TestPlanConstants.TEST_PLAN_TYPE_PLAN) && isRootTestPlan) {
+                    if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
                         returnDTO.addCompletedTestPlanId(testPlanId);
-                    } else if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
+                    } else if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
                         returnDTO.addUnderwayTestPlanId(testPlanId);
-                    } else if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
+                    } else if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
                         returnDTO.addPreparedTestPlanId(testPlanId);
                     }
-                } else if (StringUtils.equalsAnyIgnoreCase(dataType, "ALL")) {
+                } else if (Strings.CI.equalsAny(dataType, "ALL")) {
                     if (isRootTestPlan) {
-                        if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
+                        if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
                             returnDTO.addCompletedTestPlanId(testPlanId);
-                        } else if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
+                        } else if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
                             returnDTO.addUnderwayTestPlanId(testPlanId);
-                        } else if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
+                        } else if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
                             returnDTO.addPreparedTestPlanId(testPlanId);
                         }
                     } else {
-                        if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
+                        if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
                             returnDTO.addCompletedTestPlanId(groupId);
                             returnDTO.addCompletedItemTestPlanId(testPlanId);
-                        } else if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
+                        } else if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
                             returnDTO.addUnderwayTestPlanId(groupId);
                             returnDTO.addUnderwayItemTestPlanId(testPlanId);
-                        } else if (StringUtils.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
+                        } else if (Strings.CS.equals(result, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
                             returnDTO.addPreparedTestPlanId(groupId);
                             returnDTO.addPreparedItemTestPlanId(testPlanId);
 
@@ -312,13 +313,13 @@ public class TestPlanManagementService {
                 }
             }
 
-            if (!StringUtils.equalsIgnoreCase(dataType, TestPlanConstants.TEST_PLAN_TYPE_PLAN) && !isRootTestPlan) {
+            if (!Strings.CI.equals(dataType, TestPlanConstants.TEST_PLAN_TYPE_PLAN) && !isRootTestPlan) {
                 String groupStatus = testPlanBaseUtilsService.calculateStatusByChildren(testPlanStatus);
-                if (StringUtils.equals(groupStatus, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
+                if (Strings.CS.equals(groupStatus, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
                     returnDTO.addCompletedTestPlanId(groupId);
-                } else if (StringUtils.equals(groupStatus, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
+                } else if (Strings.CS.equals(groupStatus, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
                     returnDTO.addUnderwayTestPlanId(groupId);
-                } else if (StringUtils.equals(groupStatus, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
+                } else if (Strings.CS.equals(groupStatus, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
                     returnDTO.addPreparedTestPlanId(groupId);
                 }
 
@@ -337,7 +338,7 @@ public class TestPlanManagementService {
         defaultStatusList.add(TestPlanConstants.TEST_PLAN_STATUS_NOT_ARCHIVED);
         Optional.ofNullable(request.getCombineSearch()).ifPresent(combineSearch -> {
             combineSearch.getConditions().forEach(item -> {
-                if (StringUtils.equalsIgnoreCase(item.getName(), "status")) {
+                if (Strings.CI.equals(item.getName(), "status")) {
                     List<String> statusList = (List<String>) item.getValue();
                     item.setValue(defaultStatusList);
                     //目前未归档的测试计划只有3中类型。所以这里判断如果是3个的话等于直接查询未归档
@@ -355,7 +356,7 @@ public class TestPlanManagementService {
                 }
             });
         });
-        if (!StringUtils.equalsIgnoreCase(request.getViewId(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
+        if (!Strings.CI.equals(request.getViewId(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
             List<String> statusSelectParam = null;
             List<String> passedSelectParam = null;
 
@@ -413,7 +414,7 @@ public class TestPlanManagementService {
 
     public List<TestPlanResponse> list(TestPlanTableRequest request, List<String> includeChildTestPlanId) {
         List<TestPlanResponse> testPlanResponses = new ArrayList<>();
-        if (StringUtils.equalsIgnoreCase(request.getViewId(), "my_follow")) {
+        if (Strings.CI.equals(request.getViewId(), "my_follow")) {
             testPlanResponses = extTestPlanMapper.selectMyFollowByConditions(request);
         } else {
             testPlanResponses = extTestPlanMapper.selectByConditions(request);
@@ -441,7 +442,7 @@ public class TestPlanManagementService {
      * 计划组子节点
      */
     private void handChildren(List<TestPlanResponse> testPlanResponses, List<String> includeItemTestPlanId) {
-        List<String> groupIds = testPlanResponses.stream().filter(item -> StringUtils.equals(item.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)).map(TestPlanResponse::getId).toList();
+        List<String> groupIds = testPlanResponses.stream().filter(item -> Strings.CS.equals(item.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)).map(TestPlanResponse::getId).toList();
         if (CollectionUtils.isNotEmpty(groupIds)) {
             List<TestPlanResponse> childrenList = extTestPlanMapper.selectByGroupIds(groupIds);
             Map<String, List<TestPlanResponse>> collect = childrenList.stream().collect(Collectors.groupingBy(TestPlanResponse::getGroupId));
@@ -462,11 +463,11 @@ public class TestPlanManagementService {
     public void checkModuleIsOpen(String resourceId, String resourceType, List<String> moduleMenus) {
         Project project;
 
-        if (StringUtils.equals(resourceType, TestPlanResourceConfig.CHECK_TYPE_TEST_PLAN)) {
+        if (Strings.CS.equals(resourceType, TestPlanResourceConfig.CHECK_TYPE_TEST_PLAN)) {
             project = projectMapper.selectByPrimaryKey(extTestPlanMapper.selectProjectIdByTestPlanId(resourceId));
-        } else if (StringUtils.equals(resourceType, TestPlanResourceConfig.CHECK_TYPE_TEST_PLAN_MODULE)) {
+        } else if (Strings.CS.equals(resourceType, TestPlanResourceConfig.CHECK_TYPE_TEST_PLAN_MODULE)) {
             project = projectMapper.selectByPrimaryKey(extTestPlanModuleMapper.selectProjectIdByModuleId(resourceId));
-        } else if (StringUtils.equals(resourceType, TestPlanResourceConfig.CHECK_TYPE_PROJECT)) {
+        } else if (Strings.CS.equals(resourceType, TestPlanResourceConfig.CHECK_TYPE_PROJECT)) {
             project = projectMapper.selectByPrimaryKey(resourceId);
         } else {
             throw new MSException(Translator.get("project.module_menu.check.error"));
@@ -529,7 +530,7 @@ public class TestPlanManagementService {
             List<String> groupPlanIds = new ArrayList<>();
             allPlans.forEach(plan -> {
                 if (completePlanOrGroupIds.contains(plan.getId())) {
-                    if (StringUtils.equals(plan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN)) {
+                    if (Strings.CS.equals(plan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN)) {
                         // 已完成的计划, 待计算通过率比对
                         calculateIds.add(plan.getId());
                     } else {
@@ -538,7 +539,7 @@ public class TestPlanManagementService {
                     }
                 } else {
                     // 进行中的状态, 直接获取计划组下的子计划
-                    if (StringUtils.equals(plan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+                    if (Strings.CS.equals(plan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
                         groupPlanIds.add(plan.getId());
                     }
                 }
@@ -556,7 +557,7 @@ public class TestPlanManagementService {
                 List<TestPlanStatisticsResponse> calcPlans = testPlanStatisticsService.calculateRate(calculateIds);
                 calcPlans.forEach(plan -> {
                     // 筛选出已完成 && 且通过率达到阈值的子计划
-                    if (plan.getPassRate() >= plan.getPassThreshold() && StringUtils.equals(plan.getStatus(), TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
+                    if (plan.getPassRate() >= plan.getPassThreshold() && Strings.CS.equals(plan.getStatus(), TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
                         doneIds.add(plan.getId());
                     }
                 });

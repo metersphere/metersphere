@@ -23,6 +23,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -110,7 +111,7 @@ public class TestPlanCollectionMinderService {
         TestPlanCollectionMinderTreeNodeDTO testPlanCollectionMinderTreeNodeDTO = buildRoot();
         // 根节点使用计划配置的执行方式
         testPlanCollectionMinderTreeNodeDTO.setExecuteMethod(testPlanConfig.getCaseRunMode());
-        if (StringUtils.equalsIgnoreCase(testPlanCollectionMinderTreeNodeDTO.getExecuteMethod(), ApiBatchRunMode.PARALLEL.toString())) {
+        if (Strings.CI.equals(testPlanCollectionMinderTreeNodeDTO.getExecuteMethod(), ApiBatchRunMode.PARALLEL.toString())) {
             testPlanCollectionMinderTreeNodeDTO.setPriority(3);
         } else {
             testPlanCollectionMinderTreeNodeDTO.setPriority(2);
@@ -119,7 +120,7 @@ public class TestPlanCollectionMinderService {
         testPlanCollectionMinderTreeDTO.setData(testPlanCollectionMinderTreeNodeDTO);
         //构造type节点
         List<TestPlanCollectionMinderTreeDTO> children = new ArrayList<>();
-        List<TestPlanCollectionConfigDTO> parentList = testPlanCollections.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)).sorted(Comparator.comparing(TestPlanCollection::getPos)).toList();
+        List<TestPlanCollectionConfigDTO> parentList = testPlanCollections.stream().filter(t -> Strings.CI.equals(t.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)).sorted(Comparator.comparing(TestPlanCollection::getPos)).toList();
         buildTypeChildren(parentList, testPlanCollections, children);
         testPlanCollectionMinderTreeDTO.setChildren(children);
         list.add(testPlanCollectionMinderTreeDTO);
@@ -132,7 +133,7 @@ public class TestPlanCollectionMinderService {
             TestPlanCollectionMinderTreeNodeDTO typeTreeNodeDTO = buildTypeChildData(testPlanCollection);
             //构造子节点
             List<TestPlanCollectionMinderTreeDTO> collectionChildren = new ArrayList<>();
-            List<TestPlanCollectionConfigDTO> childrenList = testPlanCollections.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getParentId(), testPlanCollection.getId())).sorted(Comparator.comparing(TestPlanCollection::getPos)).toList();
+            List<TestPlanCollectionConfigDTO> childrenList = testPlanCollections.stream().filter(t -> Strings.CI.equals(t.getParentId(), testPlanCollection.getId())).sorted(Comparator.comparing(TestPlanCollection::getPos)).toList();
             Map<String, List<TestPlanCollectionConfigDTO>> typeChildren = childrenList.stream().collect(Collectors.groupingBy(TestPlanCollectionConfigDTO::getType));
             Map<String, List<TestPlanFunctionalCase>> testPlanFunctionalCaseMap = getTestPlanFunctionalCases(typeChildren);
             Map<String, List<TestPlanApiCase>> testPlanApiCaseMap = getTestPlanApiCases(typeChildren);
@@ -149,12 +150,12 @@ public class TestPlanCollectionMinderService {
         TestPlanCollectionMinderTreeNodeDTO typeTreeNodeDTO = new TestPlanCollectionMinderTreeNodeDTO();
         BeanUtils.copyBean(typeTreeNodeDTO, testPlanCollection);
         typeTreeNodeDTO.setText(Translator.get(testPlanCollection.getName(), testPlanCollection.getName()));
-        if (StringUtils.equalsIgnoreCase(testPlanCollection.getExecuteMethod(), ApiBatchRunMode.PARALLEL.toString())) {
+        if (Strings.CI.equals(testPlanCollection.getExecuteMethod(), ApiBatchRunMode.PARALLEL.toString())) {
             typeTreeNodeDTO.setPriority(3);
         } else {
             typeTreeNodeDTO.setPriority(2);
         }
-        if (StringUtils.equalsIgnoreCase(CaseType.FUNCTIONAL_CASE.getKey(), testPlanCollection.getType())) {
+        if (Strings.CI.equals(CaseType.FUNCTIONAL_CASE.getKey(), testPlanCollection.getType())) {
             typeTreeNodeDTO.setPriority(null);
         }
         return typeTreeNodeDTO;
@@ -208,9 +209,9 @@ public class TestPlanCollectionMinderService {
     @NotNull
     private static List<TestPlanCollectionMinderTreeDTO> getEndList(Map<String, List<TestPlanFunctionalCase>> testPlanFunctionalCaseMap, Map<String, List<TestPlanApiCase>> testPlanApiCaseMap, Map<String, List<TestPlanApiScenario>> testPlanApiScenarioMap, TestPlanCollectionConfigDTO planCollection) {
         List<TestPlanCollectionMinderTreeDTO> endList = new ArrayList<>();
-        if (StringUtils.equalsIgnoreCase(planCollection.getType(), CaseType.FUNCTIONAL_CASE.getKey())) {
+        if (Strings.CI.equals(planCollection.getType(), CaseType.FUNCTIONAL_CASE.getKey())) {
             buildFunctionalChild(testPlanFunctionalCaseMap, planCollection, endList);
-        } else if (StringUtils.equalsIgnoreCase(planCollection.getType(), CaseType.API_CASE.getKey())) {
+        } else if (Strings.CI.equals(planCollection.getType(), CaseType.API_CASE.getKey())) {
             buildApiCaseChild(testPlanApiCaseMap, planCollection, endList);
         } else {
             buildScenarioChild(testPlanApiScenarioMap, planCollection, endList);
@@ -229,7 +230,7 @@ public class TestPlanCollectionMinderService {
         buildChild(countTreeNodeDTO, count + Translator.get("test_plan.mind.strip"), "test_plan.mind.case_count", countTreeDTO, endList, false);
         TestPlanCollectionMinderTreeDTO envTreeDTO = new TestPlanCollectionMinderTreeDTO();
         TestPlanCollectionMinderTreeNodeDTO envTreeNodeDTO = new TestPlanCollectionMinderTreeNodeDTO();
-        buildChild(envTreeNodeDTO, StringUtils.equalsIgnoreCase(planCollection.getEnvironmentId(), ModuleConstants.ROOT_NODE_PARENT_ID) ? Translator.get("api_report_default_env") : planCollection.getEnvName(), "test_plan.mind.environment", envTreeDTO, endList, false);
+        buildChild(envTreeNodeDTO, Strings.CI.equals(planCollection.getEnvironmentId(), ModuleConstants.ROOT_NODE_PARENT_ID) ? Translator.get("api_report_default_env") : planCollection.getEnvName(), "test_plan.mind.environment", envTreeDTO, endList, false);
         TestPlanCollectionMinderTreeDTO poolTreeDTO = new TestPlanCollectionMinderTreeDTO();
         TestPlanCollectionMinderTreeNodeDTO poolTreeNodeDTO = new TestPlanCollectionMinderTreeNodeDTO();
         buildChild(poolTreeNodeDTO, planCollection.getPoolName(), "test_plan.mind.test_resource_pool", poolTreeDTO, endList, planCollection.isNoResourcePool());
@@ -259,7 +260,7 @@ public class TestPlanCollectionMinderService {
         buildChild(countTreeNodeDTO, count + Translator.get("test_plan.mind.strip"), "test_plan.mind.case_count", countTreeDTO, endList, false);
         TestPlanCollectionMinderTreeDTO envTreeDTO = new TestPlanCollectionMinderTreeDTO();
         TestPlanCollectionMinderTreeNodeDTO envTreeNodeDTO = new TestPlanCollectionMinderTreeNodeDTO();
-        buildChild(envTreeNodeDTO, StringUtils.equalsIgnoreCase(planCollection.getEnvironmentId(), ModuleConstants.ROOT_NODE_PARENT_ID) ? Translator.get("api_report_default_env") : planCollection.getEnvName(), "test_plan.mind.environment", envTreeDTO, endList, false);
+        buildChild(envTreeNodeDTO, Strings.CI.equals(planCollection.getEnvironmentId(), ModuleConstants.ROOT_NODE_PARENT_ID) ? Translator.get("api_report_default_env") : planCollection.getEnvName(), "test_plan.mind.environment", envTreeDTO, endList, false);
         TestPlanCollectionMinderTreeDTO poolTreeDTO = new TestPlanCollectionMinderTreeDTO();
         TestPlanCollectionMinderTreeNodeDTO poolTreeNodeDTO = new TestPlanCollectionMinderTreeNodeDTO();
         buildChild(poolTreeNodeDTO, planCollection.getPoolName(), "test_plan.mind.test_resource_pool", poolTreeDTO, endList, planCollection.isNoResourcePool());
@@ -301,7 +302,7 @@ public class TestPlanCollectionMinderService {
         if (CollectionUtils.isNotEmpty(request.getEditList())) {
             // 根节点直接过滤后存在直接处理串/并行参数, 后续不一起处理
             request.getEditList().stream()
-                    .filter(minderNode -> StringUtils.equals(minderNode.getId(), ModuleConstants.DEFAULT_NODE_ID))
+                    .filter(minderNode -> Strings.CS.equals(minderNode.getId(), ModuleConstants.DEFAULT_NODE_ID))
                     .findFirst()
                     .ifPresent(rootNode -> {
                         String executeMethod = rootNode.getExecuteMethod();
@@ -310,7 +311,7 @@ public class TestPlanCollectionMinderService {
                         config.setCaseRunMode(executeMethod);
                         testPlanConfigMapper.updateByPrimaryKeySelective(config);
                     });
-            request.getEditList().removeIf(minderNode -> StringUtils.equals(minderNode.getId(), ModuleConstants.DEFAULT_NODE_ID));
+            request.getEditList().removeIf(minderNode -> Strings.CS.equals(minderNode.getId(), ModuleConstants.DEFAULT_NODE_ID));
             Map<String, List<TestPlanCollection>> parentMap = getParentMap(request);
             SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);
             TestPlanCollectionMapper collectionMapper = sqlSession.getMapper(TestPlanCollectionMapper.class);
@@ -425,7 +426,7 @@ public class TestPlanCollectionMinderService {
         } else {
             BeanUtils.copyBean(testPlanCollection, testPlanCollectionMinderEditDTO);
         }
-        if (StringUtils.equalsIgnoreCase(parent.getId(), testPlanCollectionMinderEditDTO.getId())) {
+        if (Strings.CI.equals(parent.getId(), testPlanCollectionMinderEditDTO.getId())) {
             testPlanCollection.setParentId(parent.getParentId());
         } else {
             testPlanCollection.setParentId(parent.getId());
@@ -467,7 +468,7 @@ public class TestPlanCollectionMinderService {
         testPlanCollection.setPos((testPlanCollectionMinderEditDTO.getNum() + 1) * 4096);
         collectionMapper.insert(testPlanCollection);
         // 维护新增临时节点 (接口/场景)
-        if (StringUtils.equalsAny(testPlanCollectionMinderEditDTO.getType(), CaseType.API_CASE.getKey(), CaseType.SCENARIO_CASE.getKey())) {
+        if (Strings.CS.equalsAny(testPlanCollectionMinderEditDTO.getType(), CaseType.API_CASE.getKey(), CaseType.SCENARIO_CASE.getKey())) {
             tempCollectionMap.put(testPlanCollectionMinderEditDTO.getId(), testPlanCollection.getId());
         }
         return testPlanCollection;

@@ -54,6 +54,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -97,7 +98,7 @@ public class ApiCommonService {
         if (msTestElement instanceof MsHTTPElement httpElement) {
             List<ApiFile> apiFiles = getApiBodyFiles(httpElement.getBody());
             return apiFiles.stream()
-                    .filter(file -> StringUtils.equals(fileId, file.getFileId()))
+                    .filter(file -> Strings.CS.equals(fileId, file.getFileId()))
                     .collect(Collectors.toList());
         } else {
             return List.of();
@@ -390,7 +391,7 @@ public class ApiCommonService {
                 // 替换用户输入值
                 commonParams.forEach(commonParam ->
                         Optional.ofNullable(commonScriptInfo.getParams()).flatMap(params -> params.stream()
-                                .filter(param -> StringUtils.equals(commonParam.getKey(), param.getKey()))
+                                .filter(param -> Strings.CS.equals(commonParam.getKey(), param.getKey()))
                                 .findFirst()).ifPresent(param -> commonParam.setValue(param.getValue()))
                 );
                 commonScriptInfo.setParams(commonParams);

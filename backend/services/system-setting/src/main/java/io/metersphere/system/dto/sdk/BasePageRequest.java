@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.Map;
 
@@ -37,7 +38,7 @@ public class BasePageRequest extends BaseCondition {
             String column = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, entry.getKey());
             sb.append(column)
                     .append(StringUtils.SPACE)
-                    .append(StringUtils.equalsIgnoreCase(entry.getValue(), "DESC") ? "DESC" : "ASC")
+                    .append(Strings.CI.equals(entry.getValue(), "DESC") ? "DESC" : "ASC")
                     .append(",");
         }
         return sb.substring(0, sb.length() - 1);
@@ -54,13 +55,13 @@ public class BasePageRequest extends BaseCondition {
                     .append(".")
                     .append(column)
                     .append(StringUtils.SPACE)
-                    .append(StringUtils.equalsIgnoreCase(entry.getValue(), "DESC") ? "DESC" : "ASC")
+                    .append(Strings.CI.equals(entry.getValue(), "DESC") ? "DESC" : "ASC")
                     .append(",")
                     .append(tableAliseName)
                     .append(".")
                     .append(defaultColumn)
                     .append(StringUtils.SPACE)
-                    .append(StringUtils.equalsIgnoreCase(entry.getValue(), "DESC") ? "DESC" : "ASC");
+                    .append(Strings.CI.equals(entry.getValue(), "DESC") ? "DESC" : "ASC");
             return sb.toString();
         }
         return null;
@@ -75,11 +76,11 @@ public class BasePageRequest extends BaseCondition {
             String column = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, entry.getKey());
             sb.append(column)
                     .append(StringUtils.SPACE)
-                    .append(StringUtils.equalsIgnoreCase(entry.getValue(), "DESC") ? "DESC" : "ASC")
+                    .append(Strings.CI.equals(entry.getValue(), "DESC") ? "DESC" : "ASC")
                     .append(",")
                     .append(defaultColumn)
                     .append(StringUtils.SPACE)
-                    .append(StringUtils.equalsIgnoreCase(entry.getValue(), "DESC") ? "DESC" : "ASC");
+                    .append(Strings.CI.equals(entry.getValue(), "DESC") ? "DESC" : "ASC");
             return sb.toString();
         }
         return null;

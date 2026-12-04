@@ -4,7 +4,7 @@ import io.metersphere.plan.service.TestPlanGroupService;
 import io.metersphere.sdk.util.CommonBeanFactory;
 import io.metersphere.system.dto.sdk.LicenseDTO;
 import io.metersphere.system.service.LicenseService;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -33,6 +33,6 @@ public class TestPlanXPackFactory {
 
     private boolean licenseValidate() {
         LicenseDTO licenseDTO = licenseService.validate();
-        return (licenseDTO != null && StringUtils.equals(licenseDTO.getStatus(), "valid"));
+        return (licenseDTO != null && Strings.CS.equals(licenseDTO.getStatus(), "valid"));
     }
 }

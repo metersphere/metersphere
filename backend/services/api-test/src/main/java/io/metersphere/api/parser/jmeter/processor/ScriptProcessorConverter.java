@@ -14,6 +14,7 @@ import io.metersphere.project.dto.environment.EnvironmentInfoDTO;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.modifiers.UserParameters;
 import org.apache.jmeter.save.SaveService;
 import org.apache.jmeter.testelement.TestElement;
@@ -39,7 +40,7 @@ public abstract class ScriptProcessorConverter extends MsProcessorConverter<Scri
         testElement.setName(name);
 
         // python 和 js cache 打开
-        boolean cacheKey = StringUtils.equalsAny(scriptProcessor.getScriptLanguage(), ScriptLanguageType.PYTHON.name(), ScriptLanguageType.JAVASCRIPT.name());
+        boolean cacheKey = Strings.CS.equalsAny(scriptProcessor.getScriptLanguage(), ScriptLanguageType.PYTHON.name(), ScriptLanguageType.JAVASCRIPT.name());
         testElement.setProperty(JmeterProperty.CACHE_KEY, cacheKey);
         testElement.setProperty(TestElement.TEST_CLASS, testElement.getClass().getSimpleName());
         testElement.setProperty(TestElement.GUI_CLASS, SaveService.aliasToClass(JmeterAlias.TEST_BEAN_GUI));
@@ -61,11 +62,11 @@ public abstract class ScriptProcessorConverter extends MsProcessorConverter<Scri
         if (envConfig != null) {
             String envId = envConfig.getId();
             if (StringUtils.isNotEmpty(script)) {
-                script = StringUtils.replace(script, ENV_VARIABLE_EXPRESSION, "\"" + MS_RUNNING_ENV_PREFIX + envId + ".\"");
+                script = Strings.CS.replace(script, ENV_VARIABLE_EXPRESSION, "\"" + MS_RUNNING_ENV_PREFIX + envId + ".\"");
             }
         }
 
-        if (scriptLanguage == null || StringUtils.equalsIgnoreCase(scriptLanguage, ScriptLanguageType.BEANSHELL_JSR233.name())) {
+        if (scriptLanguage == null || Strings.CI.equals(scriptLanguage, ScriptLanguageType.BEANSHELL_JSR233.name())) {
             scriptLanguage = ScriptLanguageType.BEANSHELL.name();
         }
         testElement.setProperty(JmeterProperty.SCRIPT, script);
@@ -96,9 +97,9 @@ public abstract class ScriptProcessorConverter extends MsProcessorConverter<Scri
 
     public static boolean isJSR233(ScriptProcessor scriptProcessor) {
         if (BooleanUtils.isTrue(scriptProcessor.getEnableCommonScript())) {
-            return !StringUtils.equals(scriptProcessor.getCommonScriptInfo().getScriptLanguage(), ScriptLanguageType.BEANSHELL.name());
+            return !Strings.CS.equals(scriptProcessor.getCommonScriptInfo().getScriptLanguage(), ScriptLanguageType.BEANSHELL.name());
         } else {
-            return !StringUtils.equals(scriptProcessor.getScriptLanguage(), ScriptLanguageType.BEANSHELL.name());
+            return !Strings.CS.equals(scriptProcessor.getScriptLanguage(), ScriptLanguageType.BEANSHELL.name());
         }
     }
 }

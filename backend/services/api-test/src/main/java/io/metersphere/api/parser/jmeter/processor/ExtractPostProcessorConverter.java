@@ -11,7 +11,7 @@ import io.metersphere.project.api.processor.extract.MsExtract;
 import io.metersphere.project.constants.ScriptLanguageType;
 import io.metersphere.project.dto.environment.EnvironmentInfoDTO;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.extractor.JSR223PostProcessor;
 import org.apache.jmeter.save.SaveService;
 import org.apache.jmeter.testelement.TestElement;
@@ -43,7 +43,7 @@ public class ExtractPostProcessorConverter extends MsProcessorConverter<ExtractP
 
         //提取参数应用到环境变量
         List<MsExtract> list = processor.getExtractors().stream()
-                .filter(extract -> StringUtils.equals(extract.getVariableType(), MsExtract.MsExtractType.ENVIRONMENT.name())
+                .filter(extract -> Strings.CS.equals(extract.getVariableType(), MsExtract.MsExtractType.ENVIRONMENT.name())
                         && extract.isValid() && extract.getEnable()).toList();
 
         ApiParamConfig apiParamConfig = (ApiParamConfig) config;

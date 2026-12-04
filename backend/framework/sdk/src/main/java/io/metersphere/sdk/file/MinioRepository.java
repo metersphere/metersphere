@@ -6,6 +6,7 @@ import io.minio.*;
 import io.minio.messages.Item;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -67,7 +68,7 @@ public class MinioRepository implements FileRepository {
 
     private String getPath(FileRequest request) {
         String folder = request.getFolder();
-        if (!StringUtils.startsWithAny(folder, "system", "project", "organization")) {
+        if (!Strings.CS.startsWithAny(folder, "system", "project", "organization")) {
             throw new MSException("folder.error");
         }
         return StringUtils.join(folder, "/", request.getFileName());

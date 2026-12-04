@@ -28,6 +28,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authc.*;
 import org.apache.shiro.authz.UnauthorizedException;
@@ -79,7 +80,7 @@ public class UserLoginService {
         String login = (String) SecurityUtils.getSubject().getSession().getAttribute("authenticate");
         String username = StringUtils.trim(request.getUsername());
         String password = StringUtils.EMPTY;
-        if (!StringUtils.equals(login, UserSource.LDAP.name())) {
+        if (!Strings.CS.equals(login, UserSource.LDAP.name())) {
             password = StringUtils.trim(request.getPassword());
         }
         UsernamePasswordToken token = new UsernamePasswordToken(username, password);
@@ -152,7 +153,7 @@ public class UserLoginService {
     private void checkNewOrganizationAndProject(UserDTO user) {
         List<UserRoleRelation> userRoleRelations = user.getUserRoleRelations();
         List<String> projectRoleIds = user.getUserRoles()
-                .stream().filter(ug -> StringUtils.equals(ug.getType(), UserRoleType.PROJECT.name()))
+                .stream().filter(ug -> Strings.CS.equals(ug.getType(), UserRoleType.PROJECT.name()))
                 .map(UserRole::getId)
                 .toList();
         List<UserRoleRelation> project = userRoleRelations.stream().filter(ug -> projectRoleIds.contains(ug.getRoleId()))
@@ -160,7 +161,7 @@ public class UserLoginService {
         if (CollectionUtils.isEmpty(project)) {
             List<String> organizationIds = user.getUserRoles()
                     .stream()
-                    .filter(ug -> StringUtils.equals(ug.getType(), UserRoleType.ORGANIZATION.name()))
+                    .filter(ug -> Strings.CS.equals(ug.getType(), UserRoleType.ORGANIZATION.name()))
                     .map(UserRole::getId)
                     .toList();
             List<UserRoleRelation> organizations = userRoleRelations.stream().filter(ug -> organizationIds.contains(ug.getRoleId()))
@@ -197,7 +198,7 @@ public class UserLoginService {
     private boolean hasLastProjectPermission(UserDTO user) {
         if (StringUtils.isNotBlank(user.getLastProjectId())) {
             List<UserRoleRelation> userRoleRelations = user.getUserRoleRelations().stream()
-                    .filter(ug -> StringUtils.equals(user.getLastProjectId(), ug.getSourceId()))
+                    .filter(ug -> Strings.CS.equals(user.getLastProjectId(), ug.getSourceId()))
                     .collect(Collectors.toList());
             if (CollectionUtils.isNotEmpty(userRoleRelations)) {
                 ProjectExample example = new ProjectExample();
@@ -205,7 +206,7 @@ public class UserLoginService {
                 List<Project> projects = projectMapper.selectByExample(example);
                 if (CollectionUtils.isNotEmpty(projects)) {
                     Project project = projects.getFirst();
-                    if (StringUtils.equals(project.getOrganizationId(), user.getLastOrganizationId())) {
+                    if (Strings.CS.equals(project.getOrganizationId(), user.getLastOrganizationId())) {
                         return true;
                     }
                     // last_project_id 和 last_organization_id 对应不上了
@@ -227,7 +228,7 @@ public class UserLoginService {
                 List<Project> projects = projectMapper.selectByExample(example);
                 if (CollectionUtils.isNotEmpty(projects)) {
                     Project project = projects.getFirst();
-                    if (StringUtils.equals(project.getOrganizationId(), user.getLastOrganizationId())) {
+                    if (Strings.CS.equals(project.getOrganizationId(), user.getLastOrganizationId())) {
                         return true;
                     }
                     // last_project_id 和 last_organization_id 对应不上了
@@ -281,7 +282,7 @@ public class UserLoginService {
                 return false;
             }
             List<UserRoleRelation> userRoleRelations = user.getUserRoleRelations().stream()
-                    .filter(ug -> StringUtils.equals(user.getLastOrganizationId(), ug.getSourceId()))
+                    .filter(ug -> Strings.CS.equals(user.getLastOrganizationId(), ug.getSourceId()))
                     .collect(Collectors.toList());
             if (CollectionUtils.isNotEmpty(userRoleRelations)) {
                 ProjectExample example = new ProjectExample();
@@ -300,7 +301,7 @@ public class UserLoginService {
 
                 List<UserRoleRelation> roleRelations = user.getUserRoleRelations();
                 List<String> projectRoleIds = user.getUserRoles()
-                        .stream().filter(ug -> StringUtils.equals(ug.getType(), UserRoleType.PROJECT.name()))
+                        .stream().filter(ug -> Strings.CS.equals(ug.getType(), UserRoleType.PROJECT.name()))
                         .map(UserRole::getId)
                         .toList();
                 List<String> projectIdsWithPermission = roleRelations.stream().filter(ug -> projectRoleIds.contains(ug.getRoleId()))
@@ -316,7 +317,7 @@ public class UserLoginService {
                     updateUser(user);
                     return true;
                 }
-                Optional<Project> first = projects.stream().filter(p -> StringUtils.equals(intersection.getFirst(), p.getId())).findFirst();
+                Optional<Project> first = projects.stream().filter(p -> Strings.CS.equals(intersection.getFirst(), p.getId())).findFirst();
                 if (first.isPresent()) {
                     Project project = first.get();
                     String wsId = project.getOrganizationId();
@@ -365,12 +366,12 @@ public class UserLoginService {
         // 变更前
         User userFromDB = userMapper.selectByPrimaryKey(user.getId());
         // last organization id 变了
-        if (user.getLastOrganizationId() != null && !StringUtils.equals(user.getLastOrganizationId(), userFromDB.getLastOrganizationId())
+        if (user.getLastOrganizationId() != null && !Strings.CS.equals(user.getLastOrganizationId(), userFromDB.getLastOrganizationId())
                 && !baseUserMapper.isSuperUser(user.getId())) {
             List<Project> projects = getProjectListByWsAndUserId(user.getId(), user.getLastOrganizationId());
             if (!projects.isEmpty()) {
                 // 如果传入的 last_project_id 是 last_organization_id 下面的
-                boolean present = projects.stream().anyMatch(p -> StringUtils.equals(p.getId(), user.getLastProjectId()));
+                boolean present = projects.stream().anyMatch(p -> Strings.CS.equals(p.getId(), user.getLastProjectId()));
                 if (!present) {
                     user.setLastProjectId(projects.getFirst().getId());
                 }
@@ -395,7 +396,7 @@ public class UserLoginService {
         List<UserRoleRelation> userRoleRelations = userRoleRelationMapper.selectByExample(userRoleRelationExample);
         List<Project> projectList = new ArrayList<>();
         userRoleRelations.forEach(userRoleRelation -> projects.forEach(project -> {
-            if (StringUtils.equals(userRoleRelation.getSourceId(), project.getId())) {
+            if (Strings.CS.equals(userRoleRelation.getSourceId(), project.getId())) {
                 if (!projectList.contains(project)) {
                     projectList.add(project);
                 }
@@ -465,7 +466,7 @@ public class UserLoginService {
 
     public boolean checkWhetherChangePasswordOrNot(LoginRequest request) {
         // 升级之后 admin 还使用弱密码也提示修改
-        if (StringUtils.equals("admin", request.getUsername())) {
+        if (Strings.CS.equals("admin", request.getUsername())) {
             UserExample example = new UserExample();
             example.createCriteria().andIdEqualTo("admin")
                     .andPasswordEqualTo(CodingUtils.md5("metersphere"));

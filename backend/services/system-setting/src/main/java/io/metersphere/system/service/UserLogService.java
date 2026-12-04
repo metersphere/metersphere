@@ -22,6 +22,7 @@ import io.metersphere.system.mapper.UserRoleMapper;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -108,13 +109,13 @@ public class UserLogService {
         User user = userMapper.selectByPrimaryKey(request.getId());
         StringBuilder content = new StringBuilder();
         if (user != null) {
-            if (!StringUtils.equals(user.getName(), request.getUsername())) {
+            if (!Strings.CS.equals(user.getName(), request.getUsername())) {
                 content.append(Translator.get("personal.user.name")).append(":").append(user.getName()).append("->").append(request.getUsername()).append(";");
             }
-            if (!StringUtils.equals(user.getEmail(), request.getEmail())) {
+            if (!Strings.CS.equals(user.getEmail(), request.getEmail())) {
                 content.append(Translator.get("personal.user.email")).append(":").append(user.getEmail()).append("->").append(request.getEmail()).append(";");
             }
-            if (!StringUtils.equals(user.getPhone(), request.getPhone())) {
+            if (!Strings.CS.equals(user.getPhone(), request.getPhone())) {
                 content.append(Translator.get("personal.user.phone")).append(":").append(user.getPhone()).append("->").append(request.getPhone()).append(";");
             }
 
@@ -296,9 +297,9 @@ public class UserLogService {
 
     public void addEmailInviteLog(List<UserInvite> userInviteList, String projectId, String orgId, String inviteUserId) {
         String module = null;
-        if (StringUtils.equals(projectId, OperationLogConstants.SYSTEM)) {
+        if (Strings.CS.equals(projectId, OperationLogConstants.SYSTEM)) {
             module = OperationLogModule.SETTING_SYSTEM_USER_SINGLE;
-        } else if (StringUtils.equals(projectId, OperationLogConstants.ORGANIZATION)) {
+        } else if (Strings.CS.equals(projectId, OperationLogConstants.ORGANIZATION)) {
             module = OperationLogModule.SETTING_ORGANIZATION_USER_ROLE;
         } else {
             module = OperationLogModule.PROJECT_MANAGEMENT_PERMISSION_USER_ROLE;

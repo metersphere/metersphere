@@ -28,7 +28,7 @@ import io.metersphere.system.service.SimpleUserService;
 import io.metersphere.system.uid.IDGenerator;
 import io.metersphere.system.utils.user.PersonalRequestUtils;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -210,7 +210,7 @@ public class PersonalControllerTests extends BaseTest {
         try {
             this.requestPost(PersonalRequestUtils.URL_PERSONAL_UPDATE_PASSWORD, request);
         } catch (IllegalStateException e) {
-            if (!StringUtils.equals(e.getMessage(), "creationTime key must not be null")) {
+            if (!Strings.CS.equals(e.getMessage(), "creationTime key must not be null")) {
                 throw e;
             }
         }
@@ -229,7 +229,7 @@ public class PersonalControllerTests extends BaseTest {
         try {
             this.requestPost(PersonalRequestUtils.URL_PERSONAL_UPDATE_PASSWORD, request);
         } catch (IllegalStateException e) {
-            if (!StringUtils.equals(e.getMessage(), "creationTime key must not be null")) {
+            if (!Strings.CS.equals(e.getMessage(), "creationTime key must not be null")) {
                 throw e;
             }
         }

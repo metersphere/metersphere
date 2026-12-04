@@ -8,6 +8,7 @@ import lombok.Data;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.List;
 
@@ -44,7 +45,7 @@ public class CombineCondition {
      */
     public Boolean isMultipleCustomField() {
         if (BooleanUtils.isTrue(customField)) {
-            return StringUtils.equalsAny(customFieldType, CustomFieldType.MULTIPLE_SELECT.name(),
+            return Strings.CS.equalsAny(customFieldType, CustomFieldType.MULTIPLE_SELECT.name(),
                     CustomFieldType.MULTIPLE_INPUT.name(), CustomFieldType.MULTIPLE_MEMBER.name(), CustomFieldType.CHECKBOX.name());
         }
         return false;
@@ -54,7 +55,7 @@ public class CombineCondition {
         if (StringUtils.isBlank(name) || StringUtils.isBlank(operator)) {
             return false;
         }
-        if (StringUtils.equalsAny(operator, CombineConditionOperator.EMPTY.name(), CombineConditionOperator.NOT_EMPTY.name())) {
+        if (Strings.CS.equalsAny(operator, CombineConditionOperator.EMPTY.name(), CombineConditionOperator.NOT_EMPTY.name())) {
             return true;
         }
         if (value == null) {

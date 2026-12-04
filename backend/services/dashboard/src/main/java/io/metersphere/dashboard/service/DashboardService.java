@@ -70,6 +70,7 @@ import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -451,7 +452,7 @@ public class DashboardService {
      */
     private void rebuildLayouts(List<LayoutDTO> layoutDTOS, List<Project> allPermissionProjects, List<ProjectUserMemberDTO> orgProjectMemberList, Map<String, Set<String>> permissionModuleProjectIdMap) {
         for (LayoutDTO layoutDTO : layoutDTOS) {
-            if (StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.PROJECT_VIEW.toString()) || StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.CREATE_BY_ME.toString())) {
+            if (Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.PROJECT_VIEW.toString()) || Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.CREATE_BY_ME.toString())) {
                 if (CollectionUtils.isEmpty(layoutDTO.getProjectIds())) {
                     layoutDTO.setProjectIds(new ArrayList<>());
                 } else {
@@ -463,7 +464,7 @@ public class DashboardService {
                         layoutDTO.setSelectAll(true);
                     }
                 }
-            } else if (StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.PROJECT_MEMBER_VIEW.toString())) {
+            } else if (Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.PROJECT_MEMBER_VIEW.toString())) {
                 List<ProjectUserMemberDTO> list = orgProjectMemberList.stream().filter(t -> layoutDTO.getHandleUsers().contains(t.getId())).toList();
                 layoutDTO.setHandleUsers(list.stream().map(ProjectUserMemberDTO::getId).distinct().toList());
                 List<Project> projectList = allPermissionProjects.stream().filter(t -> layoutDTO.getProjectIds().contains(t.getId())).toList();
@@ -472,28 +473,28 @@ public class DashboardService {
                 } else {
                     layoutDTO.setProjectIds(List.of(projectList.getFirst().getId()));
                 }
-            } else if (StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.CASE_COUNT.toString())
-                    || StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.ASSOCIATE_CASE_COUNT.toString())
-                    || StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.REVIEW_CASE_COUNT.toString())
-                    || StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.REVIEWING_BY_ME.toString())) {
+            } else if (Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.CASE_COUNT.toString())
+                    || Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.ASSOCIATE_CASE_COUNT.toString())
+                    || Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.REVIEW_CASE_COUNT.toString())
+                    || Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.REVIEWING_BY_ME.toString())) {
                 Set<String> hasReadProjectIds = permissionModuleProjectIdMap.get(PermissionConstants.FUNCTIONAL_CASE_READ);
                 checkHasPermissionProject(layoutDTO, hasReadProjectIds);
-            } else if (StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.API_COUNT.toString())
-                    || StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.API_CHANGE.toString())) {
+            } else if (Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.API_COUNT.toString())
+                    || Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.API_CHANGE.toString())) {
                 Set<String> hasReadProjectIds = permissionModuleProjectIdMap.get(PermissionConstants.PROJECT_API_DEFINITION_READ);
                 checkHasPermissionProject(layoutDTO, hasReadProjectIds);
-            } else if (StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.API_CASE_COUNT.toString())) {
+            } else if (Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.API_CASE_COUNT.toString())) {
                 Set<String> hasReadProjectIds = permissionModuleProjectIdMap.get(PermissionConstants.PROJECT_API_DEFINITION_CASE_READ);
                 checkHasPermissionProject(layoutDTO, hasReadProjectIds);
-            } else if (StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.SCENARIO_COUNT.toString())) {
+            } else if (Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.SCENARIO_COUNT.toString())) {
                 Set<String> hasReadProjectIds = permissionModuleProjectIdMap.get(PermissionConstants.PROJECT_API_SCENARIO_READ);
                 checkHasPermissionProject(layoutDTO, hasReadProjectIds);
-            } else if (StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.TEST_PLAN_COUNT.toString())
-                    || StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.PLAN_LEGACY_BUG.toString())
-                    || StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.PROJECT_PLAN_VIEW.toString())) {
+            } else if (Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.TEST_PLAN_COUNT.toString())
+                    || Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.PLAN_LEGACY_BUG.toString())
+                    || Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.PROJECT_PLAN_VIEW.toString())) {
                 Set<String> hasReadProjectIds = permissionModuleProjectIdMap.get(PermissionConstants.TEST_PLAN_READ);
                 checkHasPermissionProject(layoutDTO, hasReadProjectIds);
-                if (StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.PROJECT_PLAN_VIEW.toString())) {
+                if (Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.PROJECT_PLAN_VIEW.toString())) {
                     setPlanId(layoutDTO);
                     if (StringUtils.isBlank(layoutDTO.getPlanId()) && CollectionUtils.isNotEmpty(hasReadProjectIds)) {
                         TestPlan latestPlanByProjectIds = extTestPlanMapper.getLatestPlanByProjectIds(hasReadProjectIds);
@@ -504,13 +505,13 @@ public class DashboardService {
                         }
                     }
                 }
-            } else if (StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.BUG_COUNT.toString())
-                    || StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.CREATE_BUG_BY_ME.toString())
-                    || StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.HANDLE_BUG_BY_ME.toString())
-                    || StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.BUG_HANDLE_USER.toString())) {
+            } else if (Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.BUG_COUNT.toString())
+                    || Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.CREATE_BUG_BY_ME.toString())
+                    || Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.HANDLE_BUG_BY_ME.toString())
+                    || Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.BUG_HANDLE_USER.toString())) {
                 Set<String> hasReadProjectIds = permissionModuleProjectIdMap.get(PermissionConstants.PROJECT_BUG_READ);
                 checkHasPermissionProject(layoutDTO, hasReadProjectIds);
-                if (StringUtils.equalsIgnoreCase(layoutDTO.getKey(), DashboardUserLayoutKeys.BUG_HANDLE_USER.toString())) {
+                if (Strings.CI.equals(layoutDTO.getKey(), DashboardUserLayoutKeys.BUG_HANDLE_USER.toString())) {
                     List<ProjectUserMemberDTO> list = orgProjectMemberList.stream().filter(t -> layoutDTO.getHandleUsers().contains(t.getId())).toList();
                     layoutDTO.setHandleUsers(list.stream().map(ProjectUserMemberDTO::getId).distinct().toList());
                 }
@@ -520,7 +521,7 @@ public class DashboardService {
 
     private void setPlanId(LayoutDTO layoutDTO) {
         TestPlan testPlan = testPlanMapper.selectByPrimaryKey(layoutDTO.getPlanId());
-        if (testPlan == null || StringUtils.equalsIgnoreCase(testPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED) || !StringUtils.equalsIgnoreCase(testPlan.getProjectId(),layoutDTO.getProjectIds().getFirst())) {
+        if (testPlan == null || Strings.CI.equals(testPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED) || !Strings.CI.equals(testPlan.getProjectId(),layoutDTO.getProjectIds().getFirst())) {
             TestPlan latestPlan = extTestPlanMapper.getLatestPlan(layoutDTO.getProjectIds().getFirst());
             if (latestPlan != null) {
                 layoutDTO.setPlanId(latestPlan.getId());
@@ -853,7 +854,7 @@ public class DashboardService {
                 List<String> functionalCaseIds = testPlanFunctionalCases.stream().map(TestPlanFunctionalCase::getFunctionalCaseId).toList();
                 currentUserCaseIds.addAll(functionalCaseIds);
                 count += testPlanFunctionalCases.size();
-                List<TestPlanFunctionalCase> list = testPlanFunctionalCases.stream().filter(t -> !StringUtils.equalsIgnoreCase(t.getLastExecResult(), ExecStatus.PENDING.name())).toList();
+                List<TestPlanFunctionalCase> list = testPlanFunctionalCases.stream().filter(t -> !Strings.CI.equals(t.getLastExecResult(), ExecStatus.PENDING.name())).toList();
                 finishCount += list.size();
             }
             List<TestPlanApiCase> testPlanApiCases = apiCaseUserMap.get(userId);
@@ -861,7 +862,7 @@ public class DashboardService {
                 List<String> apiCaseIds = testPlanApiCases.stream().map(TestPlanApiCase::getApiCaseId).toList();
                 currentUserCaseIds.addAll(apiCaseIds);
                 count += testPlanApiCases.size();
-                List<TestPlanApiCase> list = testPlanApiCases.stream().filter(t -> !StringUtils.equalsIgnoreCase(t.getLastExecResult(), ExecStatus.PENDING.name())).toList();
+                List<TestPlanApiCase> list = testPlanApiCases.stream().filter(t -> !Strings.CI.equals(t.getLastExecResult(), ExecStatus.PENDING.name())).toList();
                 finishCount += list.size();
             }
             List<TestPlanApiScenario> testPlanApiScenarios = apiScenarioUserMap.get(userId);
@@ -869,7 +870,7 @@ public class DashboardService {
                 List<String> apiScenarioIds = testPlanApiScenarios.stream().map(TestPlanApiScenario::getApiScenarioId).toList();
                 currentUserCaseIds.addAll(apiScenarioIds);
                 count += testPlanApiScenarios.size();
-                List<TestPlanApiScenario> list = testPlanApiScenarios.stream().filter(t -> !StringUtils.equalsIgnoreCase(t.getLastExecResult(), ExecStatus.PENDING.name())).toList();
+                List<TestPlanApiScenario> list = testPlanApiScenarios.stream().filter(t -> !Strings.CI.equals(t.getLastExecResult(), ExecStatus.PENDING.name())).toList();
                 finishCount += list.size();
             }
             List<TestPlanBugPageResponse> testPlanBugPageResponses = bugUserMap.get(userId);
@@ -1128,12 +1129,12 @@ public class DashboardService {
     private List<SelectOption> getStatusOption(String projectId, String platformName) {
         List<SelectOption> headerStatusOption = new ArrayList<>();
         long localBugCount = extBugMapper.localBugCount(projectId);
-        if (localBugCount >0 || StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+        if (localBugCount >0 || Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
             List<SelectOption> allLocalStatusOptions = bugStatusService.getAllLocalStatusOptions(projectId);
             rebuildStatusName(BugPlatform.LOCAL.getName(), allLocalStatusOptions);
             headerStatusOption.addAll(allLocalStatusOptions);
         }
-        if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+        if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
             List<SelectOption> thirdStatusOptions = bugStatusService.getHeaderStatusOption(projectId);
             rebuildStatusName(platformName, thirdStatusOptions);
             headerStatusOption.addAll(new ArrayList<>(thirdStatusOptions));
@@ -1221,7 +1222,7 @@ public class DashboardService {
             } else {
                 for (int i = 0; i < handleUserIds.size(); i++) {
                     if (userIds.size() > i) {
-                        if (!StringUtils.equalsIgnoreCase(userIds.get(i), handleUserIds.get(i))) {
+                        if (!Strings.CI.equals(userIds.get(i), handleUserIds.get(i))) {
                             userIds.add(i, handleUserIds.get(i));
                             handleUserCounts.add(i, 0);
                         }
@@ -1246,14 +1247,14 @@ public class DashboardService {
         List<SelectOption> localHandlerOption = bugCommonService.getLocalHandlerOption(projectId);
         List<SelectOption> headerHandlerOption = new ArrayList<>(localHandlerOption);
         if (CollectionUtils.isEmpty(handleUsers)) {
-            if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+            if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                 List<SelectOption> thirdHandlerOption = bugCommonService.getHeaderHandlerOption(projectId);
                 if (CollectionUtils.isNotEmpty(thirdHandlerOption)) {
                     headerHandlerOption.addAll(new ArrayList<>(thirdHandlerOption));
                 }
             }
         } else {
-            if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+            if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                 List<SelectOption> headerHandlerOptionList = bugCommonService.getHeaderHandlerOption(projectId);
                 if (CollectionUtils.isNotEmpty(headerHandlerOptionList)) {
                     headerHandlerOption.addAll(new ArrayList<>(headerHandlerOptionList));
@@ -1272,7 +1273,7 @@ public class DashboardService {
     private Set<String> getPlatforms(String platformName) {
         Set<String> platforms = new HashSet<>();
         platforms.add(BugPlatform.LOCAL.getName());
-        if (!StringUtils.equalsIgnoreCase(platformName, BugPlatform.LOCAL.getName())) {
+        if (!Strings.CI.equals(platformName, BugPlatform.LOCAL.getName())) {
             platforms.add(platformName);
         }
         return platforms;
@@ -1526,15 +1527,15 @@ public class DashboardService {
         if (CollectionUtils.isNotEmpty(simpleAllApiCaseList)) {
             simpleAllApiCaseSize = simpleAllApiCaseList.size();
         }
-        List<ApiTestCase> unExecList = simpleAllApiCaseList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getLastReportStatus(), StringUtils.EMPTY)).toList();
+        List<ApiTestCase> unExecList = simpleAllApiCaseList.stream().filter(t -> Strings.CI.equals(t.getLastReportStatus(), StringUtils.EMPTY)).toList();
         int unExecSize = CollectionUtils.isNotEmpty(unExecList) ? unExecList.size() : 0;
 
-        List<ApiTestCase> successList = simpleAllApiCaseList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getLastReportStatus(), ResultStatus.SUCCESS.name())).toList();
+        List<ApiTestCase> successList = simpleAllApiCaseList.stream().filter(t -> Strings.CI.equals(t.getLastReportStatus(), ResultStatus.SUCCESS.name())).toList();
         int successSize = CollectionUtils.isNotEmpty(successList) ? successList.size() : 0;
-        List<ApiTestCase> errorList = simpleAllApiCaseList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getLastReportStatus(), ResultStatus.ERROR.name())).toList();
+        List<ApiTestCase> errorList = simpleAllApiCaseList.stream().filter(t -> Strings.CI.equals(t.getLastReportStatus(), ResultStatus.ERROR.name())).toList();
         int errorSize = CollectionUtils.isNotEmpty(errorList) ? errorList.size() : 0;
 
-        List<ApiTestCase> fakeList = simpleAllApiCaseList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getLastReportStatus(), ResultStatus.FAKE_ERROR.name())).toList();
+        List<ApiTestCase> fakeList = simpleAllApiCaseList.stream().filter(t -> Strings.CI.equals(t.getLastReportStatus(), ResultStatus.FAKE_ERROR.name())).toList();
         int fakeSize = CollectionUtils.isNotEmpty(fakeList) ? fakeList.size() : 0;
 
         List<NameCountDTO> execDTOS = getExecDTOS((int) unDeleteCaseExecCount);
@@ -1629,12 +1630,12 @@ public class DashboardService {
         List<ApiScenario> unExecList = simpleAllApiScenarioList.stream().filter(t -> lastReportStatuList.contains(t.getLastReportStatus())).toList();
         int unExecSize = CollectionUtils.isNotEmpty(unExecList) ? unExecList.size() : 0;
 
-        List<ApiScenario> successList = simpleAllApiScenarioList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getLastReportStatus(), ResultStatus.SUCCESS.name())).toList();
+        List<ApiScenario> successList = simpleAllApiScenarioList.stream().filter(t -> Strings.CI.equals(t.getLastReportStatus(), ResultStatus.SUCCESS.name())).toList();
         int successSize = CollectionUtils.isNotEmpty(successList) ? successList.size() : 0;
-        List<ApiScenario> errorList = simpleAllApiScenarioList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getLastReportStatus(), ResultStatus.ERROR.name())).toList();
+        List<ApiScenario> errorList = simpleAllApiScenarioList.stream().filter(t -> Strings.CI.equals(t.getLastReportStatus(), ResultStatus.ERROR.name())).toList();
         int errorSize = CollectionUtils.isNotEmpty(errorList) ? errorList.size() : 0;
 
-        List<ApiScenario> fakeList = simpleAllApiScenarioList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getLastReportStatus(), ResultStatus.FAKE_ERROR.name())).toList();
+        List<ApiScenario> fakeList = simpleAllApiScenarioList.stream().filter(t -> Strings.CI.equals(t.getLastReportStatus(), ResultStatus.FAKE_ERROR.name())).toList();
         int fakeSize = CollectionUtils.isNotEmpty(fakeList) ? fakeList.size() : 0;
 
         List<NameCountDTO> execDTOS = getExecDTOS((int) unDeleteCaseExecCount);
@@ -1692,7 +1693,7 @@ public class DashboardService {
     @NotNull
     private List<String> getBugEndStatus(String projectId, String platformName) {
         List<String> localLastStepStatus = bugCommonService.getLocalLastStepStatus(projectId);
-        if (StringUtils.equalsIgnoreCase(platformName, BugPlatform.LOCAL.getName())) {
+        if (Strings.CI.equals(platformName, BugPlatform.LOCAL.getName())) {
             return localLastStepStatus;
         }
         // 项目对接三方平台
@@ -1811,12 +1812,12 @@ public class DashboardService {
     private List<SelectOption> getHeaderStatusOption(String projectId, String platformName, List<String> endStatus) {
         List<SelectOption> headerStatusOption = new ArrayList<>();
         long localBugCount = extBugMapper.localBugCount(projectId);
-        if (localBugCount >0 || StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+        if (localBugCount >0 || Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
             List<SelectOption> allLocalStatusOptions = bugStatusService.getAllLocalStatusOptions(projectId);
             rebuildStatusName(BugPlatform.LOCAL.getName(), allLocalStatusOptions);
             headerStatusOption.addAll(allLocalStatusOptions);
         }
-        if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+        if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
             List<SelectOption> thirdStatusOptions = bugStatusService.getHeaderStatusOption(projectId);
             rebuildStatusName(platformName, thirdStatusOptions);
             if (CollectionUtils.isNotEmpty(thirdStatusOptions)) {

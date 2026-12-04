@@ -64,6 +64,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -368,7 +369,7 @@ public class ApiDefinitionControllerTests extends BaseTest {
         for (HttpResponse httpResponse : httpResponses) {
             List<ApiFile> responseFiles = apiCommonService.getApiBodyFiles(httpResponse.getBody())
                     .stream()
-                    .filter(file -> StringUtils.equals(fileId, file.getFileId()))
+                    .filter(file -> Strings.CS.equals(fileId, file.getFileId()))
                     .toList();
             apiFiles.addAll(responseFiles);
         }
@@ -1860,7 +1861,7 @@ public class ApiDefinitionControllerTests extends BaseTest {
                 Assertions.assertEquals(apiTestCaseList.size(), 4);
             }
 
-            if (StringUtils.equalsIgnoreCase(importType, "metersphere")) {
+            if (Strings.CI.equals(importType, "metersphere")) {
                 request.setSyncMock(true);
                 request.setCoverData(true);
                 List<String> apiString = apiBlobList.stream().map(ApiDefinitionBlob::getId).toList();
@@ -1903,7 +1904,7 @@ public class ApiDefinitionControllerTests extends BaseTest {
                 Assertions.assertEquals(apiTestCaseList.size(), 4);
             }
 
-            if (StringUtils.equalsIgnoreCase(importType, "metersphere")) {
+            if (Strings.CI.equals(importType, "metersphere")) {
                 //恰逢ms格式的导入，可以顺便测试导出
                 this.testExportAndImport(importProject.getId(), apiBlobList);
             }
@@ -2116,7 +2117,7 @@ public class ApiDefinitionControllerTests extends BaseTest {
             taskList = exportTaskManager.getExportTasks(exportProjectId, null, null, "admin", fileId);
         }
         ExportTask task = taskList.getFirst();
-        while (!StringUtils.equalsIgnoreCase(task.getState(), ExportConstants.ExportState.SUCCESS.name())) {
+        while (!Strings.CI.equals(task.getState(), ExportConstants.ExportState.SUCCESS.name())) {
             Thread.sleep(1000);
             task = exportTaskManager.getExportTasks(exportProjectId, null, null, "admin", fileId).getFirst();
         }

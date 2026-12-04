@@ -14,7 +14,7 @@ import io.metersphere.system.dto.request.ai.AIConversationUpdateRequest;
 import io.metersphere.system.mapper.AiConversationContentMapper;
 import io.metersphere.system.mapper.AiConversationMapper;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -99,7 +99,7 @@ public class AiConversationService {
         if (aiConversation == null) {
             throw new MSException(MsHttpResultCode.NOT_FOUND);
         }
-        if (!StringUtils.equals(aiConversation.getCreateUser(), userId)) {
+        if (!Strings.CS.equals(aiConversation.getCreateUser(), userId)) {
             throw new MSException(MsHttpResultCode.FORBIDDEN);
         }
     }

@@ -27,6 +27,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -161,7 +162,7 @@ public class NoticeMessageTaskService {
         }
         //如果没有机器人id,则更新人，如果有机器人id,过滤已存在的是否有当前机器人
         if (StringUtils.isNotBlank(messageTaskRequest.getRobotId())) {
-            List<MessageTask> list = messageTasks.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getProjectRobotId(), messageTaskRequest.getRobotId())).toList();
+            List<MessageTask> list = messageTasks.stream().filter(t -> Strings.CI.equals(t.getProjectRobotId(), messageTaskRequest.getRobotId())).toList();
             if (CollectionUtils.isEmpty(list)) {
                 return new ArrayList<>();
             }
@@ -175,7 +176,7 @@ public class NoticeMessageTaskService {
             messageTask.setUpdateTime(System.currentTimeMillis());
             messageTask.setUpdateUser(userId);
             //如果有机器人id,则是修改机器人开关和消息配置
-            if (StringUtils.isNotBlank(messageTaskRequest.getRobotId()) && StringUtils.equalsIgnoreCase(messageTask.getProjectRobotId(), messageTaskRequest.getRobotId())) {
+            if (StringUtils.isNotBlank(messageTaskRequest.getRobotId()) && Strings.CI.equals(messageTask.getProjectRobotId(), messageTaskRequest.getRobotId())) {
                 messageTaskEqualsRobotIDs.add(messageTask.getId());
                 messageTask.setEnable(enable);
                 messageTask.setUseDefaultSubject(useDefaultSubject);
@@ -373,7 +374,7 @@ public class NoticeMessageTaskService {
                 messageTaskTypeDTO.setTaskTypeName(taskTypeMap.get(messageTaskTypeDTO.getTaskType()));
                 List<String> eventList = List.of(NoticeConstants.Event.CREATE, NoticeConstants.Event.UPDATE, NoticeConstants.Event.DELETE);
                 for (MessageTaskDetailDTO messageTaskDetailDTO : messageTaskTypeDTO.getMessageTaskDetailDTOList()) {
-                    if (StringUtils.equalsIgnoreCase(messageTaskTypeDTO.getTaskType(), NoticeConstants.TaskType.API_DEFINITION_TASK) && eventList.contains(messageTaskDetailDTO.getEvent())) {
+                    if (Strings.CI.equals(messageTaskTypeDTO.getTaskType(), NoticeConstants.TaskType.API_DEFINITION_TASK) && eventList.contains(messageTaskDetailDTO.getEvent())) {
                         messageTaskDetailDTO.setEventName("API" + StringUtils.SPACE + eventMap.get(messageTaskDetailDTO.getEvent()));
                     } else {
                         messageTaskDetailDTO.setEventName(eventMap.get(messageTaskDetailDTO.getEvent()));
@@ -400,7 +401,7 @@ public class NoticeMessageTaskService {
                             }
                             String platform = robotMap.get(messageTask.getProjectRobotId()).getPlatform();
                             String defaultSubject;
-                            if (StringUtils.equalsIgnoreCase(platform, NoticeConstants.Type.MAIL)) {
+                            if (Strings.CI.equals(platform, NoticeConstants.Type.MAIL)) {
                                 defaultSubject = "MeterSphere " + defaultTemplateSubjectMap.get(messageTaskTypeDTO.getTaskType() + "_" + messageTaskDetailDTO.getEvent());
                             } else {
                                 defaultSubject = defaultTemplateSubjectMap.get(messageTaskTypeDTO.getTaskType() + "_" + messageTaskDetailDTO.getEvent());
@@ -420,7 +421,7 @@ public class NoticeMessageTaskService {
 
     private ProjectRobotConfigDTO getProjectRobotConfigDTO(String defaultTemplate, String defaultSubject, ProjectRobot projectRobot, MessageTask messageTask, MessageTaskBlob messageTaskBlob, Map<String, List<CustomField>> customFielddMap) {
         ProjectRobotConfigDTO projectRobotConfigDTO = new ProjectRobotConfigDTO();
-        if (StringUtils.equalsIgnoreCase(projectRobot.getName(), "robot_in_site") || StringUtils.equalsIgnoreCase(projectRobot.getName(), "robot_mail")) {
+        if (Strings.CI.equals(projectRobot.getName(), "robot_in_site") || Strings.CI.equals(projectRobot.getName(), "robot_mail")) {
             projectRobotConfigDTO.setRobotName(Translator.get(projectRobot.getName()));
         } else {
             projectRobotConfigDTO.setRobotName(projectRobot.getName());

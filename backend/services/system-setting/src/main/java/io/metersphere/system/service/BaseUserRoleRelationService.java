@@ -10,7 +10,7 @@ import io.metersphere.system.mapper.UserRoleMapper;
 import io.metersphere.system.mapper.UserRoleRelationMapper;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -84,7 +84,7 @@ public class BaseUserRoleRelationService {
      * admin 不能从系统管理员用户组删除
      */
     private static void checkAdminPermissionRemove(String userId, String roleId) {
-        if (StringUtils.equals(roleId, ADMIN.getValue()) && StringUtils.equals(userId, ADMIN.getValue())) {
+        if (Strings.CS.equals(roleId, ADMIN.getValue()) && Strings.CS.equals(userId, ADMIN.getValue())) {
             throw new MSException(USER_ROLE_RELATION_REMOVE_ADMIN_USER_PERMISSION);
         }
     }

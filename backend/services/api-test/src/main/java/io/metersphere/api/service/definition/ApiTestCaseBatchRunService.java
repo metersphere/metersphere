@@ -23,6 +23,7 @@ import io.metersphere.system.service.BaseTaskHubService;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,7 +81,7 @@ public class ApiTestCaseBatchRunService {
      * @param userId
      */
     public void batchRun(ApiTestCaseBatchRunRequest request, String userId) {
-        if (StringUtils.equals(request.getRunModeConfig().getRunMode(), ApiBatchRunMode.PARALLEL.name())) {
+        if (Strings.CS.equals(request.getRunModeConfig().getRunMode(), ApiBatchRunMode.PARALLEL.name())) {
             parallelExecute(request, userId);
         } else {
             serialExecute(request, userId);
@@ -164,7 +165,7 @@ public class ApiTestCaseBatchRunService {
         execTask.setTaskType(ExecTaskType.API_CASE_BATCH.name());
         execTask.setIntegrated(runModeConfig.getIntegratedReport());
         execTask.setPoolId(runModeConfig.getPoolId());
-        execTask.setParallel(StringUtils.equals(runModeConfig.getRunMode(), ApiBatchRunMode.PARALLEL.name()));
+        execTask.setParallel(Strings.CS.equals(runModeConfig.getRunMode(), ApiBatchRunMode.PARALLEL.name()));
         execTask.setEnvGrouped(runModeConfig.getGrouped());
         execTask.setEnvironmentId(runModeConfig.getEnvironmentId());
         baseTaskHubService.insertExecTask(execTask);

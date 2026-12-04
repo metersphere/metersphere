@@ -3,7 +3,7 @@ package io.metersphere.functional.xmind.domain;
 import io.metersphere.system.dto.sdk.BaseTreeNode;
 import lombok.Data;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -34,7 +34,7 @@ public class FunctionalCaseXmindData implements Serializable {
                 if (caseNode != null) {
                     FunctionalCaseXmindData matchedData = null;
                     for (FunctionalCaseXmindData item : children) {
-                        if (StringUtils.equals(item.getModuleId(), caseNode.getId())) {
+                        if (Strings.CS.equals(item.getModuleId(), caseNode.getId())) {
                             matchedData = item;
                             break;
                         }
@@ -56,7 +56,7 @@ public class FunctionalCaseXmindData implements Serializable {
         if (caseNode != null && CollectionUtils.isNotEmpty(dataList)) {
             boolean matching = false;
             for (FunctionalCaseXmindData item : children) {
-                if (StringUtils.equals(item.getModuleId(), caseNode.getId())) {
+                if (Strings.CS.equals(item.getModuleId(), caseNode.getId())) {
                     matching = true;
                     item.setFunctionalCaseList(dataList);
                 }

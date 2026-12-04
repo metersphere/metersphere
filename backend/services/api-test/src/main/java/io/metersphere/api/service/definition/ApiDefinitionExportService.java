@@ -31,6 +31,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -177,7 +178,7 @@ public class ApiDefinitionExportService {
 
     private List<String> getBatchExportApiIds(ApiDefinitionBatchExportRequest request, String exportType, String userId) {
         List<String> protocols = request.getProtocols();
-        if (StringUtils.equalsIgnoreCase(exportType, "swagger")) {
+        if (Strings.CI.equals(exportType, "swagger")) {
             protocols = List.of(ModuleConstants.NODE_PROTOCOL_HTTP);
         }
 

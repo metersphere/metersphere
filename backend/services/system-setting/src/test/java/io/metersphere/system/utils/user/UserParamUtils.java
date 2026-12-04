@@ -13,7 +13,7 @@ import io.metersphere.system.dto.user.request.UserBatchCreateRequest;
 import io.metersphere.system.dto.user.response.UserImportResponse;
 import io.metersphere.system.dto.user.response.UserSelectOption;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.Assertions;
 
 import java.io.File;
@@ -89,18 +89,18 @@ public class UserParamUtils {
         Assertions.assertNotNull(editRequest);
         Assertions.assertNotNull(selectUserDTO);
         //判断ID是否一样
-        Assertions.assertTrue(StringUtils.equals(editRequest.getId(), selectUserDTO.getId()));
+        Assertions.assertTrue(Strings.CS.equals(editRequest.getId(), selectUserDTO.getId()));
         //判断名称是否一样
-        Assertions.assertTrue(StringUtils.equals(editRequest.getName(), selectUserDTO.getName()));
+        Assertions.assertTrue(Strings.CS.equals(editRequest.getName(), selectUserDTO.getName()));
         //判断邮箱是否一样
-        Assertions.assertTrue(StringUtils.equals(editRequest.getEmail(), selectUserDTO.getEmail()));
+        Assertions.assertTrue(Strings.CS.equals(editRequest.getEmail(), selectUserDTO.getEmail()));
         //判断电话号码是否一样
-        Assertions.assertTrue(StringUtils.equals(editRequest.getPhone(), selectUserDTO.getPhone()));
+        Assertions.assertTrue(Strings.CS.equals(editRequest.getPhone(), selectUserDTO.getPhone()));
         //判断系统权限是否一样
         List<String> selectUserSystemRoleId
                 = selectUserDTO.getUserRoles().stream()
-                .filter(item -> (StringUtils.equalsIgnoreCase(item.getType(), UserRoleType.SYSTEM.name())
-                        && StringUtils.equalsIgnoreCase(item.getScopeId(), UserRoleScope.GLOBAL)))
+                .filter(item -> (Strings.CI.equals(item.getType(), UserRoleType.SYSTEM.name())
+                        && Strings.CI.equals(item.getScopeId(), UserRoleScope.GLOBAL)))
                 .map(UserRole::getId).toList();
         Assertions.assertTrue(
                 editRequest.getUserRoleIdList().containsAll(selectUserSystemRoleId)

@@ -18,6 +18,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -142,7 +143,7 @@ public class NoticeMessageTaskControllerTests extends BaseTest {
                 .andProjectIdEqualTo("project-message-test").andProjectRobotIdEqualTo("test_message_robot2").andTaskTypeEqualTo(NoticeConstants.TaskType.API_DEFINITION_TASK).andEventEqualTo(NoticeConstants.Event.CREATE);
         List<MessageTask> messageTasks1 = messageTaskMapper.selectByExample(messageTaskExample);
         Assertions.assertTrue(messageTasks1.getFirst().getEnable());
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(messageTasks1.getFirst().getSubject(), "看看改不改"));
+        Assertions.assertTrue(Strings.CI.equals(messageTasks1.getFirst().getSubject(), "看看改不改"));
 
         messageTaskExample = new MessageTaskExample();
         messageTaskExample.createCriteria().andProjectIdEqualTo("project-message-test").andTaskTypeEqualTo(NoticeConstants.TaskType.API_DEFINITION_TASK).andEventEqualTo(NoticeConstants.Event.CREATE);
@@ -504,7 +505,7 @@ public class NoticeMessageTaskControllerTests extends BaseTest {
         List<MessageTaskDetailDTO> collect2 = messageTaskDetailDTOList1.stream().filter(t -> t.event.equals(NoticeConstants.Event.CREATE)).toList();
         Map<String, ProjectRobotConfigDTO> projectRobotConfigMap = collect2.getFirst().getProjectRobotConfigMap();
         ProjectRobotConfigDTO projectRobotConfigDTO = projectRobotConfigMap.get("test_message_robot2");
-        Assertions.assertTrue(StringUtils.equals(projectRobotConfigDTO.getTemplate(),"发送消息测试"));
+        Assertions.assertTrue(Strings.CS.equals(projectRobotConfigDTO.getTemplate(),"发送消息测试"));
     }
 
 
@@ -682,7 +683,7 @@ public class NoticeMessageTaskControllerTests extends BaseTest {
                 for (MessageTaskDetailDTO messageTaskDetailDTO : messageTaskDetailDTOList) {
                     String event = messageTaskDetailDTO.getEvent();
                     List<OptionDTO> receivers = messageTaskDetailDTO.getReceivers();
-                    if (StringUtils.equalsIgnoreCase(event, NoticeConstants.Event.CREATE) || StringUtils.equalsIgnoreCase(event, NoticeConstants.Event.CASE_CREATE) || StringUtils.equalsIgnoreCase(event, NoticeConstants.Event.MOCK_CREATE) || CollectionUtils.isEmpty(receivers)) {
+                    if (Strings.CI.equals(event, NoticeConstants.Event.CREATE) || Strings.CI.equals(event, NoticeConstants.Event.CASE_CREATE) || Strings.CI.equals(event, NoticeConstants.Event.MOCK_CREATE) || CollectionUtils.isEmpty(receivers)) {
                         continue;
                     }
                     List<String> receiverIds = receivers.stream().map(OptionDTO::getId).toList();

@@ -20,7 +20,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.shiro.authz.annotation.Logical;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.validation.annotation.Validated;
@@ -147,7 +147,7 @@ public class ApiTestController {
     }, logical = Logical.OR)
     public void download(@RequestBody TextNode path, HttpServletResponse response) throws Exception {
         // 不属于当前项目的文件不允许下载
-        if (!StringUtils.contains(path.asText(), SessionUtils.getCurrentProjectId())) {
+        if (!Strings.CS.contains(path.asText(), SessionUtils.getCurrentProjectId())) {
             return;
         }
         apiTestService.download(path.asText(), response);

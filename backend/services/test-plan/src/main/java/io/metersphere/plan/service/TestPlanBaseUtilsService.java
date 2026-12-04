@@ -12,7 +12,7 @@ import io.metersphere.system.domain.TestPlanModuleExample;
 import io.metersphere.system.mapper.TestPlanModuleMapper;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,7 +40,7 @@ public class TestPlanBaseUtilsService {
      * @param moduleId
      */
     public void checkModule(String moduleId) {
-        if (!StringUtils.equals(moduleId, ModuleConstants.DEFAULT_NODE_ID)) {
+        if (!Strings.CS.equals(moduleId, ModuleConstants.DEFAULT_NODE_ID)) {
             TestPlanModuleExample example = new TestPlanModuleExample();
             example.createCriteria().andIdEqualTo(moduleId);
             if (testPlanModuleMapper.countByExample(example) == 0) {
@@ -81,7 +81,7 @@ public class TestPlanBaseUtilsService {
         //目前只有三个状态。如果同时包含多种状态(进行中/未开始、进行中/已完成、已完成/未开始、进行中/未开始/已完成),根据算法可得测试计划都会是进行中
         List<String> allStatus = new ArrayList<>();
         resultList.stream().distinct().forEach(item -> {
-            if (StringUtils.equalsAnyIgnoreCase(item, ResultStatus.BLOCKED.name(), ResultStatus.FAKE_ERROR.name(), ResultStatus.ERROR.name(), ResultStatus.SUCCESS.name(), TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
+            if (Strings.CI.equalsAny(item, ResultStatus.BLOCKED.name(), ResultStatus.FAKE_ERROR.name(), ResultStatus.ERROR.name(), ResultStatus.SUCCESS.name(), TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
                 allStatus.add(TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED);
             } else {
                 allStatus.add(TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED);

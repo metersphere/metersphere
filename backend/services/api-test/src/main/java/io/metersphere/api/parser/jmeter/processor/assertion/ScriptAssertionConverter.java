@@ -9,7 +9,7 @@ import io.metersphere.project.api.processor.ScriptProcessor;
 import io.metersphere.project.constants.ScriptLanguageType;
 import io.metersphere.sdk.dto.api.result.ResponseAssertionResult;
 import io.metersphere.sdk.util.BeanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.assertions.BeanShellAssertion;
 import org.apache.jmeter.assertions.JSR223Assertion;
 import org.apache.jmeter.save.SaveService;
@@ -55,6 +55,6 @@ public class ScriptAssertionConverter extends AssertionConverter<MsScriptAsserti
     }
 
     public static boolean isJSR233(MsScriptAssertion msScriptAssertion) {
-        return !StringUtils.equals(msScriptAssertion.getScriptLanguage(), ScriptLanguageType.BEANSHELL.name());
+        return !Strings.CS.equals(msScriptAssertion.getScriptLanguage(), ScriptLanguageType.BEANSHELL.name());
     }
 }

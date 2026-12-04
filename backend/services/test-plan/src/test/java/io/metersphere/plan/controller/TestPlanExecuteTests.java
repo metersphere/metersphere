@@ -28,7 +28,7 @@ import io.metersphere.system.uid.NumGenerator;
 import jakarta.annotation.Resource;
 import lombok.Data;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -258,7 +258,7 @@ public class TestPlanExecuteTests extends BaseTest {
             Set<String> keys = stringRedisTemplate.keys("*" + executeQueue + "*");
             allQueueIds.addAll(keys);
             for (String key : keys) {
-                if (StringUtils.equalsIgnoreCase(executeQueue, QUEUE_PREFIX_TEST_PLAN_COLLECTION)) {
+                if (Strings.CI.equals(executeQueue, QUEUE_PREFIX_TEST_PLAN_COLLECTION)) {
                     String[] keyArr = key.split(QUEUE_PREFIX_TEST_PLAN_COLLECTION);
                     collectionQueueIdList.add(keyArr[keyArr.length - 1]);
                 }
@@ -287,7 +287,7 @@ public class TestPlanExecuteTests extends BaseTest {
             }
             allQueueIds.addAll(keys);
             for (String key : keys) {
-                if (StringUtils.equalsIgnoreCase(executeQueue, QUEUE_PREFIX_TEST_PLAN_COLLECTION)) {
+                if (Strings.CI.equals(executeQueue, QUEUE_PREFIX_TEST_PLAN_COLLECTION)) {
                     String[] keyArr = key.split(QUEUE_PREFIX_TEST_PLAN_COLLECTION);
                     collectionQueueIdList.add(keyArr[keyArr.length - 1]);
                 }
@@ -314,7 +314,7 @@ public class TestPlanExecuteTests extends BaseTest {
                 Set<String> keys = stringRedisTemplate.keys("*" + executeQueue + "*");
                 allQueueIds.addAll(keys);
                 for (String key : keys) {
-                    if (StringUtils.equalsIgnoreCase(executeQueue, QUEUE_PREFIX_TEST_PLAN_COLLECTION)) {
+                    if (Strings.CI.equals(executeQueue, QUEUE_PREFIX_TEST_PLAN_COLLECTION)) {
                         String[] keyArr = key.split(QUEUE_PREFIX_TEST_PLAN_COLLECTION);
                         collectionQueueIdList.add(keyArr[keyArr.length - 1]);
                     }

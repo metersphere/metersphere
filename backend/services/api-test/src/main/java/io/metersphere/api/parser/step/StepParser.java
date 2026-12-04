@@ -10,6 +10,7 @@ import io.metersphere.plugin.api.spi.AbstractMsTestElement;
 import io.metersphere.sdk.util.CommonBeanFactory;
 import io.metersphere.sdk.util.JSON;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.Map;
 
@@ -41,7 +42,7 @@ public abstract class StepParser {
 
 
     protected boolean isRef(String refType) {
-        return StringUtils.equalsAny(refType, ApiScenarioStepRefType.REF.name(), ApiScenarioStepRefType.PARTIAL_REF.name());
+        return Strings.CS.equalsAny(refType, ApiScenarioStepRefType.REF.name(), ApiScenarioStepRefType.PARTIAL_REF.name());
     }
 
     protected static AbstractMsTestElement parse2MsTestElement(String blobContent) {

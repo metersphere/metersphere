@@ -27,6 +27,7 @@ import io.metersphere.system.uid.NumGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -75,17 +76,17 @@ public class ApiScenarioModuleControllerTests extends BaseTest {
 
     public static BaseTreeNode getNodeByName(List<BaseTreeNode> preliminaryTreeNodes, String nodeName) {
         for (BaseTreeNode firstLevelNode : preliminaryTreeNodes) {
-            if (StringUtils.equals(firstLevelNode.getName(), nodeName) && StringUtils.equals(firstLevelNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
+            if (Strings.CS.equals(firstLevelNode.getName(), nodeName) && Strings.CS.equals(firstLevelNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
                 return firstLevelNode;
             }
             if (CollectionUtils.isNotEmpty(firstLevelNode.getChildren())) {
                 for (BaseTreeNode secondLevelNode : firstLevelNode.getChildren()) {
-                    if (StringUtils.equals(secondLevelNode.getName(), nodeName) && StringUtils.equals(secondLevelNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
+                    if (Strings.CS.equals(secondLevelNode.getName(), nodeName) && Strings.CS.equals(secondLevelNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
                         return secondLevelNode;
                     }
                     if (CollectionUtils.isNotEmpty(secondLevelNode.getChildren())) {
                         for (BaseTreeNode thirdLevelNode : secondLevelNode.getChildren()) {
-                            if (StringUtils.equals(thirdLevelNode.getName(), nodeName) && StringUtils.equals(thirdLevelNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
+                            if (Strings.CS.equals(thirdLevelNode.getName(), nodeName) && Strings.CS.equals(thirdLevelNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
                                 return thirdLevelNode;
                             }
                         }
@@ -152,7 +153,7 @@ public class ApiScenarioModuleControllerTests extends BaseTest {
         List<BaseTreeNode> treeNodes = this.getModuleTreeNode();
         BaseTreeNode a1Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
-            if (StringUtils.equals(baseTreeNode.getName(), request.getName())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), request.getName())) {
                 a1Node = baseTreeNode;
             }
             Assertions.assertNotNull(baseTreeNode.getParentId());
@@ -182,14 +183,14 @@ public class ApiScenarioModuleControllerTests extends BaseTest {
         BaseTreeNode a2Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
             Assertions.assertNotNull(baseTreeNode.getParentId());
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode childNode : baseTreeNode.getChildren()) {
-                    if (StringUtils.equals(childNode.getName(), "a1-b1") && StringUtils.equals(childNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
+                    if (Strings.CS.equals(childNode.getName(), "a1-b1") && Strings.CS.equals(childNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
                         a1b1Node = childNode;
                     }
                     Assertions.assertNotNull(childNode.getParentId());
                 }
-            } else if (StringUtils.equals(baseTreeNode.getName(), "a2") && StringUtils.equals(baseTreeNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
+            } else if (Strings.CS.equals(baseTreeNode.getName(), "a2") && Strings.CS.equals(baseTreeNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
                 a2Node = baseTreeNode;
             }
         }
@@ -212,10 +213,10 @@ public class ApiScenarioModuleControllerTests extends BaseTest {
         BaseTreeNode a1ChildNode = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
             Assertions.assertNotNull(baseTreeNode.getParentId());
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode childNode : baseTreeNode.getChildren()) {
                     Assertions.assertNotNull(childNode.getParentId());
-                    if (StringUtils.equals(childNode.getName(), "a1") && StringUtils.equals(childNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
+                    if (Strings.CS.equals(childNode.getName(), "a1") && Strings.CS.equals(childNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
                         a1ChildNode = childNode;
                     }
                 }
@@ -235,13 +236,13 @@ public class ApiScenarioModuleControllerTests extends BaseTest {
         BaseTreeNode a1a1c1Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
             Assertions.assertNotNull(baseTreeNode.getParentId());
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode secondNode : baseTreeNode.getChildren()) {
                     Assertions.assertNotNull(secondNode.getParentId());
-                    if (StringUtils.equals(secondNode.getName(), "a1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
+                    if (Strings.CS.equals(secondNode.getName(), "a1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
                         for (BaseTreeNode thirdNode : secondNode.getChildren()) {
                             Assertions.assertNotNull(thirdNode.getParentId());
-                            if (StringUtils.equals(thirdNode.getName(), "a1-a1-c1") && StringUtils.equals(thirdNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
+                            if (Strings.CS.equals(thirdNode.getName(), "a1-a1-c1") && Strings.CS.equals(thirdNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
                                 a1a1c1Node = thirdNode;
                             }
                         }
@@ -262,11 +263,11 @@ public class ApiScenarioModuleControllerTests extends BaseTest {
         treeNodes = this.getModuleTreeNode();
         BaseTreeNode a1b1c1Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode secondNode : baseTreeNode.getChildren()) {
-                    if (StringUtils.equals(secondNode.getName(), "a1-b1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
+                    if (Strings.CS.equals(secondNode.getName(), "a1-b1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
                         for (BaseTreeNode thirdNode : secondNode.getChildren()) {
-                            if (StringUtils.equals(thirdNode.getName(), "a1-b1-c1") && StringUtils.equals(thirdNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
+                            if (Strings.CS.equals(thirdNode.getName(), "a1-b1-c1") && Strings.CS.equals(thirdNode.getType(), ModuleConstants.NODE_TYPE_DEFAULT)) {
                                 a1b1c1Node = thirdNode;
                             }
                         }
@@ -379,9 +380,9 @@ public class ApiScenarioModuleControllerTests extends BaseTest {
         //更改名称
         BaseTreeNode a1Node = null;
         for (BaseTreeNode node : preliminaryTreeNodes) {
-            if (StringUtils.equals(node.getName(), "a1")) {
+            if (Strings.CS.equals(node.getName(), "a1")) {
                 for (BaseTreeNode a1ChildrenNode : node.getChildren()) {
-                    if (StringUtils.equals(a1ChildrenNode.getName(), "a1")) {
+                    if (Strings.CS.equals(a1ChildrenNode.getName(), "a1")) {
                         a1Node = a1ChildrenNode;
                     }
                 }

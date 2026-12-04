@@ -20,7 +20,7 @@ import io.metersphere.system.service.*;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -242,7 +242,7 @@ public class OrganizationCustomFieldControllerTests extends BaseTest {
         Map<String, String> userNameMap = userLoginService.getUserNameMap(userIds);
         for (int i = 0; i < resultList.size(); i++) {
             CustomFieldDTO customFieldDTO = resultList.get(i);
-            if (StringUtils.equals(customFieldDTO.getName(), "用例等级")) {
+            if (Strings.CS.equals(customFieldDTO.getName(), "用例等级")) {
                 Assertions.assertTrue(customFieldDTO.getTemplateRequired());
             } else {
                 Assertions.assertFalse(customFieldDTO.getTemplateRequired());
@@ -258,7 +258,7 @@ public class OrganizationCustomFieldControllerTests extends BaseTest {
             Assertions.assertEquals(customField, resultItem);
             Assertions.assertEquals(resultItem.getScene(), scene);
 
-            if (StringUtils.equalsAny(resultItem.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
+            if (Strings.CS.equalsAny(resultItem.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
                 List<CustomFieldOption> options = customFieldDTO.getOptions();
                 Assertions.assertEquals(options.size(), 1);
                 Assertions.assertEquals(options.getFirst().getValue(), "CREATE_USER");

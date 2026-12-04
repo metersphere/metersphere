@@ -2,7 +2,7 @@ package io.metersphere.api.parser.jmeter.processor.extract;
 
 import io.metersphere.plugin.api.dto.ParameterConfig;
 import io.metersphere.project.api.processor.extract.XPathExtract;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.extractor.XPath2Extractor;
 import org.apache.jmeter.extractor.XPathExtractor;
 import org.apache.jmeter.save.SaveService;
@@ -26,7 +26,7 @@ public class XPathExtractConverter extends ExtractConverter<XPathExtract> {
 
     @Override
     public void parse(HashTree hashTree, XPathExtract msExtract, ParameterConfig config) {
-        if (StringUtils.equals(msExtract.getResponseFormat(), XPathExtract.ResponseFormat.HTML.name())) {
+        if (Strings.CS.equals(msExtract.getResponseFormat(), XPathExtract.ResponseFormat.HTML.name())) {
             hashTree.add(parseXPathExtract(msExtract));
         } else {
             hashTree.add(parseXPath2Extract(msExtract));

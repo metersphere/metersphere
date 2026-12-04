@@ -30,6 +30,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.shiro.authz.annotation.Logical;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.validation.annotation.Validated;
@@ -159,7 +160,7 @@ public class SystemTaskHubController {
     @RequiresPermissions(PermissionConstants.SYSTEM_CASE_TASK_CENTER_READ)
     public Pager<List<BatchExecTaskReportDTO>> batchTaskList(@Validated @RequestBody BatchExecTaskPageRequest request) {
         String sort = StringUtils.isNotBlank(request.getSortString()) ? request.getSortString() : "r.start_time desc";
-        if (StringUtils.contains(request.getSortString(), "create_time")) {
+        if (Strings.CS.contains(request.getSortString(), "create_time")) {
             sort = sort.replace("create_time", "r.start_time");
         }
         Page<Object> page = PageMethod.startPage(request.getCurrent(), request.getPageSize(), sort);

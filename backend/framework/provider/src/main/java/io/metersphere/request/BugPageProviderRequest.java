@@ -11,6 +11,7 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -55,7 +56,7 @@ public class BugPageProviderRequest extends BaseCondition implements Serializabl
             String column = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, entry.getKey());
             sb.append(column)
                     .append(StringUtils.SPACE)
-                    .append(StringUtils.equalsIgnoreCase(entry.getValue(), "DESC") ? "DESC" : "ASC")
+                    .append(Strings.CI.equals(entry.getValue(), "DESC") ? "DESC" : "ASC")
                     .append(",");
         }
         return sb.substring(0, sb.length() - 1);

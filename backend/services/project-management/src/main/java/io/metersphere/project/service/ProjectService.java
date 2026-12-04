@@ -36,6 +36,7 @@ import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -97,7 +98,7 @@ public class ProjectService {
         }
         List<Project> temp = allProject;
         return allProject.stream()
-                .filter(project -> StringUtils.equals(project.getId(), projectId))
+                .filter(project -> Strings.CS.equals(project.getId(), projectId))
                 .findFirst()
                 .map(project -> {
                     temp.remove(project);
@@ -114,7 +115,7 @@ public class ProjectService {
     }
 
     public UserDTO switchProject(ProjectSwitchRequest request, String currentUserId) {
-        if (!StringUtils.equals(currentUserId, request.getUserId())) {
+        if (!Strings.CS.equals(currentUserId, request.getUserId())) {
             throw new MSException(Translator.get("not_authorized"));
         }
         if (projectMapper.selectByPrimaryKey(request.getProjectId()) == null) {
@@ -244,16 +245,16 @@ public class ProjectService {
             throw new MSException(Translator.get("module.name.is.empty"));
         }
         String moduleName = null;
-        if (StringUtils.equalsIgnoreCase(module, "API") || StringUtils.equalsIgnoreCase(module, "SCENARIO")) {
+        if (Strings.CI.equals(module, "API") || Strings.CI.equals(module, "SCENARIO")) {
             moduleName = ProjectMenuConstants.MODULE_MENU_API_TEST;
         }
-        if (StringUtils.equalsIgnoreCase(module, "FUNCTIONAL")) {
+        if (Strings.CI.equals(module, "FUNCTIONAL")) {
             moduleName = ProjectMenuConstants.MODULE_MENU_FUNCTIONAL_CASE;
         }
-        if (StringUtils.equalsIgnoreCase(module, "BUG")) {
+        if (Strings.CI.equals(module, "BUG")) {
             moduleName = ProjectMenuConstants.MODULE_MENU_BUG;
         }
-        if (StringUtils.equalsIgnoreCase(module, "TEST_PLAN")) {
+        if (Strings.CI.equals(module, "TEST_PLAN")) {
             moduleName = ProjectMenuConstants.MODULE_MENU_TEST_PLAN;
         }
         if (StringUtils.isBlank(moduleName)) {
@@ -279,7 +280,7 @@ public class ProjectService {
         }
         List<Project> temp = allProject;
         return allProject.stream()
-                .filter(project -> StringUtils.equals(project.getId(), projectId))
+                .filter(project -> Strings.CS.equals(project.getId(), projectId))
                 .findFirst()
                 .map(project -> {
                     temp.remove(project);

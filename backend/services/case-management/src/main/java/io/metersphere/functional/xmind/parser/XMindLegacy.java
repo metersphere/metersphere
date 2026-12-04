@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.metersphere.sdk.util.LogUtils;
 import io.metersphere.sdk.util.XMLUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.dom4j.Document;
 import org.dom4j.DocumentException;
 import org.dom4j.Element;
@@ -118,7 +119,7 @@ public class XMindLegacy {
             List<Element> removeElements = new ArrayList<>();
             List<Element> addElements = new ArrayList<>();
             for (Element child : childrenElement) {
-                if (StringUtils.equalsIgnoreCase("topics", child.getName()) && StringUtils.equalsAnyIgnoreCase(child.attributeValue("type"), "attached", "detached")) {
+                if (Strings.CI.equals("topics", child.getName()) && Strings.CI.equalsAny(child.attributeValue("type"), "attached", "detached")) {
                     removeElements.add(child);
                     addElements.addAll(child.elements());
                 }
