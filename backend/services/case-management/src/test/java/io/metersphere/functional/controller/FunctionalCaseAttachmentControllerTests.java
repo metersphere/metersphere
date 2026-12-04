@@ -208,7 +208,7 @@ public class FunctionalCaseAttachmentControllerTests extends BaseTest {
         paramMap.add("file", file);
         this.requestMultipart(UPLOAD_FILE_URL, paramMap);
 
-        request.setFileIds(Arrays.asList("wx_test_file_association_1"));
+        request.setFileIds(List.of("wx_test_file_association_1"));
         paramMap = new LinkedMultiValueMap<>();
         paramMap.add("request", JSON.toJSONString(request));
         paramMap.add("file", file);

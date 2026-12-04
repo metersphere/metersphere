@@ -17,7 +17,7 @@ public enum DefaultBugStatusItem {
      */
     NEW(DefaultBugStatusItemName.NEW, null,
             Arrays.asList(DefaultBugStatusItemName.IN_PROCESS, DefaultBugStatusItemName.REJECTED),
-            Arrays.asList(BugStatusDefinitionType.START)),
+            List.of(BugStatusDefinitionType.START)),
     /**
      * 处理中
      */
@@ -28,8 +28,8 @@ public enum DefaultBugStatusItem {
      * 已关闭
      */
     CLOSED(DefaultBugStatusItemName.CLOSED, null,
-            Arrays.asList(DefaultBugStatusItemName.IN_PROCESS),
-            Arrays.asList(BugStatusDefinitionType.END)),
+            List.of(DefaultBugStatusItemName.IN_PROCESS),
+            List.of(BugStatusDefinitionType.END)),
     /**
      * 已解决
      */
@@ -40,8 +40,8 @@ public enum DefaultBugStatusItem {
      * 已拒绝
      */
     REJECTED(DefaultBugStatusItemName.REJECTED, null,
-            Arrays.asList(DefaultBugStatusItemName.IN_PROCESS),
-            Arrays.asList(BugStatusDefinitionType.END));
+            List.of(DefaultBugStatusItemName.IN_PROCESS),
+            List.of(BugStatusDefinitionType.END));
 
     private String name;
     private String remark;

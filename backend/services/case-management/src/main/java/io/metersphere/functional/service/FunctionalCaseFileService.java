@@ -899,21 +899,21 @@ public class FunctionalCaseFileService {
             {
                 addAll(request.getSystemFields()
                         .stream()
-                        .map(item -> Arrays.asList(item.getName()))
+                        .map(item -> Collections.singletonList(item.getName()))
                         .collect(Collectors.toList()));
                 addAll(request.getCustomFields()
                         .stream()
-                        .map(item -> Arrays.asList(item.getName()))
+                        .map(item -> Collections.singletonList(item.getName()))
                         .collect(Collectors.toList()));
                 addAll(request.getOtherFields()
                         .stream()
-                        .map(item -> Arrays.asList(item.getName()))
+                        .map(item -> Collections.singletonList(item.getName()))
                         .collect(Collectors.toList()));
             }
         };
         List<FunctionalCaseHeader> textDescription = request.getSystemFields().stream().filter(item -> Strings.CS.equals(item.getId(), "text_description")).toList();
         if (CollectionUtils.isNotEmpty(textDescription)) {
-            headList.add(Arrays.asList(Translator.get("case.export.columns.case_edit_type")));
+            headList.add(List.of(Translator.get("case.export.columns.case_edit_type")));
         }
         return headList;
     }

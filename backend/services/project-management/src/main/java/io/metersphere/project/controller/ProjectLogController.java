@@ -23,7 +23,7 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -60,7 +60,7 @@ public class ProjectLogController {
                 StringUtils.isNotBlank(request.getSortString()) ? request.getSortString() : "create_time desc");
         SystemOperationLogRequest operationLogRequest = new SystemOperationLogRequest();
         BeanUtils.copyBean(operationLogRequest, request);
-        operationLogRequest.setProjectIds(Arrays.asList(SessionUtils.getCurrentProjectId()));
+        operationLogRequest.setProjectIds(Collections.singletonList(SessionUtils.getCurrentProjectId()));
         return PageUtils.setPageInfo(page, operationLogService.list(operationLogRequest));
     }
 

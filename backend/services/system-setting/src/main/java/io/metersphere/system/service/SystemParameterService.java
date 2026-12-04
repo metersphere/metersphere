@@ -32,7 +32,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
@@ -59,20 +58,15 @@ public class SystemParameterService {
             if (Strings.CS.equals(param.getParamKey(), "base.url")) {
                 example.createCriteria().andParamKeyEqualTo(param.getParamKey());
                 List<SystemParameter> baseUrlParameterList = systemParameterMapper.selectByExample(example);
-                String oldBaseUrl = null;
                 if (CollectionUtils.isNotEmpty(baseUrlParameterList)) {
                     SystemParameter parameter = baseUrlParameterList.getFirst();
                     if (!Strings.CS.equals(parameter.getParamValue(), param.getParamValue())) {
-                        oldBaseUrl = parameter.getParamValue();
                         systemParameterMapper.updateByPrimaryKey(param);
                     }
                 } else {
                     systemParameterMapper.insert(param);
                 }
                 example.clear();
-                if (StringUtils.isNotEmpty(oldBaseUrl)) {
-                    //TODO 当前站点改变,mock环境的站点也需要改变
-                }
             } else {
                 example.createCriteria().andParamKeyEqualTo(param.getParamKey());
                 if (systemParameterMapper.countByExample(example) > 0) {
@@ -226,7 +220,7 @@ public class SystemParameterService {
                 LogUtils.debug("helper" + helper);
                 helper.setSubject("MeterSphere测试邮件");
 
-                LogUtils.info("收件人地址: {}", Arrays.asList(recipients));
+                LogUtils.info("收件人地址: [{}]", recipients);
                 helper.setText("这是一封测试邮件，邮件发送成功", true);
                 helper.setTo(recipients);
                 try {

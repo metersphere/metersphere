@@ -416,7 +416,7 @@ public class XMindCaseParser {
                         testCase.setTags("");
                     } else {
                         String[] tagArr = tag.split("\\s*[|｜]\\s*");
-                        if (CollectionUtils.isNotEmpty(Arrays.asList(tagArr))) {
+                        if (tagArr.length > 0) {
                             testCase.setTags(String.join(",", tagArr));
                         }
                     }

@@ -100,7 +100,7 @@ public class MailNoticeSender extends AbstractNoticeSender {
         }
         helper.setSubject("MeterSphere " + subject);
 
-        LogUtils.info("收件人地址: {}", Arrays.asList(users));
+        LogUtils.info("收件人地址: {}", Arrays.toString(users));
         helper.setText(context, true);
         // 有抄送
         if (cc != null && cc.length > 0) {

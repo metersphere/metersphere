@@ -121,7 +121,7 @@ public class PluginControllerTests extends BaseTest {
         request.setDescription("test desc");
         request.setGlobal(true);
         request.setEnable(false);
-        request.setOrganizationIds(Arrays.asList(org.getId()));
+        request.setOrganizationIds(List.of(org.getId()));
         MultiValueMap<String, Object> multiValueMap = getDefaultMultiPartParam(request, jarFile);
 
         MvcResult mvcResult = this.requestMultipartWithOkAndReturn(DEFAULT_ADD, multiValueMap);
@@ -164,7 +164,7 @@ public class PluginControllerTests extends BaseTest {
         request.setGlobal(false);
         request.setEnable(true);
         request.setName("test2");
-        request.setOrganizationIds(Arrays.asList(org.getId()));
+        request.setOrganizationIds(List.of(org.getId()));
         File anotherJarFile = new File(
                 this.getClass().getClassLoader().getResource("file/metersphere-jira-plugin-3.x.jar")
                         .getPath()
@@ -174,13 +174,13 @@ public class PluginControllerTests extends BaseTest {
         Plugin antoherPlugin = pluginMapper.selectByPrimaryKey(getResultData(antoherMvcResult, Plugin.class).getId());
         Assertions.assertEquals(antoherPlugin.getEnable(), request.getEnable());
         Assertions.assertEquals(antoherPlugin.getGlobal(), request.getGlobal());
-        Assertions.assertEquals(Arrays.asList(org.getId()), getOrgIdsByPlugId(antoherPlugin.getId()));
+        Assertions.assertEquals(List.of(org.getId()), getOrgIdsByPlugId(antoherPlugin.getId()));
         anotherAddPlugin = antoherPlugin;
         addPlugin = plugin;
 
         // 校验数据库驱动上传成功
         request.setName("my-driver");
-        request.setOrganizationIds(Arrays.asList(org.getId()));
+        request.setOrganizationIds(List.of(org.getId()));
         File myDriver = new File(
                 this.getClass().getClassLoader().getResource("file/my-driver-1.0.jar")
                         .getPath()
@@ -191,7 +191,7 @@ public class PluginControllerTests extends BaseTest {
 
         // 校验QUOTA动上传成功
         request.setName("cloud-quota-plugin");
-        request.setOrganizationIds(Arrays.asList(org.getId()));
+        request.setOrganizationIds(List.of(org.getId()));
         File quota = new File(
                 this.getClass().getClassLoader().getResource("file/cloud-quota-plugin-3.x.jar")
                         .getPath()
@@ -265,7 +265,7 @@ public class PluginControllerTests extends BaseTest {
         request.setDescription("test update desc");
         request.setEnable(true);
         request.setGlobal(true);
-        request.setOrganizationIds(Arrays.asList(org.getId()));
+        request.setOrganizationIds(List.of(org.getId()));
 
         this.requestPostWithOk(DEFAULT_UPDATE, request);
         // 校验请求成功数据
@@ -286,7 +286,7 @@ public class PluginControllerTests extends BaseTest {
         // 校验 global 为 false 时，organizationIds 数据
         request.setGlobal(false);
         this.requestPostWithOk(DEFAULT_UPDATE, request);
-        Assertions.assertEquals(Arrays.asList(org.getId()), getOrgIdsByPlugId(request.getId()));
+        Assertions.assertEquals(List.of(org.getId()), getOrgIdsByPlugId(request.getId()));
 
         // 只修改启用禁用
         PluginUpdateRequest activeRequest = new PluginUpdateRequest();
@@ -297,7 +297,7 @@ public class PluginControllerTests extends BaseTest {
         // 校验组织为null，不修改关联关系
         request.setOrganizationIds(null);
         this.requestPostWithOk(DEFAULT_UPDATE, request);
-        Assertions.assertEquals(Arrays.asList(org.getId()), getOrgIdsByPlugId(request.getId()));
+        Assertions.assertEquals(List.of(org.getId()), getOrgIdsByPlugId(request.getId()));
 
         // @@重名校验异常
         request.setName(anotherAddPlugin.getName());

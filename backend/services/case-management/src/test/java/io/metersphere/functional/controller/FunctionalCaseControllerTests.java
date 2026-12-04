@@ -378,8 +378,8 @@ public class FunctionalCaseControllerTests extends BaseTest {
         Assertions.assertNotNull(resultHolder);
 
         //设置删除文件id
-        request.setDeleteFileMetaIds(Arrays.asList("TEST_CASE_ATTACHMENT_ID_2"));
-        request.setUnLinkFilesIds(Arrays.asList("relate_file_meta_id_1"));
+        request.setDeleteFileMetaIds(List.of("TEST_CASE_ATTACHMENT_ID_2"));
+        request.setUnLinkFilesIds(List.of("relate_file_meta_id_1"));
         request.setRelateFileMetaIds(Arrays.asList("relate_file_meta_id_1", "relate_file_meta_id_2"));
         paramMap = new LinkedMultiValueMap<>();
         paramMap.add("request", JSON.toJSONString(request));
@@ -612,7 +612,7 @@ public class FunctionalCaseControllerTests extends BaseTest {
         this.requestPostWithOkAndReturn(FUNCTIONAL_CASE_BATCH_DELETE_URL, request);
         request.setSelectAll(true);
         request.setDeleteAll(false);
-        request.setExcludeIds(Arrays.asList("TEST_FUNCTIONAL_CASE_ID_2"));
+        request.setExcludeIds(List.of("TEST_FUNCTIONAL_CASE_ID_2"));
         this.requestPostWithOkAndReturn(FUNCTIONAL_CASE_BATCH_DELETE_URL, request);
     }
 

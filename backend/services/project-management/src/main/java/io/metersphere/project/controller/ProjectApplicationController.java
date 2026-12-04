@@ -58,7 +58,7 @@ public class ProjectApplicationController {
     @Operation(summary = "测试计划-获取配置")
     @RequiresPermissions(PermissionConstants.PROJECT_APPLICATION_TEST_PLAN_READ)
     public Map<String, Object> getTestPlan(@Validated @RequestBody ProjectApplicationRequest request) {
-        List<String> types = Arrays.asList(ProjectApplicationType.TEST_PLAN.values()).stream().map(ProjectApplicationType.TEST_PLAN::name).collect(Collectors.toList());
+        List<String> types = Arrays.stream(ProjectApplicationType.TEST_PLAN.values()).map(ProjectApplicationType.TEST_PLAN::name).collect(Collectors.toList());
         return projectApplicationService.get(request, types);
     }
 
@@ -148,7 +148,7 @@ public class ProjectApplicationController {
     @Operation(summary = "用例管理-获取配置")
     @RequiresPermissions(PermissionConstants.PROJECT_APPLICATION_CASE_READ)
     public Map<String, Object> getCase(@Validated @RequestBody ProjectApplicationRequest request) {
-        List<String> types = Arrays.asList(ProjectApplicationType.CASE.values()).stream().map(ProjectApplicationType.CASE::name).collect(Collectors.toList());
+        List<String> types = Arrays.stream(ProjectApplicationType.CASE.values()).map(ProjectApplicationType.CASE::name).collect(Collectors.toList());
         types.add(ProjectApplicationType.CASE_RELATED_CONFIG.CASE_RELATED.name() + "_" + ProjectApplicationType.CASE_RELATED_CONFIG.CASE_ENABLE.name());
         return projectApplicationService.get(request, types);
     }
@@ -207,7 +207,7 @@ public class ProjectApplicationController {
     @Operation(summary = "缺陷管理-获取配置")
     @RequiresPermissions(PermissionConstants.PROJECT_APPLICATION_BUG_READ)
     public Map<String, Object> getBug(@Validated @RequestBody ProjectApplicationRequest request) {
-        List<String> types = Arrays.asList(ProjectApplicationType.BUG.BUG_SYNC.name() + "_" + ProjectApplicationType.BUG_SYNC_CONFIG.SYNC_ENABLE.name());
+        List<String> types = List.of(ProjectApplicationType.BUG.BUG_SYNC.name() + "_" + ProjectApplicationType.BUG_SYNC_CONFIG.SYNC_ENABLE.name());
         return projectApplicationService.get(request, types);
     }
 

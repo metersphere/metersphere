@@ -66,7 +66,7 @@ public class FunctionalCaseExcelData {
         FunctionalCaseImportFiled[] fields = FunctionalCaseImportFiled.values();
         for (FunctionalCaseImportFiled field : fields) {
             if (!Strings.CI.equals(field.name(), "ID")) {
-                heads.add(Arrays.asList(field.getFiledLangMap().get(lang)));
+                heads.add(Collections.singletonList(field.getFiledLangMap().get(lang)));
             }
         }
 

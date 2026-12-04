@@ -197,11 +197,11 @@ public class CaseReviewFunctionalCaseControllerTests extends BaseTest {
         request.setReviewId("wx_review_id_1");
         request.setSelectAll(false);
         this.requestPostWithOkAndReturn(BATCH_DELETE_URL, request);
-        request.setSelectIds(Arrays.asList("wx_test_2"));
+        request.setSelectIds(List.of("wx_test_2"));
         this.requestPostWithOkAndReturn(BATCH_DELETE_URL, request);
         request.setSelectIds(new ArrayList<>());
         request.setSelectAll(true);
-        request.setExcludeIds(Arrays.asList("TEST_FUNCTIONAL_CASE_ID_1"));
+        request.setExcludeIds(List.of("TEST_FUNCTIONAL_CASE_ID_1"));
         BaseCondition baseCondition = new BaseCondition();
         baseCondition.setCombineSearch(getCustomCombineSearch());
         request.setCondition(baseCondition);
