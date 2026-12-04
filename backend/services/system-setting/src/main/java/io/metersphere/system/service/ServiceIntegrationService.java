@@ -2,9 +2,11 @@ package io.metersphere.system.service;
 
 import io.metersphere.plugin.platform.spi.AbstractPlatformPlugin;
 import io.metersphere.plugin.platform.spi.Platform;
+import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.BeanUtils;
 import io.metersphere.sdk.util.JSON;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.domain.Plugin;
 import io.metersphere.system.domain.ServiceIntegration;
 import io.metersphere.system.domain.ServiceIntegrationExample;
@@ -13,8 +15,10 @@ import io.metersphere.system.dto.request.ServiceIntegrationUpdateRequest;
 import io.metersphere.system.mapper.ServiceIntegrationMapper;
 import io.metersphere.system.uid.IDGenerator;
 import io.metersphere.system.utils.ServiceUtils;
+import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.shiro.authz.UnauthorizedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -96,8 +100,7 @@ public class ServiceIntegrationService {
         basePluginService.checkPluginEnableAndPermission(originServiceIntegration.getPluginId(), originServiceIntegration.getOrganizationId());
         ServiceIntegration serviceIntegration = new ServiceIntegration();
         // 组织不能修改
-        serviceIntegration.setOrganizationId(null);
-        BeanUtils.copyBean(serviceIntegration, request);
+        BeanUtils.copyBean(serviceIntegration, request, "organizationId");
         if (request.getConfiguration() != null) {
             serviceIntegration.setConfiguration(JSON.toJSONBytes(request.getConfiguration()));
         }
@@ -110,10 +113,24 @@ public class ServiceIntegrationService {
     }
 
     public void delete(String id) {
-        checkResourceExist(id);
-        ServiceIntegration serviceIntegration = serviceIntegrationMapper.selectByPrimaryKey(id);
+        ServiceIntegration serviceIntegration = getForDelete(id);
+        ServiceIntegrationExample example = new ServiceIntegrationExample();
+        example.createCriteria()
+                .andIdEqualTo(id)
+                .andOrganizationIdEqualTo(serviceIntegration.getOrganizationId());
+        if (serviceIntegrationMapper.deleteByExample(example) == 0) {
+            throw new UnauthorizedException(Translator.get("check_owner_case"));
+        }
+    }
+
+    ServiceIntegration getForDelete(String id) {
+        ServiceIntegration serviceIntegration = checkResourceExist(id);
+        if (!SessionUtils.hasPermission(serviceIntegration.getOrganizationId(), null,
+                PermissionConstants.SYSTEM_SERVICE_INTEGRATION_DELETE)) {
+            throw new UnauthorizedException(Translator.get("check_owner_case"));
+        }
         basePluginService.checkPluginEnableAndPermission(serviceIntegration.getPluginId(), serviceIntegration.getOrganizationId());
-        serviceIntegrationMapper.deleteByPrimaryKey(id);
+        return serviceIntegration;
     }
 
     private void checkAddExist(ServiceIntegration serviceIntegration) {
