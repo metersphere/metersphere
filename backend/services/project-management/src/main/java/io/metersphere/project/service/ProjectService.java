@@ -126,7 +126,7 @@ public class ProjectService {
         user.setLastProjectId(request.getProjectId());
         userLoginService.updateUser(user);
         UserDTO userDTO = userLoginService.getUserDTO(user.getId());
-        SessionUser sessionUser = SessionUser.fromUser(userDTO, SessionUtils.getSessionId());
+        SessionUser sessionUser = SessionUtils.getUser().refreshFrom(userDTO);
         SessionUtils.putUser(sessionUser);
         return sessionUser;
     }

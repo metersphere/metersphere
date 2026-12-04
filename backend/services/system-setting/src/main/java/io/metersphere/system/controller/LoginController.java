@@ -45,15 +45,15 @@ public class LoginController {
     @GetMapping(value = "/is-login")
     @Operation(summary = "是否登录")
     public ResultHolder isLogin(HttpServletResponse response) throws Exception {
-        SessionUser user = SessionUtils.getUser();
-        if (user != null) {
+        SessionUser user = SessionUtils.getAuthenticatedUser();
+        if (user != null && user.hasCurrentCsrfToken()) {
             UserDTO userDTO = userLoginService.getUserDTO(user.getId());
             if (StringUtils.isBlank(userDTO.getLanguage())) {
                 userDTO.setLanguage(defaultLocale.replace("_", "-"));
             }
 
             userLoginService.autoSwitch(userDTO);
-            SessionUser sessionUser = SessionUser.fromUser(userDTO, SessionUtils.getSessionId());
+            SessionUser sessionUser = user.refreshFrom(userDTO);
             SessionUtils.putUser(sessionUser);
             // 用户只有工作空间权限, 或者项目已被禁用
             Project lastProject = projectMapper.selectByPrimaryKey(sessionUser.getLastProjectId());

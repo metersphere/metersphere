@@ -2,7 +2,6 @@ package io.metersphere.system.security;
 
 
 import io.metersphere.sdk.constants.SessionConstants;
-import io.metersphere.sdk.util.CodingUtils;
 import io.metersphere.sdk.util.CommonBeanFactory;
 import io.metersphere.system.dto.sdk.SessionUser;
 import io.metersphere.system.utils.SessionUtils;
@@ -18,14 +17,18 @@ import org.apache.shiro.web.util.WebUtils;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
 public class CsrfFilter extends AnonymousFilter {
 
     @Override
     protected boolean onPreHandle(ServletRequest request, ServletResponse response, Object mappedValue) {
         HttpServletRequest httpServletRequest = WebUtils.toHttp(request);
+        HttpServletResponse httpServletResponse = (HttpServletResponse) response;
 
         if (!SecurityUtils.getSubject().isAuthenticated()) {
-            ((HttpServletResponse) response).setHeader(SessionConstants.AUTHENTICATION_STATUS, SessionConstants.AUTHENTICATION_INVALID);
+            httpServletResponse.setHeader(SessionConstants.AUTHENTICATION_STATUS, SessionConstants.AUTHENTICATION_INVALID);
             return true;
         }
         // 错误页面不需要 csrf
@@ -42,11 +45,19 @@ public class CsrfFilter extends AnonymousFilter {
             return true;
         }
 
-        // 请求头取出的token value
+        SessionUser user = SessionUtils.getAuthenticatedUser();
+        if (user == null || !user.hasCurrentCsrfToken()) {
+            httpServletResponse.setHeader(SessionConstants.AUTHENTICATION_STATUS, SessionConstants.AUTHENTICATION_INVALID);
+            httpServletResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return false;
+        }
+
         String csrfToken = httpServletRequest.getHeader(SessionConstants.CSRF_TOKEN);
-        String xAuthToken = httpServletRequest.getHeader(SessionConstants.HEADER_TOKEN);
-        // 校验 token
-        validateToken(csrfToken, xAuthToken);
+        if (csrfToken == null || !MessageDigest.isEqual(
+                user.getCsrfToken().getBytes(StandardCharsets.UTF_8), csrfToken.getBytes(StandardCharsets.UTF_8))) {
+            httpServletResponse.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            return false;
+        }
         // 校验 referer
         validateReferer(httpServletRequest);
         return true;
@@ -66,25 +77,6 @@ public class CsrfFilter extends AnonymousFilter {
             if (!ArrayUtils.contains(split, referer)) {
                 throw new RuntimeException("csrf error");
             }
-        }
-    }
-
-    private void validateToken(String csrfToken, String xAuthToken) {
-        if (StringUtils.isBlank(csrfToken)) {
-            throw new RuntimeException("csrf token is empty");
-        }
-        csrfToken = CodingUtils.aesDecrypt(csrfToken, SessionUser.secret, SessionUser.iv);
-
-        String[] signatureArray = StringUtils.split(StringUtils.trimToNull(csrfToken), "|");
-        if (signatureArray.length != 4) {
-            throw new RuntimeException("invalid token");
-        }
-        if (!StringUtils.equals(SessionUtils.getUserId(), signatureArray[0])) {
-            throw new RuntimeException("Please check csrf token.");
-        }
-        if (!StringUtils.equals(SessionUtils.getSessionId(), signatureArray[2]) &&
-                !StringUtils.equals(xAuthToken, signatureArray[2])) {
-            throw new RuntimeException("Please check csrf token.");
         }
     }
 }
