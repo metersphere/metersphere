@@ -125,8 +125,10 @@ public class BaseCustomFieldService {
     }
 
     public CustomFieldDTO getCustomFieldDTOWithCheck(String id) {
-        checkResourceExist(id);
-        CustomField customField = customFieldMapper.selectByPrimaryKey(id);
+        return toCustomFieldDTO(checkResourceExist(id));
+    }
+
+    protected CustomFieldDTO toCustomFieldDTO(CustomField customField) {
         CustomFieldDTO customFieldDTO = new CustomFieldDTO();
         BeanUtils.copyBean(customFieldDTO, customField);
         customFieldDTO.setOptions(baseCustomFieldOptionService.getByFieldId(customFieldDTO.getId()));

@@ -1,9 +1,11 @@
 package io.metersphere.system.service;
 
+import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.constants.TemplateScopeType;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.BeanUtils;
 import io.metersphere.sdk.util.SubListUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.domain.CustomField;
 import io.metersphere.system.domain.CustomFieldExample;
 import io.metersphere.system.domain.CustomFieldOption;
@@ -11,7 +13,9 @@ import io.metersphere.system.dto.sdk.CustomFieldDTO;
 import io.metersphere.system.dto.sdk.request.CustomFieldOptionRequest;
 import io.metersphere.system.mapper.BaseProjectMapper;
 import io.metersphere.system.mapper.ExtOrganizationCustomFieldMapper;
+import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
+import org.apache.shiro.authz.UnauthorizedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,8 +44,17 @@ public class OrganizationCustomFieldService extends BaseCustomFieldService {
 
     @Override
     public CustomFieldDTO getCustomFieldDTOWithCheck(String id) {
-        CustomFieldDTO customField = super.getCustomFieldDTOWithCheck(id);
+        CustomField customField = getWithPermission(id, PermissionConstants.ORGANIZATION_TEMPLATE_READ);
         OrganizationService.checkResourceExist(customField.getScopeId());
+        return toCustomFieldDTO(customField);
+    }
+
+    CustomField getWithPermission(String id, String permission) {
+        CustomField customField = checkResourceExist(id);
+        if (!TemplateScopeType.ORGANIZATION.name().equals(customField.getScopeType())
+                || !SessionUtils.hasPermission(customField.getScopeId(), null, permission)) {
+            throw new UnauthorizedException(Translator.get("check_owner_case"));
+        }
         return customField;
     }
 
@@ -123,7 +136,7 @@ public class OrganizationCustomFieldService extends BaseCustomFieldService {
 
     @Override
     public void delete(String id) {
-        CustomField customField = getWithCheck(id);
+        CustomField customField = getWithPermission(id, PermissionConstants.ORGANIZATION_TEMPLATE_DELETE);
         checkOrganizationTemplateEnable(customField.getScopeId(), customField.getScene());
         checkInternal(customField);
         OrganizationService.checkResourceExist(customField.getScopeId());
