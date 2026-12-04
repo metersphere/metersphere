@@ -2,46 +2,67 @@ package io.metersphere.system.config;
 
 
 import io.metersphere.sdk.constants.DefaultRepositoryDir;
-import io.metersphere.sdk.file.FileCenter;
-import io.metersphere.sdk.file.FileRepository;
 import io.metersphere.sdk.file.FileRequest;
 import io.metersphere.sdk.file.MinioRepository;
 import io.metersphere.sdk.util.RsaKey;
 import io.metersphere.sdk.util.RsaUtils;
 import io.minio.MinioClient;
-import jakarta.annotation.Resource;
+import io.minio.errors.ErrorResponseException;
+import jakarta.annotation.PostConstruct;
 import org.apache.commons.lang3.SerializationUtils;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.context.annotation.Configuration;
 
-@Configuration
-public class RsaConfig implements ApplicationRunner {
-    @Resource
-    private MinioClient client;
+import java.io.InputStream;
+import java.util.concurrent.TimeUnit;
 
-    @Override
-    public void run(ApplicationArguments args) throws Exception {
+@Configuration
+public class RsaConfig {
+    private final MinioClient client;
+    private final MinioRepository fileRepository;
+    private final RedissonClient redissonClient;
+
+    RsaConfig(MinioClient client, MinioRepository fileRepository, RedissonClient redissonClient) {
+        this.client = client;
+        this.fileRepository = fileRepository;
+        this.redissonClient = redissonClient;
+    }
+
+    @PostConstruct
+    public void init() throws Exception {
         FileRequest request = new FileRequest();
         request.setFileName("rsa.key");
         request.setFolder(DefaultRepositoryDir.getSystemRootDir());
-        FileRepository fileRepository = FileCenter.getDefaultRepository();
-        // 初始化MinIO配置
-        ((MinioRepository) fileRepository).init(client);
+        fileRepository.init(client);
 
-        try {
-            byte[] file = fileRepository.getFile(request);
-            if (file != null) {
-                RsaKey rsaKey = SerializationUtils.deserialize(file);
-                RsaUtils.setRsaKey(rsaKey);
-                return;
-            }
-        } catch (Exception ignored) {
+        RLock lock = redissonClient.getLock("metersphere:rsa-key-init");
+        if (!lock.tryLock(30, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("获取 RSA 密钥初始化锁超时");
         }
-        // 保存到minio
-        RsaKey rsaKey = RsaUtils.getRsaKey();
-        byte[] bytes = SerializationUtils.serialize(rsaKey);
-        fileRepository.saveFile(bytes, request);
-        RsaUtils.setRsaKey(rsaKey);
+        try {
+            RsaKey rsaKey = readKey(request);
+            if (rsaKey == null || RsaUtils.getKeySize(rsaKey) < RsaUtils.MINIMUM_KEY_SIZE) {
+                rsaKey = RsaUtils.createKeys();
+                fileRepository.saveFile(SerializationUtils.serialize(rsaKey), request);
+            }
+            RsaUtils.setRsaKey(rsaKey);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private RsaKey readKey(FileRequest request) throws Exception {
+        try (InputStream input = fileRepository.getFileAsStream(request)) {
+            if (SerializationUtils.deserialize(input) instanceof RsaKey rsaKey) {
+                return rsaKey;
+            }
+            throw new IllegalStateException("存储的 RSA 密钥格式无效");
+        } catch (ErrorResponseException e) {
+            if (!"NoSuchKey".equals(e.errorResponse().code())) {
+                throw e;
+            }
+            return null;
+        }
     }
 }
