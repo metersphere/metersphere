@@ -17,26 +17,36 @@ public class RsaUtils {
 
     public static final String CHARSET = StandardCharsets.UTF_8.name();
     public static final String RSA_ALGORITHM = "RSA";
+    public static final int MINIMUM_KEY_SIZE = 2048;
 
     private static RsaKey rsaKey;
 
     /**
      * 创建RSA 公钥-私钥
      */
-    public static RsaKey getRsaKey() throws NoSuchAlgorithmException {
+    public static synchronized RsaKey getRsaKey() throws NoSuchAlgorithmException {
         if (rsaKey == null) {
             rsaKey = createKeys();
         }
         return rsaKey;
     }
 
-    public static void setRsaKey(RsaKey rsaKey) throws NoSuchAlgorithmException {
+    public static synchronized void setRsaKey(RsaKey rsaKey) throws NoSuchAlgorithmException {
         // 放到缓存里
         RsaUtils.rsaKey = rsaKey;
     }
 
     public static RsaKey createKeys() throws NoSuchAlgorithmException {
-        return createKeys(1024);
+        return createKeys(MINIMUM_KEY_SIZE);
+    }
+
+    public static int getKeySize(RsaKey rsaKey) throws GeneralSecurityException {
+        RSAPublicKey publicKey = getPublicKey(StringUtils.defaultString(rsaKey.getPublicKey()));
+        RSAPrivateKey privateKey = getPrivateKey(StringUtils.defaultString(rsaKey.getPrivateKey()));
+        if (publicKey == null || privateKey == null || !publicKey.getModulus().equals(privateKey.getModulus())) {
+            throw new InvalidKeyException("RSA 密钥对无效");
+        }
+        return publicKey.getModulus().bitLength();
     }
 
     /**
