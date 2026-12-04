@@ -1,13 +1,16 @@
 package io.metersphere.bug.controller;
 
 import io.metersphere.bug.config.BugManagementTest;
+import io.metersphere.bug.mapper.BugRelationCaseMapper;
 import io.metersphere.bug.provider.AssociateBugProvider;
 import io.metersphere.dto.BugProviderDTO;
 import io.metersphere.request.AssociateBugPageRequest;
 import io.metersphere.request.AssociateBugRequest;
 import io.metersphere.request.BugPageProviderRequest;
+import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.system.base.BaseTest;
+import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -19,6 +22,9 @@ import org.springframework.test.context.jdbc.SqlConfig;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mockStatic;
+
 @BugManagementTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @AutoConfigureMockMvc
@@ -26,6 +32,8 @@ public class AssociateBugProviderTests extends BaseTest {
 
     @Resource
     private AssociateBugProvider associateBugProvider;
+    @Resource
+    private BugRelationCaseMapper bugRelationCaseMapper;
 
     @Test
     @Order(1)
@@ -75,7 +83,11 @@ public class AssociateBugProviderTests extends BaseTest {
     @Test
     @Order(4)
     public void testDisassociateBug() {
-        associateBugProvider.disassociateBug("wx_test_id_1");
+        try (var sessions = mockStatic(SessionUtils.class)) {
+            sessions.when(() -> SessionUtils.hasPermission("100001", "100001100001", PermissionConstants.FUNCTIONAL_CASE_READ_ADD)).thenReturn(true);
+            associateBugProvider.disassociateBug("wx_test_id_1", PermissionConstants.FUNCTIONAL_CASE_READ_ADD);
+            assertNull(bugRelationCaseMapper.selectByPrimaryKey("wx_test_id_1"));
+        }
     }
 
     @Test

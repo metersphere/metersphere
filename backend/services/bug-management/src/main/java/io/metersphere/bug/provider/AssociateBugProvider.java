@@ -83,8 +83,8 @@ public class AssociateBugProvider implements BaseAssociateBugProvider {
     }
 
     @Override
-    public void disassociateBug(String id) {
-        bugRelateCaseCommonService.unRelate(id);
+    public void disassociateBug(String id, String permission) {
+        bugRelateCaseCommonService.unRelate(id, permission);
     }
 
     @Override
