@@ -241,8 +241,8 @@ public class OrganizationControllerTests extends BaseTest {
         this.requestPost(ORGANIZATION_PROJECT_ADD_MEMBER, organizationMemberRequest, status().isOk());
         organizationMemberRequest = new OrgMemberExtendProjectRequest();
         organizationMemberRequest.setOrganizationId("sys_default_organization_3");
-        organizationMemberRequest.setMemberIds(Arrays.asList("sys_default_user"));
-        organizationMemberRequest.setProjectIds(Arrays.asList("sys_org_projectId2"));
+        organizationMemberRequest.setMemberIds(List.of("sys_default_user"));
+        organizationMemberRequest.setProjectIds(List.of("sys_org_projectId2"));
         this.requestPost(ORGANIZATION_PROJECT_ADD_MEMBER, organizationMemberRequest, status().isOk());
         organizationMemberRequest.setSelectAll(true);
         organizationMemberRequest.setExcludeIds(List.of("sys_org_projectId2"));
@@ -269,15 +269,15 @@ public class OrganizationControllerTests extends BaseTest {
     public void getOrgMemberListSuccess() throws Exception {
         OrganizationMemberExtendRequest organizationMemberRequest = new OrganizationMemberExtendRequest();
         organizationMemberRequest.setOrganizationId("sys_default_organization_3");
-        organizationMemberRequest.setMemberIds(Arrays.asList("sys_default_user3"));
+        organizationMemberRequest.setMemberIds(List.of("sys_default_user3"));
         organizationMemberRequest.setSelectAll(true);
         organizationMemberRequest.setExcludeIds(List.of("sys_default_userM"));
-        organizationMemberRequest.setUserRoleIds(Arrays.asList("sys_default_org_role_id_3"));
+        organizationMemberRequest.setUserRoleIds(List.of("sys_default_org_role_id_3"));
         this.requestPost(ORGANIZATION_LIST_ADD_MEMBER, organizationMemberRequest, status().isOk());
         listByKeyWord(null, "sys_default_organization_3", false, null, null, false, null, null);
-        organizationMemberRequest.setMemberIds(Arrays.asList("sys_default_user3"));
+        organizationMemberRequest.setMemberIds(List.of("sys_default_user3"));
         organizationMemberRequest.setSelectAll(true);
-        organizationMemberRequest.setUserRoleIds(Arrays.asList("sys_default_org_role_id_3"));
+        organizationMemberRequest.setUserRoleIds(List.of("sys_default_org_role_id_3"));
         this.requestPost(ORGANIZATION_LIST_ADD_MEMBER, organizationMemberRequest, status().isOk());
     }
 

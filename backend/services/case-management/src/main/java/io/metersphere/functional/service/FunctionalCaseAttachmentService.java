@@ -353,7 +353,7 @@ public class FunctionalCaseAttachmentService {
     }
 
     public void uploadOrAssociationFile(FunctionalCaseAssociationFileRequest request, MultipartFile file, String userId) {
-        Optional.ofNullable(file).ifPresent(item -> this.uploadFile(request.getProjectId(), request.getCaseId(), Arrays.asList(file), Boolean.TRUE, userId));
+        Optional.ofNullable(file).ifPresent(item -> this.uploadFile(request.getProjectId(), request.getCaseId(), List.of(item), Boolean.TRUE, userId));
 
         if (CollectionUtils.isNotEmpty(request.getFileIds())) {
             this.association(request.getFileIds(), request.getCaseId(), userId, UPLOAD_FILE, request.getProjectId());
@@ -362,9 +362,9 @@ public class FunctionalCaseAttachmentService {
 
     public void deleteFile(FunctionalCaseDeleteFileRequest request, String userId) {
         if (BooleanUtils.isTrue(request.getLocal())) {
-            this.deleteCaseAttachment(Arrays.asList(request.getId()), request.getCaseId(), userId);
+            this.deleteCaseAttachment(Collections.singletonList(request.getId()), request.getCaseId(), userId);
         } else {
-            this.unAssociation(request.getCaseId(), Arrays.asList(request.getId()), DELETED_FILE, userId, request.getProjectId());
+            this.unAssociation(request.getCaseId(), Collections.singletonList(request.getId()), DELETED_FILE, userId, request.getProjectId());
         }
     }
 

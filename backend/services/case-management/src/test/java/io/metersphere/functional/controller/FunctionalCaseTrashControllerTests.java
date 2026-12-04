@@ -69,7 +69,7 @@ public class FunctionalCaseTrashControllerTests extends BaseTest {
 
         //自定义字段 测试
         Map<String, Object> map = new HashMap<>();
-        map.put("customs", Arrays.asList(new LinkedHashMap() {{
+        map.put("customs", List.of(new LinkedHashMap() {{
             put("id", "TEST_FIELD_ID");
             put("operator", "in");
             put("value", "222");

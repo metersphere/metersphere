@@ -29,7 +29,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import io.metersphere.system.uid.IDGenerator;
@@ -117,7 +116,7 @@ class GlobalUserRoleRelationControllerTests extends BaseTest {
 
         // @@请求成功
         GlobalUserRoleRelationUpdateRequest request = new GlobalUserRoleRelationUpdateRequest();
-        request.setUserIds(Arrays.asList(ADMIN.getValue()));
+        request.setUserIds(List.of(ADMIN.getValue()));
         request.setRoleId(nonInternalUserRole.getId());
         this.requestPostWithOk(DEFAULT_ADD, request);
         List<UserRoleRelation> userRoleRelations = getUserRoleRelationByRoleIdAndUserId(request.getRoleId(), ADMIN.getValue());
@@ -129,18 +128,18 @@ class GlobalUserRoleRelationControllerTests extends BaseTest {
         checkLog(addUserRoleRelation.getRoleId(), OperationLogType.UPDATE);
 
         // @@重复添加校验
-        request.setUserIds(Arrays.asList(ADMIN.getValue()));
+        request.setUserIds(List.of(ADMIN.getValue()));
         request.setRoleId(ADMIN.getValue());
         assertErrorCode(this.requestPost(DEFAULT_ADD, request), USER_ROLE_RELATION_EXIST);
 
         // @@操作非系统用户组异常
-        request.setUserIds(Arrays.asList(ADMIN.getValue()));
+        request.setUserIds(List.of(ADMIN.getValue()));
         request.setRoleId(ORG_ADMIN.getValue());
         assertErrorCode(this.requestPost(DEFAULT_ADD, request), GLOBAL_USER_ROLE_RELATION_SYSTEM_PERMISSION);
 
         // @@操作非全局用户组异常
         UserRole nonGlobalUserRole = getNonGlobalUserRole();
-        request.setUserIds(Arrays.asList(ADMIN.getValue()));
+        request.setUserIds(List.of(ADMIN.getValue()));
         request.setRoleId(nonGlobalUserRole.getId());
         assertErrorCode(this.requestPost(DEFAULT_ADD, request), GLOBAL_USER_ROLE_PERMISSION);
 

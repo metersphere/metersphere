@@ -502,7 +502,7 @@ public class TestPlanCaseControllerTests extends BaseTest {
     @Order(19)
     public void testBatchAssociateBug() throws Exception {
         TestPlanCaseBatchAssociateBugRequest request = new TestPlanCaseBatchAssociateBugRequest();
-        request.setBugIds(Arrays.asList("123456"));
+        request.setBugIds(List.of("123456"));
         request.setTestPlanId("plan_1");
         this.requestPostWithOk(FUNCTIONAL_CASE_BATCH_ASSOCIATE_BUG_URL, request);
         request.setSelectAll(true);
@@ -540,7 +540,7 @@ public class TestPlanCaseControllerTests extends BaseTest {
     @Order(21)
     public void testMinderBatchAssociateBug() throws Exception {
         TestPlanCaseBatchAssociateBugRequest request = new TestPlanCaseBatchAssociateBugRequest();
-        request.setBugIds(Arrays.asList("123456"));
+        request.setBugIds(List.of("123456"));
         request.setTestPlanId("plan_1");
         this.requestPostWithOk(FUNCTIONAL_CASE_MINDER_BATCH_ASSOCIATE_BUG, request);
         request.setSelectAll(true);

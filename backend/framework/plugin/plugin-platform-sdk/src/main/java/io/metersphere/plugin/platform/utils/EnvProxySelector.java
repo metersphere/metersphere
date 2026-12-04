@@ -6,7 +6,6 @@ import org.apache.commons.lang3.Strings;
 
 import java.io.IOException;
 import java.net.*;
-import java.util.Arrays;
 import java.util.List;
 
 public class EnvProxySelector extends ProxySelector {
@@ -36,7 +35,7 @@ public class EnvProxySelector extends ProxySelector {
                 proxy = new URI(httpProxy);
             }
             if (proxy != null) {
-                return Arrays.asList(new Proxy(Proxy.Type.HTTP, new InetSocketAddress(proxy.getHost(), proxy.getPort())));
+                return List.of(new Proxy(Proxy.Type.HTTP, new InetSocketAddress(proxy.getHost(), proxy.getPort())));
             }
         } catch (URISyntaxException e) {
             PluginLogUtils.error(e);

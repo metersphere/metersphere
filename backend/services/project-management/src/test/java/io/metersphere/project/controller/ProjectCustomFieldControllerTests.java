@@ -26,7 +26,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -94,7 +93,7 @@ public class ProjectCustomFieldControllerTests extends BaseTest {
         customFieldOptionRequest.setText("test");
         customFieldOptionRequest.setPos(1);
         request.setEnableOptionKey(true);
-        List<CustomFieldOptionRequest> optionRequests = Arrays.asList(customFieldOptionRequest);
+        List<CustomFieldOptionRequest> optionRequests = List.of(customFieldOptionRequest);
         request.setOptions(optionRequests);
 
         MvcResult mvcResult = this.requestPostWithOkAndReturn(DEFAULT_ADD, request);
@@ -167,7 +166,7 @@ public class ProjectCustomFieldControllerTests extends BaseTest {
         customFieldOptionRequest.setValue("11112");
         customFieldOptionRequest.setText("test1");
         customFieldOptionRequest.setPos(1);
-        List<CustomFieldOptionRequest> optionRequests = Arrays.asList(customFieldOptionRequest);
+        List<CustomFieldOptionRequest> optionRequests = List.of(customFieldOptionRequest);
         request.setOptions(optionRequests);
         this.requestPostWithOk(DEFAULT_UPDATE, request);
         CustomField customField = customFieldMapper.selectByPrimaryKey(request.getId());

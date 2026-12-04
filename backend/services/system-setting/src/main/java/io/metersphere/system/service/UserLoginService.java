@@ -411,7 +411,7 @@ public class UserLoginService {
         UserExample.Criteria criteria = example.createCriteria();
         criteria.andEmailEqualTo(email);
 
-        if (!CollectionUtils.isEmpty(Arrays.asList(source))) {
+        if (source.length > 0) {
             criteria.andSourceIn(Arrays.asList(source));
         }
 

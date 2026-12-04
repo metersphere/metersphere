@@ -49,7 +49,7 @@ public class BaseCustomFieldTestService {
             customFieldOptionRequest.setValue(OPTION_VALUE);
             customFieldOptionRequest.setText("test");
             customFieldOptionRequest.setPos(1);
-            List<CustomFieldOptionRequest> optionRequests = Arrays.asList(customFieldOptionRequest);
+            List<CustomFieldOptionRequest> optionRequests = List.of(customFieldOptionRequest);
             CustomField customField = new CustomField();
             customField.setType(customFieldType.name());
             customField.setName(customFieldType.name());

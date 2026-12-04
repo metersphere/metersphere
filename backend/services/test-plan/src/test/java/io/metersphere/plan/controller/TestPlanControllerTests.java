@@ -2241,7 +2241,7 @@ public class TestPlanControllerTests extends BaseTest {
         BaseTreeNode a1a1Node = TestPlanTestUtils.getNodeByName(this.getFileModuleTreeNode(), "a1-a1");
         request = new TestPlanBatchProcessRequest();
         request.setSelectAll(true);
-        request.setModuleIds(Arrays.asList(a1a1Node.getId()));
+        request.setModuleIds(Collections.singletonList(a1a1Node.getId()));
         request.setProjectId(project.getId());
         request.setType("ALL");
         this.requestPostWithOk(URL_POST_TEST_PLAN_BATCH_DELETE, request);
@@ -2252,7 +2252,7 @@ public class TestPlanControllerTests extends BaseTest {
         BaseTreeNode a1b1Node = TestPlanTestUtils.getNodeByName(this.getFileModuleTreeNode(), "a1-b1");
         request = new TestPlanBatchProcessRequest();
         request.setSelectAll(true);
-        request.setModuleIds(Arrays.asList(a1b1Node.getId()));
+        request.setModuleIds(Collections.singletonList(a1b1Node.getId()));
         request.getCondition().initKeyword("planSty");
         request.setProjectId(project.getId());
         request.setType("ALL");
@@ -2634,7 +2634,7 @@ public class TestPlanControllerTests extends BaseTest {
         TestPlanBatchEditRequest request = new TestPlanBatchEditRequest();
         request.setType("ALL");
         request.setProjectId("songtianyang-fix-wx");
-        request.setSelectIds(Arrays.asList("wx_test_plan_id_1"));
+        request.setSelectIds(List.of("wx_test_plan_id_1"));
         request.setAppend(false);
         request.setClear(false);
         request.setTags(Arrays.asList("tag3", "tag4"));

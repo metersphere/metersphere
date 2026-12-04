@@ -689,7 +689,7 @@ public class TestPlanApiScenarioControllerTests extends BaseTest {
     @Order(19)
     public void testBatchAssociateBug() throws Exception {
         TestPlanCaseBatchAssociateBugRequest request = new TestPlanCaseBatchAssociateBugRequest();
-        request.setBugIds(Arrays.asList("123456"));
+        request.setBugIds(List.of("123456"));
         request.setTestPlanId("wxxx_plan_1");
         this.requestPostWithOk(API_SCENARIO_BATCH_ASSOCIATE_BUG_URL, request);
         request.setSelectAll(true);
