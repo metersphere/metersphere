@@ -1,6 +1,7 @@
 package io.metersphere.system.service;
 
 import io.metersphere.sdk.constants.OperationLogConstants;
+import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.constants.TemplateScene;
 import io.metersphere.sdk.util.EnumValidator;
 import io.metersphere.sdk.util.JSON;
@@ -70,10 +71,10 @@ public class OrganizationCustomFieldLogService {
     }
 
     public LogDTO deleteLog(String id) {
-        CustomField customField = organizationCustomFieldService.getWithCheck(id);
+        CustomField customField = organizationCustomFieldService.getWithPermission(id, PermissionConstants.ORGANIZATION_TEMPLATE_DELETE);
         LogDTO dto = new LogDTO(
                 OperationLogConstants.ORGANIZATION,
-                null,
+                customField.getScopeId(),
                 customField.getId(),
                 null,
                 OperationLogType.DELETE.name(),
