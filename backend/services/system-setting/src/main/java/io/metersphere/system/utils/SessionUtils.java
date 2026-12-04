@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
+import org.apache.shiro.session.InvalidSessionException;
 import org.apache.shiro.session.Session;
 import org.apache.shiro.subject.Subject;
 import org.springframework.session.FindByIndexNameSessionRepository;
@@ -41,6 +42,19 @@ public class SessionUtils {
             return (SessionUser) session.getAttribute(ATTR_USER);
         } catch (Exception e) {
             LogUtils.warn("后台获取在线用户失败: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static SessionUser getAuthenticatedUser() {
+        Subject subject = SecurityUtils.getSubject();
+        if (!subject.isAuthenticated()) {
+            return null;
+        }
+        try {
+            Session session = subject.getSession(false);
+            return session == null ? null : (SessionUser) session.getAttribute(ATTR_USER);
+        } catch (InvalidSessionException | IllegalStateException e) {
             return null;
         }
     }

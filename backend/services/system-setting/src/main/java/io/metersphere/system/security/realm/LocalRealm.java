@@ -62,12 +62,12 @@ public class LocalRealm extends AuthorizingRealm {
         String password = String.valueOf(token.getPassword());
 
         if (StringUtils.equals(login, UserSource.LOCAL.name())) {
-            return loginLocalMode(userId, password);
+            return loginLocalMode(userId, password, session);
         }
 
         UserDTO user = getUserWithOutAuthenticate(userId);
         userId = user.getId();
-        SessionUser sessionUser = SessionUser.fromUser(user, (String) session.getId());
+        SessionUser sessionUser = getOrCreateSessionUser(user, session);
         session.setAttribute(SessionConstants.ATTR_USER, sessionUser);
         return createAuthenticationInfo(userId, password);
 
@@ -92,7 +92,7 @@ public class LocalRealm extends AuthorizingRealm {
         return user;
     }
 
-    private AuthenticationInfo loginLocalMode(String userId, String password) {
+    private AuthenticationInfo loginLocalMode(String userId, String password, Session session) {
         UserDTO user = userLoginService.getUserDTO(userId);
         String msg;
         if (user == null) {
@@ -108,7 +108,7 @@ public class LocalRealm extends AuthorizingRealm {
         if (!userLoginService.checkUserPassword(userId, password)) {
             throw new IncorrectCredentialsException(Translator.get("password_is_incorrect"));
         }
-        SessionUser sessionUser = SessionUser.fromUser(user, SessionUtils.getSessionId());
+        SessionUser sessionUser = getOrCreateSessionUser(user, session);
         SessionUtils.putUser(sessionUser);
         return createAuthenticationInfo(userId, password);
     }
@@ -118,5 +118,16 @@ public class LocalRealm extends AuthorizingRealm {
         // Keep sessions readable by Shiro 2 nodes during rolling upgrades and rollbacks.
         info.setPrincipals(new SimplePrincipalCollection(userId, getName()));
         return info;
+    }
+
+    private SessionUser getOrCreateSessionUser(UserDTO user, Session session) {
+        String sessionId = (String) session.getId();
+        if (session.getAttribute(SessionConstants.ATTR_USER) instanceof SessionUser currentUser
+                && currentUser.hasCurrentCsrfToken()
+                && StringUtils.equals(currentUser.getId(), user.getId())
+                && StringUtils.equals(currentUser.getSessionId(), sessionId)) {
+            return currentUser.refreshFrom(user);
+        }
+        return SessionUser.fromUser(user, sessionId);
     }
 }

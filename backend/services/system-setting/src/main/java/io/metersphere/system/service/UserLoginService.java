@@ -88,8 +88,12 @@ public class UserLoginService {
             subject.login(token);
             saveLog(SessionUtils.getUserId(), HttpMethodConstants.POST.name(), "/login", "登录成功", OperationLogType.LOGIN.name());
             if (subject.isAuthenticated()) {
-                // Shiro rotates the session ID after the realm authenticates the user.
-                SessionUser sessionUser = SessionUser.fromUser(SessionUtils.getUser(), SessionUtils.getSessionId());
+                // Shiro 可能在认证后轮换会话 ID，令牌以最终会话为准
+                SessionUser sessionUser = SessionUtils.getUser();
+                String sessionId = SessionUtils.getSessionId();
+                if (!StringUtils.equals(sessionUser.getSessionId(), sessionId)) {
+                    sessionUser = SessionUser.fromUser(sessionUser, sessionId);
+                }
                 autoSwitch(sessionUser);
                 // 放入session中
                 SessionUtils.putUser(sessionUser);
@@ -341,7 +345,7 @@ public class UserLoginService {
         }
         BeanUtils.copyProperties(user, newUser);
         // 切换组织或组织之后更新 session 里的 user
-        SessionUtils.putUser(SessionUser.fromUser(user, SessionUtils.getSessionId()));
+        SessionUtils.putUser(SessionUtils.getUser().refreshFrom(user));
         userMapper.updateByPrimaryKeySelective(newUser);
     }
 
