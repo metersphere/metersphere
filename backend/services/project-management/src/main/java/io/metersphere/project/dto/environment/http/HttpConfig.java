@@ -7,7 +7,7 @@ import io.metersphere.sdk.valid.EnumValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.Data;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -52,11 +52,11 @@ public class HttpConfig implements Serializable {
 
 
     public boolean isModuleMatchRule() {
-        return StringUtils.equals(HttpConfigMatchType.MODULE.name(), type);
+        return Strings.CS.equals(HttpConfigMatchType.MODULE.name(), type);
     }
 
     public boolean isPathMatchRule() {
-        return StringUtils.equals(HttpConfigMatchType.PATH.name(), type);
+        return Strings.CS.equals(HttpConfigMatchType.PATH.name(), type);
     }
 
     public int getModuleMatchRuleOrder() {

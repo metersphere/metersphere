@@ -33,6 +33,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -68,7 +69,7 @@ public class FunctionalCaseModuleService extends ModuleTreeService {
     public List<BaseTreeNode> getTree(String projectId) {
         List<BaseTreeNode> functionalModuleList = extFunctionalCaseModuleMapper.selectBaseByProjectId(projectId);
         functionalModuleList.forEach(baseTreeNode -> {
-            if (StringUtils.equalsIgnoreCase(baseTreeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+            if (Strings.CI.equals(baseTreeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
                 baseTreeNode.setPath(baseTreeNode.getPath() + baseTreeNode.getName());
             }
         });
@@ -194,7 +195,7 @@ public class FunctionalCaseModuleService extends ModuleTreeService {
      */
     private void checkDataValidity(FunctionalCaseModule functionalCaseModule) {
         FunctionalCaseModuleExample example = new FunctionalCaseModuleExample();
-        if (!StringUtils.equals(functionalCaseModule.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (!Strings.CS.equals(functionalCaseModule.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             //检查父ID是否存在
             example.createCriteria().andIdEqualTo(functionalCaseModule.getParentId());
             if (functionalCaseModuleMapper.countByExample(example) == 0) {
@@ -260,7 +261,7 @@ public class FunctionalCaseModuleService extends ModuleTreeService {
             List<BaseTreeNode> modules = extFunctionalCaseModuleMapper.selectBaseByIds(finalModuleIds);
             totalList.addAll(modules);
             List<String> finalModuleIdList = finalModuleIds;
-            List<String> parentModuleIds = modules.stream().map(BaseTreeNode::getParentId).filter(parentId -> !StringUtils.equalsIgnoreCase(parentId, ModuleConstants.ROOT_NODE_PARENT_ID) && !finalModuleIdList.contains(parentId)).toList();
+            List<String> parentModuleIds = modules.stream().map(BaseTreeNode::getParentId).filter(parentId -> !Strings.CI.equals(parentId, ModuleConstants.ROOT_NODE_PARENT_ID) && !finalModuleIdList.contains(parentId)).toList();
             finalModuleIds.clear();
             finalModuleIds = new ArrayList<>(parentModuleIds);
         }
@@ -291,7 +292,7 @@ public class FunctionalCaseModuleService extends ModuleTreeService {
                 currentModuleName = itemIterator.next().trim();
                 moduleTree.forEach(module -> {
                     //根节点是否存在
-                    if (StringUtils.equalsIgnoreCase(currentModuleName, module.getName())) {
+                    if (Strings.CI.equals(currentModuleName, module.getName())) {
                         hasNode.set(true);
                         //根节点存在，检查子节点是否存在
                         createModuleByPathIterator(itemIterator, "/" + currentModuleName, module, pathMap, projectId, userId);
@@ -330,7 +331,7 @@ public class FunctionalCaseModuleService extends ModuleTreeService {
         String nodeName = itemIterator.next().trim();
         AtomicReference<Boolean> hasNode = new AtomicReference<>(false);
         children.forEach(child -> {
-            if (StringUtils.equalsIgnoreCase(nodeName, child.getName())) {
+            if (Strings.CI.equals(nodeName, child.getName())) {
                 hasNode.set(true);
                 createModuleByPathIterator(itemIterator, currentModulePath + "/" + child.getName(), child, pathMap, projectId, userId);
             }

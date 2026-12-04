@@ -2,6 +2,7 @@ package io.metersphere.sdk.plugin;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.pf4j.ManifestPluginDescriptorFinder;
 import org.pf4j.PluginDescriptor;
 import org.pf4j.PluginRuntimeException;
@@ -77,7 +78,7 @@ public class JdbcDriverPluginDescriptorFinder extends ManifestPluginDescriptorFi
             // 如果没有 Implementation-Version 属性，就查找是否有版本相关的属性，设置为版本
             for (Object key : attributes.keySet()) {
                 Object var = attributes.get(key);
-                if (key != null && var != null && StringUtils.containsIgnoreCase(key.toString(), "Version")) {
+                if (key != null && var != null && Strings.CI.contains(key.toString(), "Version")) {
                     pluginDescriptor.setPluginVersion(var.toString());
                     break;
                 }

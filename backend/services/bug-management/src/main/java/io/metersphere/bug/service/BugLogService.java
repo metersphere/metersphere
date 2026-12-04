@@ -19,6 +19,7 @@ import io.metersphere.system.log.dto.LogDTO;
 import io.metersphere.system.log.service.OperationLogService;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -230,7 +231,7 @@ public class BugLogService {
         bugs.forEach(bug -> {
             BugDTO originalBug = new BugDTO();
             BeanUtils.copyBean(originalBug, bug);
-			bugContents.stream().filter(content -> StringUtils.equals(content.getBugId(), bug.getId())).findFirst().ifPresent(bugContent -> originalBug.setDescription(bugContent.getDescription()));
+			bugContents.stream().filter(content -> Strings.CS.equals(content.getBugId(), bug.getId())).findFirst().ifPresent(bugContent -> originalBug.setDescription(bugContent.getDescription()));
 			bugOriginalList.add(originalBug);
         });
         // 缺陷自定义字段
@@ -243,7 +244,7 @@ public class BugLogService {
      * @return 缺陷标题
      */
     private String getPlatformTitle(BugEditRequest request) {
-        Optional<BugCustomFieldDTO> find = request.getCustomFields().stream().filter(field -> StringUtils.equalsAny(field.getId(), "summary", "title")).findFirst();
+        Optional<BugCustomFieldDTO> find = request.getCustomFields().stream().filter(field -> Strings.CS.equalsAny(field.getId(), "summary", "title")).findFirst();
         BugCustomFieldDTO titleField = find.orElseGet(BugCustomFieldDTO::new);
         return StringUtils.isNotBlank(request.getTitle()) ? request.getTitle() : titleField.getValue();
     }

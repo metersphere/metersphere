@@ -35,7 +35,7 @@ import io.metersphere.system.utils.ServiceUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -176,13 +176,13 @@ public class SystemProjectControllerTests extends BaseTest {
         Assertions.assertNotNull(currentProject);
         Assertions.assertNotNull(result);
         //判断ID是否一样
-        Assertions.assertTrue(StringUtils.equals(currentProject.getId(), result.getId()));
+        Assertions.assertTrue(Strings.CS.equals(currentProject.getId(), result.getId()));
         //判断名称是否一样
-        Assertions.assertTrue(StringUtils.equals(currentProject.getName(), result.getName()));
+        Assertions.assertTrue(Strings.CS.equals(currentProject.getName(), result.getName()));
         //判断组织是否一样
-        Assertions.assertTrue(StringUtils.equals(currentProject.getOrganizationId(), result.getOrganizationId()));
+        Assertions.assertTrue(Strings.CS.equals(currentProject.getOrganizationId(), result.getOrganizationId()));
         //判断描述是否一样
-        Assertions.assertTrue(StringUtils.equals(currentProject.getDescription(), result.getDescription()));
+        Assertions.assertTrue(Strings.CS.equals(currentProject.getDescription(), result.getDescription()));
         //判断是否启用
         Assertions.assertSame(currentProject.getEnable(), result.getEnable());
 
@@ -440,7 +440,7 @@ public class SystemProjectControllerTests extends BaseTest {
         Assertions.assertEquals(orgFields.size(), projectFields.size());
         orgFields.forEach(orgField -> {
             CustomField projectField = projectFields.stream()
-                    .filter(field -> StringUtils.equals(field.getRefId(), orgField.getId()))
+                    .filter(field -> Strings.CS.equals(field.getRefId(), orgField.getId()))
                     .findFirst()
                     .get();
 
@@ -460,7 +460,7 @@ public class SystemProjectControllerTests extends BaseTest {
         Assertions.assertEquals(orgTemplates.size(), projectTemplates.size());
         orgTemplates.forEach(orgTemplate -> {
             Template projectTemplate = projectTemplates.stream()
-                    .filter(template -> StringUtils.equals(template.getRefId(), orgTemplate.getId()))
+                    .filter(template -> Strings.CS.equals(template.getRefId(), orgTemplate.getId()))
                     .findFirst()
                     .get();
 
@@ -484,7 +484,7 @@ public class SystemProjectControllerTests extends BaseTest {
         Assertions.assertEquals(orgStatusItems.size(), projectStatusItems.size());
         orgStatusItems.forEach(orgStatusItem -> {
             StatusItem projectStatusItem = projectStatusItems.stream()
-                    .filter(statusItem -> StringUtils.equals(statusItem.getRefId(), orgStatusItem.getId()))
+                    .filter(statusItem -> Strings.CS.equals(statusItem.getRefId(), orgStatusItem.getId()))
                     .findFirst()
                     .get();
 
@@ -531,7 +531,7 @@ public class SystemProjectControllerTests extends BaseTest {
         Assertions.assertEquals(fields.size(), DefaultFunctionalCustomField.values().length + DefaultBugCustomField.values().length);
         for (DefaultFunctionalCustomField value : DefaultFunctionalCustomField.values()) {
             CustomField customField = fields.stream()
-                    .filter(field -> StringUtils.equals(field.getName(), value.getName()))
+                    .filter(field -> Strings.CS.equals(field.getName(), value.getName()))
                     .findFirst().get();
             Assertions.assertEquals(customField.getType(), value.getType().name());
         }
@@ -540,7 +540,7 @@ public class SystemProjectControllerTests extends BaseTest {
         Assertions.assertEquals(templates.size(), TemplateScene.values().length);
         for (TemplateScene scene : TemplateScene.values()) {
             Template template = templates.stream()
-                    .filter(field -> StringUtils.equals(field.getScene(), scene.name()))
+                    .filter(field -> Strings.CS.equals(field.getScene(), scene.name()))
                     .findFirst().get();
             Assertions.assertNotNull(template);
         }
@@ -650,7 +650,7 @@ public class SystemProjectControllerTests extends BaseTest {
         mvcResult = this.responseGet(getProject + projectId);
         Project getProjects = parseObjectFromMvcResult(mvcResult, ProjectDTO.class);
         assert getProjects != null;
-        Assertions.assertTrue(StringUtils.equals(getProjects.getId(), projectId));
+        Assertions.assertTrue(Strings.CS.equals(getProjects.getId(), projectId));
         // @@校验权限
         requestGetPermissionTest(PermissionConstants.SYSTEM_ORGANIZATION_PROJECT_READ, getProject + projectId);
     }

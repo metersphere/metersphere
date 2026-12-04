@@ -30,6 +30,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -180,10 +181,10 @@ public abstract class PostmanAbstractParserParserApiDefinition<T> extends HttpAp
             if (optionNode instanceof ObjectNode optionObject) {
                 JsonNode languageNode = optionObject.get(RAW).get(La);
                 if (languageNode instanceof TextNode languageText) {
-                    if (StringUtils.equals(languageText.asText(), JSON)) {
+                    if (Strings.CS.equals(languageText.asText(), JSON)) {
                         request.getBody().setBodyType(Body.BodyType.JSON.name());
                         request.getBody().getJsonBody().setJsonValue(rawNode instanceof TextNode ? rawNode.asText() : StringUtils.EMPTY);
-                    } else if (StringUtils.equals(languageText.asText(), XML)) {
+                    } else if (Strings.CS.equals(languageText.asText(), XML)) {
                         request.getBody().setBodyType(Body.BodyType.XML.name());
                         request.getBody().getXmlBody().setValue(rawNode instanceof TextNode ? rawNode.asText() : StringUtils.EMPTY);
                     } else {
@@ -225,7 +226,7 @@ public abstract class PostmanAbstractParserParserApiDefinition<T> extends HttpAp
                 FormDataKV formDataKV = new FormDataKV();
                 formDataKV.setKey(f.get(KEY).asText());
                 String type = f.get(TYPE).asText();
-                if (StringUtils.equals(type, FILE)) {
+                if (Strings.CS.equals(type, FILE)) {
                     formDataKV.setParamType(BodyParamType.FILE.getValue());
                     formDataKV.setFiles(new ArrayList<>());
                 } else {
@@ -310,14 +311,14 @@ public abstract class PostmanAbstractParserParserApiDefinition<T> extends HttpAp
         if (auth != null) {
             JsonNode authNode = auth.get(TYPE);
             HTTPAuthConfig authConfig = request.getAuthConfig();
-            if (authNode != null && StringUtils.equals(authNode.asText(), POSTMAN_AUTH_TYPE_BASIC)) {
+            if (authNode != null && Strings.CS.equals(authNode.asText(), POSTMAN_AUTH_TYPE_BASIC)) {
                 BasicAuth basicAuth = new BasicAuth();
                 authConfig.setAuthType(HTTPAuthConfig.HTTPAuthType.BASIC.name());
                 DigestAuth digestAuth = buildAuth(POSTMAN_AUTH_TYPE_BASIC, auth);
                 basicAuth.setUserName(digestAuth.getUserName());
                 basicAuth.setPassword(digestAuth.getPassword());
                 authConfig.setBasicAuth(basicAuth);
-            } else if (authNode != null && StringUtils.equals(authNode.asText(), POSTMAN_AUTH_TYPE_DIGEST)) {
+            } else if (authNode != null && Strings.CS.equals(authNode.asText(), POSTMAN_AUTH_TYPE_DIGEST)) {
                 DigestAuth digestAuth = buildAuth(POSTMAN_AUTH_TYPE_DIGEST, auth);
                 authConfig.setAuthType(HTTPAuthConfig.HTTPAuthType.DIGEST.name());
                 authConfig.setDigestAuth(digestAuth);
@@ -339,9 +340,9 @@ public abstract class PostmanAbstractParserParserApiDefinition<T> extends HttpAp
                 digestArray.forEach(node -> {
                     JsonNode keyNode = node.get(KEY);
                     JsonNode valueNode = node.get(VALUE);
-                    if (StringUtils.equals(keyNode.asText(), USERNAME)) {
+                    if (Strings.CS.equals(keyNode.asText(), USERNAME)) {
                         digestAuth.setUserName(valueNode.asText());
-                    } else if (StringUtils.equals(keyNode.asText(), PASSWORD)) {
+                    } else if (Strings.CS.equals(keyNode.asText(), PASSWORD)) {
                         digestAuth.setPassword(valueNode.asText());
                     }
                 });

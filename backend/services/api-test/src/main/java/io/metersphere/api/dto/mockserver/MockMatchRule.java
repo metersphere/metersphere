@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -44,7 +45,7 @@ public class MockMatchRule implements Serializable {
         if (matchRule == null) {
             return true;
         }
-        return matchRule.match(matchParam, StringUtils.equals("header", matchType));
+        return matchRule.match(matchParam, Strings.CS.equals("header", matchType));
     }
 
     public boolean requestParamMatch(HttpRequestParam httpRequestParam) {
@@ -83,7 +84,7 @@ public class MockMatchRule implements Serializable {
                     }
                     return formDataBodyRule.match(httpRequestParam.getBodyParamsObj(), false);
                 case RAW:
-                    return StringUtils.contains(body.getRawBody().getValue(), httpRequestParam.getRaw());
+                    return Strings.CS.contains(body.getRawBody().getValue(), httpRequestParam.getRaw());
                 case WWW_FORM:
                     return body.getWwwFormBody().match(httpRequestParam.getBodyParamsObj(), false);
                 default:

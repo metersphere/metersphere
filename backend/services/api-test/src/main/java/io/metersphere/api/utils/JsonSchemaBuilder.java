@@ -7,6 +7,7 @@ import io.metersphere.api.utils.regex.model.OrdinaryNode;
 import io.metersphere.project.constants.PropertyConstant;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.text.RandomStringGenerator;
 import org.jetbrains.annotations.NotNull;
 
@@ -37,7 +38,7 @@ public class JsonSchemaBuilder {
             return NullNode.getInstance();
         }
         String type = getPropertyTextValue(jsonSchemaNode, PropertyConstant.TYPE);
-        if (StringUtils.equals(type, PropertyConstant.OBJECT)) {
+        if (Strings.CS.equals(type, PropertyConstant.OBJECT)) {
             JsonNode propertiesNode = jsonSchemaNode.get(PropertyConstant.PROPERTIES);
             // 遍历 properties
             if (propertiesNode != null) {
@@ -53,7 +54,7 @@ public class JsonSchemaBuilder {
                 });
                 return jsonNode;
             }
-        } else if (StringUtils.equals(type, PropertyConstant.ARRAY)) {
+        } else if (Strings.CS.equals(type, PropertyConstant.ARRAY)) {
             JsonNode items = jsonSchemaNode.get(PropertyConstant.ITEMS);
             JsonNode maxItems = jsonSchemaNode.get(PropertyConstant.MAX_ITEMS);
             JsonNode minItems = jsonSchemaNode.get(PropertyConstant.MIN_ITEMS);
@@ -269,7 +270,7 @@ public class JsonSchemaBuilder {
     }
 
     private static boolean isVariable(String value) {
-        return !StringUtils.equals(value, PropertyConstant.NULL) && (value.startsWith("@") || value.startsWith("${"));
+        return !Strings.CS.equals(value, PropertyConstant.NULL) && (value.startsWith("@") || value.startsWith("${"));
     }
 
     @NotNull

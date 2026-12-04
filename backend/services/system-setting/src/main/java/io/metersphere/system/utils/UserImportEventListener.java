@@ -11,6 +11,7 @@ import io.metersphere.system.dto.excel.UserExcelValidateHelper;
 import io.metersphere.system.dto.sdk.ExcelParseDTO;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 public class UserImportEventListener extends AnalysisEventListener<UserExcel> {
     private ExcelParseDTO<UserExcelRowDTO> excelParseDTO;
@@ -47,7 +48,7 @@ public class UserImportEventListener extends AnalysisEventListener<UserExcel> {
     private String businessValidate(UserExcel rowData) {
         if (CollectionUtils.isNotEmpty(excelParseDTO.getDataList())) {
             for (UserExcelRowDTO userExcelRowDTO : excelParseDTO.getDataList()) {
-                if (StringUtils.equalsIgnoreCase(userExcelRowDTO.getEmail(), rowData.getEmail())) {
+                if (Strings.CI.equals(userExcelRowDTO.getEmail(), rowData.getEmail())) {
                     return Translator.get("user.email.repeat") + ":" + rowData.getEmail();
                 }
             }

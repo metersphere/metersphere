@@ -36,6 +36,7 @@ import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -200,7 +201,7 @@ public class TaskCenterService {
     public void delete(String id, String moduleType, String userId, String path, String module) {
         Schedule schedule = checkScheduleExit(id);
         String logModule = getLogModule(moduleType, module);
-        if (StringUtils.equals(schedule.getResourceType(), ScheduleTagType.API_IMPORT.name())) {
+        if (Strings.CS.equals(schedule.getResourceType(), ScheduleTagType.API_IMPORT.name())) {
             extSwaggerMapper.deleteByPrimaryKey(schedule.getResourceId());
         }
         scheduleService.deleteByResourceId(schedule.getResourceId(), schedule.getJob());

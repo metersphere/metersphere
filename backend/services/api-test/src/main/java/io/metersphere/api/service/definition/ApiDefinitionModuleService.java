@@ -27,6 +27,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -122,7 +123,7 @@ public class ApiDefinitionModuleService extends ModuleTreeService {
      */
     private void checkDataValidity(ApiDefinitionModule module) {
         ApiDefinitionModuleExample example = new ApiDefinitionModuleExample();
-        if (!StringUtils.equals(module.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (!Strings.CS.equals(module.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             //检查父ID是否存在  接口模块的逻辑是  同一个协议下的  同一个项目的同层级节点下不能有相同的名称
             example.createCriteria().andIdEqualTo(module.getParentId())
                     .andProjectIdEqualTo(module.getProjectId());
@@ -316,7 +317,7 @@ public class ApiDefinitionModuleService extends ModuleTreeService {
             List<BaseTreeNode> modules = extApiDefinitionModuleMapper.selectBaseByIds(finalModuleIds);
             totalList.addAll(modules);
             List<String> finalModuleIdList = finalModuleIds;
-            List<String> parentModuleIds = modules.stream().map(BaseTreeNode::getParentId).filter(parentId -> !StringUtils.equalsIgnoreCase(parentId, ModuleConstants.ROOT_NODE_PARENT_ID) && !finalModuleIdList.contains(parentId)).toList();
+            List<String> parentModuleIds = modules.stream().map(BaseTreeNode::getParentId).filter(parentId -> !Strings.CI.equals(parentId, ModuleConstants.ROOT_NODE_PARENT_ID) && !finalModuleIdList.contains(parentId)).toList();
             finalModuleIds.clear();
             finalModuleIds = new ArrayList<>(parentModuleIds);
         }

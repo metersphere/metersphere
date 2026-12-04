@@ -26,6 +26,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -135,7 +136,7 @@ public class ApiDocShareService {
 		if (StringUtils.isBlank(docShare.getPassword())) {
 			return true;
 		}
-		return StringUtils.equals(docShare.getPassword(), request.getPassword());
+		return Strings.CS.equals(docShare.getPassword(), request.getPassword());
 	}
 
 	/**
@@ -212,7 +213,7 @@ public class ApiDocShareService {
 	public Object getApiProtocolScript(String id, String orgId) {
 		ApiDefinitionDTO apiDefinitionDTO = apiDefinitionService.get(id, "admin");
 		List<ProtocolDTO> protocols = apiTestService.getProtocols(orgId);
-		List<ProtocolDTO> noHttpProtocols = protocols.stream().filter(protocol -> !StringUtils.equals(protocol.getProtocol(), "HTTP")).toList();
+		List<ProtocolDTO> noHttpProtocols = protocols.stream().filter(protocol -> !Strings.CS.equals(protocol.getProtocol(), "HTTP")).toList();
 		Map<String, String> protocolMap = noHttpProtocols.stream().collect(Collectors.toMap(ProtocolDTO::getProtocol, ProtocolDTO::getPluginId));
 		if (!protocolMap.containsKey(apiDefinitionDTO.getProtocol())) {
 			return null;
@@ -264,8 +265,8 @@ public class ApiDocShareService {
 				.map(StringUtils::trim)
 				.filter(StringUtils::isNotBlank)
 				.toList();
-		List<String> moduleIds = StringUtils.equals(docShare.getApiRange(), "MODULE") ? rangeValues : Collections.emptyList();
-		List<String> tags = StringUtils.equals(docShare.getApiRange(), "TAG") ? rangeValues : Collections.emptyList();
+		List<String> moduleIds = Strings.CS.equals(docShare.getApiRange(), "MODULE") ? rangeValues : Collections.emptyList();
+		List<String> tags = Strings.CS.equals(docShare.getApiRange(), "TAG") ? rangeValues : Collections.emptyList();
 		return extApiDefinitionMapper.getIdsByShareParam(docShare, moduleIds, tags);
 	}
 
@@ -277,7 +278,7 @@ public class ApiDocShareService {
 	 */
 	public ApiDocShareModuleRequest buildModuleParam(ApiDocShareModuleRequest request, ApiDocShare docShare) {
 		// 设置接口范围查询条件
-		if (!StringUtils.equals(docShare.getApiRange(), RANGE_ALL) && !StringUtils.isBlank(docShare.getRangeMatchVal())) {
+		if (!Strings.CS.equals(docShare.getApiRange(), RANGE_ALL) && !StringUtils.isBlank(docShare.getRangeMatchVal())) {
 			CombineSearch combineSearch = new CombineSearch();
 			switch (docShare.getApiRange()) {
 				case "MODULE" -> {
@@ -286,7 +287,7 @@ public class ApiDocShareService {
 					combineSearch.setConditions(List.of(condition));
 				}
 				case "PATH" -> {
-					if (StringUtils.equals(docShare.getRangeMatchSymbol(), MsAssertionCondition.EQUALS.name())) {
+					if (Strings.CS.equals(docShare.getRangeMatchSymbol(), MsAssertionCondition.EQUALS.name())) {
 						CombineCondition condition = buildModuleCondition("path", docShare.getRangeMatchVal(), MsAssertionCondition.EQUALS.name());
 						combineSearch.setConditions(List.of(condition));
 					} else {
@@ -322,7 +323,7 @@ public class ApiDocShareService {
 
 	private ApiDocShare checkSharePermission(String id, String password) {
 		ApiDocShare docShare = checkExit(id);
-		if (StringUtils.isNotBlank(docShare.getPassword()) && !StringUtils.equals(docShare.getPassword(), password)) {
+		if (StringUtils.isNotBlank(docShare.getPassword()) && !Strings.CS.equals(docShare.getPassword(), password)) {
 			throw new MSException(Translator.get("user.password.error"));
 		}
 		return docShare;

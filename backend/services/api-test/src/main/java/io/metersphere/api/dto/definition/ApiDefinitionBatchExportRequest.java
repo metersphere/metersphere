@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -46,7 +47,7 @@ public class ApiDefinitionBatchExportRequest extends ApiDefinitionBatchRequest i
         String orderStr = sort.entrySet().stream()
                 .map(entry -> {
                     String column = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, entry.getKey());
-                    String direction = StringUtils.equalsIgnoreCase(entry.getValue(), "DESC") ? "DESC" : "ASC";
+                    String direction = Strings.CI.equals(entry.getValue(), "DESC") ? "DESC" : "ASC";
                     return column + StringUtils.SPACE + direction;
                 })
                 .collect(Collectors.joining(","));

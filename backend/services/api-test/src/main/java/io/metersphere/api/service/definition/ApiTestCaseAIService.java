@@ -43,6 +43,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -268,7 +269,7 @@ public class ApiTestCaseAIService {
                 .build();
 
         boolean isGenerateCase = Optional.ofNullable(aiChatBaseService.chat(aiChatOption).content())
-                .map(content -> StringUtils.containsIgnoreCase(content, "true"))
+                .map(content -> Strings.CI.contains(content, "true"))
                 .orElse(false);
 
         String assistantMessage = isGenerateCase

@@ -13,7 +13,7 @@ import io.metersphere.system.dto.sdk.BaseTreeNode;
 import io.metersphere.system.dto.sdk.request.NodeMoveRequest;
 import jakarta.validation.constraints.NotNull;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
@@ -61,7 +61,7 @@ public abstract class ModuleTreeService {
         Map<String, BaseTreeNode> baseTreeNodeMap = new HashMap<>();
 
         // 根节点预先处理
-        baseTreeNodeList.addAll(traverseList.stream().filter(treeNode -> StringUtils.equalsIgnoreCase(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)).toList());
+        baseTreeNodeList.addAll(traverseList.stream().filter(treeNode -> Strings.CI.equals(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)).toList());
         baseTreeNodeList.forEach(item -> baseTreeNodeMap.put(item.getId(), item));
         traverseList = (List<BaseTreeNode>) CollectionUtils.removeAll(traverseList, baseTreeNodeList);
 
@@ -70,7 +70,7 @@ public abstract class ModuleTreeService {
             lastSize = traverseList.size();
             List<BaseTreeNode> notMatchedList = new ArrayList<>();
             for (BaseTreeNode treeNode : traverseList) {
-                if (!baseTreeNodeMap.containsKey(treeNode.getParentId()) && !StringUtils.equalsIgnoreCase(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+                if (!baseTreeNodeMap.containsKey(treeNode.getParentId()) && !Strings.CI.equals(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
                     notMatchedList.add(treeNode);
                     continue;
                 }
@@ -78,7 +78,7 @@ public abstract class ModuleTreeService {
                 node.genModulePath(baseTreeNodeMap.get(treeNode.getParentId()));
                 baseTreeNodeMap.put(treeNode.getId(), node);
 
-                if (StringUtils.equalsIgnoreCase(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+                if (Strings.CI.equals(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
                     baseTreeNodeList.add(node);
                 } else if (baseTreeNodeMap.containsKey(treeNode.getParentId())) {
                     baseTreeNodeMap.get(treeNode.getParentId()).addChild(node);
@@ -104,7 +104,7 @@ public abstract class ModuleTreeService {
      * @return
      */
     public NodeSortDTO getNodeSortDTO(NodeMoveRequest request, Function<String, BaseModule> selectIdNodeFunc, Function<NodeSortQueryParam, BaseModule> selectPosNodeFunc) {
-        if (StringUtils.equals(request.getDragNodeId(), request.getDropNodeId())) {
+        if (Strings.CS.equals(request.getDragNodeId(), request.getDropNodeId())) {
             //两种节点不能一样
             throw new MSException(Translator.get("invalid_parameter") + ": drag node  and drop node");
         }
@@ -131,7 +131,7 @@ public abstract class ModuleTreeService {
             sortParam.setOperator(MOVE_POS_OPERATOR_LATEST);
             previousNode = selectPosNodeFunc.apply(sortParam);
         } else {
-            if (StringUtils.equalsIgnoreCase(dropNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+            if (Strings.CI.equals(dropNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
                 parentModule = new BaseModule(ModuleConstants.ROOT_NODE_PARENT_ID, ModuleConstants.ROOT_NODE_PARENT_ID, 0, dragNode.getProjectId(), ModuleConstants.ROOT_NODE_PARENT_ID);
             } else {
                 parentModule = selectIdNodeFunc.apply(dropNode.getParentId());

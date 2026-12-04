@@ -13,6 +13,7 @@ import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.LogUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.data.redis.core.ListOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -119,7 +120,7 @@ public class TestPlanExecuteSupportService {
             Long size = listOps.size(queueKey);
             if (size == null || size == 0) {
                 returnQueue.setLastOne(true);
-                if (StringUtils.equalsIgnoreCase(returnQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
+                if (Strings.CI.equals(returnQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
                     //串行的执行方式意味着最后一个节点要单独存储
                     stringRedisTemplate.opsForValue().setIfAbsent(genQueueKey(queueKey, LAST_QUEUE_PREFIX), JSON.toJSONString(returnQueue), 1, TimeUnit.DAYS);
                 }

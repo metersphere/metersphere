@@ -29,6 +29,7 @@ import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -160,13 +161,13 @@ public class OrganizationProjectControllerTests extends BaseTest {
         Assertions.assertNotNull(currentProject);
         Assertions.assertNotNull(result);
         //判断ID是否一样
-        Assertions.assertTrue(StringUtils.equals(currentProject.getId(), result.getId()));
+        Assertions.assertTrue(Strings.CS.equals(currentProject.getId(), result.getId()));
         //判断名称是否一样
-        Assertions.assertTrue(StringUtils.equals(currentProject.getName(), result.getName()));
+        Assertions.assertTrue(Strings.CS.equals(currentProject.getName(), result.getName()));
         //判断组织是否一样
-        Assertions.assertTrue(StringUtils.equals(currentProject.getOrganizationId(), result.getOrganizationId()));
+        Assertions.assertTrue(Strings.CS.equals(currentProject.getOrganizationId(), result.getOrganizationId()));
         //判断描述是否一样
-        Assertions.assertTrue(StringUtils.equals(currentProject.getDescription(), result.getDescription()));
+        Assertions.assertTrue(Strings.CS.equals(currentProject.getDescription(), result.getDescription()));
         //判断是否启用
         Assertions.assertSame(currentProject.getEnable(), result.getEnable());
 
@@ -462,17 +463,17 @@ public class OrganizationProjectControllerTests extends BaseTest {
         projectId = result.getId();
         mvcResult = this.responseGet(getProject + projectId);
         Project getProjects = parseObjectFromMvcResult(mvcResult, ProjectDTO.class);
-        Assertions.assertTrue(StringUtils.equals(getProjects.getId(), projectId));
+        Assertions.assertTrue(Strings.CS.equals(getProjects.getId(), projectId));
 
         mvcResult = this.responseGet(getProject + "projectId");
         getProjects = parseObjectFromMvcResult(mvcResult, ProjectDTO.class);
         assert getProjects != null;
-        Assertions.assertTrue(StringUtils.equals(getProjects.getId(), "projectId"));
+        Assertions.assertTrue(Strings.CS.equals(getProjects.getId(), "projectId"));
 
         mvcResult = this.responseGet(getProject + "projectId1");
         getProjects = parseObjectFromMvcResult(mvcResult, ProjectDTO.class);
         assert getProjects != null;
-        Assertions.assertTrue(StringUtils.equals(getProjects.getId(), "projectId1"));
+        Assertions.assertTrue(Strings.CS.equals(getProjects.getId(), "projectId1"));
         // @@校验权限
         requestGetPermissionTest(PermissionConstants.ORGANIZATION_PROJECT_READ, getProject + projectId);
     }

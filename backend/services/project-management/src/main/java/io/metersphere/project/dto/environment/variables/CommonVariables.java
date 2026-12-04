@@ -7,6 +7,7 @@ import io.metersphere.sdk.constants.VariableTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.Serializable;
 import java.util.List;
@@ -29,18 +30,18 @@ public class CommonVariables extends KeyValueParam implements Serializable {
 
     @JsonIgnore
     public boolean isConstantValid() {
-        return (StringUtils.equals(this.paramType, VariableTypeConstants.CONSTANT.name()) || StringUtils.isBlank(paramType))
+        return (Strings.CS.equals(this.paramType, VariableTypeConstants.CONSTANT.name()) || StringUtils.isBlank(paramType))
                 && isValid();
     }
 
     @JsonIgnore
     public boolean isListValid() {
-        return StringUtils.equals(this.paramType, VariableTypeConstants.LIST.name()) && isValid() && isNotBlankValue() && getValue().indexOf(",") != -1;
+        return Strings.CS.equals(this.paramType, VariableTypeConstants.LIST.name()) && isValid() && isNotBlankValue() && getValue().indexOf(",") != -1;
     }
 
     @JsonIgnore
     public boolean isJsonValid() {
-        return StringUtils.equals(this.paramType, VariableTypeConstants.JSON.name()) && isValid();
+        return Strings.CS.equals(this.paramType, VariableTypeConstants.JSON.name()) && isValid();
     }
 
 }

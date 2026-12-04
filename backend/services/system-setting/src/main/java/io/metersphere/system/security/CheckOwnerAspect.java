@@ -8,6 +8,7 @@ import io.metersphere.system.mapper.ExtCheckOwnerMapper;
 import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
@@ -52,7 +53,7 @@ public class CheckOwnerAspect {
         CheckOwner checkOwner = method.getAnnotation(CheckOwner.class);
         long count = SessionUtils.getUser().getUserRoles()
                 .stream()
-                .filter(g -> StringUtils.equalsIgnoreCase(g.getId(), InternalUserRole.ADMIN.getValue()))
+                .filter(g -> Strings.CI.equals(g.getId(), InternalUserRole.ADMIN.getValue()))
                 .count();
         if (count > 0) {
             return;
@@ -76,7 +77,7 @@ public class CheckOwnerAspect {
             handleOrganizationResource(v, resourceType);
         }
         // 组织自身
-        else if (StringUtils.equals(resourceType, "organization")) {
+        else if (Strings.CS.equals(resourceType, "organization")) {
             handleOrganization(v);
         }
         // 中间表

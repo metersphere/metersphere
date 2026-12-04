@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 @Data
 @AllArgsConstructor
@@ -25,7 +25,7 @@ public class StatusPercentDTO {
         int i = percentValue.indexOf(".");
         if (i > 0) {
             String substring = percentValue.substring(i);
-            if (StringUtils.equalsIgnoreCase(substring, ".00%")) {
+            if (Strings.CI.equals(substring, ".00%")) {
                 percentValue = percentValue.substring(0, i)+"%";
             }
         }

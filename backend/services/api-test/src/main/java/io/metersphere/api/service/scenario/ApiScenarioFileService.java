@@ -23,6 +23,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -602,7 +603,7 @@ public class ApiScenarioFileService {
             List<CsvVariable> changeAssociationCsvList = csvVariables.stream().filter(csvVariable -> {
                 ApiScenarioCsv apiScenarioCsv = dbAssociationCsvIdMap.get(csvVariable.getId());
                 if (apiScenarioCsv != null && csvVariable.getFile() != null && StringUtils.isNotBlank(csvVariable.getFile().getFileId())
-                        && !StringUtils.equals(apiScenarioCsv.getFileId(), csvVariable.getFile().getFileId())) {
+                        && !Strings.CS.equals(apiScenarioCsv.getFileId(), csvVariable.getFile().getFileId())) {
                     return true;
                 }
                 return false;
@@ -638,10 +639,10 @@ public class ApiScenarioFileService {
                 List<FileMetadata> refFileList = refFileMap.get(fileMetadata.getRefId());
                 if (refFileList != null) {
                     for (FileMetadata refFile : refFileList) {
-                        if (StringUtils.equals(refFile.getId(), fileId)) {
+                        if (Strings.CS.equals(refFile.getId(), fileId)) {
                             // 如果前端参数的版本较新，则不处理
                             break;
-                        } else if (StringUtils.equals(refFile.getId(), dbAssociationCsv.getFileId())) {
+                        } else if (Strings.CS.equals(refFile.getId(), dbAssociationCsv.getFileId())) {
                             // 如果数据库中的文件版本较新，则说明文件管理中更新了当前引用的文件版本，使用数据库中的文件信息
                             changeAssociation.getFile().setFileId(dbAssociationCsv.getFileId());
                             changeAssociation.getFile().setFileName(dbAssociationCsv.getFileName());

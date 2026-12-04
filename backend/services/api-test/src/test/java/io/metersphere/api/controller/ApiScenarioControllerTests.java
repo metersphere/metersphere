@@ -72,6 +72,7 @@ import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -1158,7 +1159,7 @@ public class ApiScenarioControllerTests extends BaseTest {
                 MsWhileController whileController = new MsWhileController();
                 msLoopController.setLoopType(LoopType.WHILE.name());
                 msLoopController.setName("while 循环控制器");
-                if (StringUtils.isNotBlank(condition) && StringUtils.equals(condition, "CONDITION")) {
+                if (StringUtils.isNotBlank(condition) && Strings.CS.equals(condition, "CONDITION")) {
                     MsWhileVariable msWhileVariable = new MsWhileVariable();
                     msWhileVariable.setVariable("1");
                     msWhileVariable.setCondition(MsAssertionCondition.EQUALS.name());

@@ -23,7 +23,7 @@ import io.metersphere.system.base.BaseTest;
 import io.metersphere.system.controller.handler.ResultHolder;
 import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -117,7 +117,7 @@ public class TestPlanReportControllerTests extends BaseTest {
         Assertions.assertTrue(JSON.parseArray(JSON.toJSONString(pageData.getList())).size() <= request.getPageSize());
         // 返回值中取出第一条数据, 并判断是否包含关键字default
         TestPlanReportPageResponse report = JSON.parseArray(JSON.toJSONString(pageData.getList()), TestPlanReportPageResponse.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(report.getName(), request.getKeyword()));
+        Assertions.assertTrue(Strings.CS.contains(report.getName(), request.getKeyword()));
         // 覆盖排序, 及数据为空
         request.setSort(Map.of("tpr.create_time", "asc"));
         request.initKeyword("oasis");

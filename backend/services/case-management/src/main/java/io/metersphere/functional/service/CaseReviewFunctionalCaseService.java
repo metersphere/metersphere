@@ -37,6 +37,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -211,13 +212,13 @@ public class CaseReviewFunctionalCaseService {
 
 
     private String getMyStatus(List<CaseReviewHistory> histories, String viewStatusUserId) {
-        List<CaseReviewHistory> list = histories.stream().filter(history -> StringUtils.equalsIgnoreCase(history.getCreateUser(), viewStatusUserId)).toList();
+        List<CaseReviewHistory> list = histories.stream().filter(history -> Strings.CI.equals(history.getCreateUser(), viewStatusUserId)).toList();
         if (CollectionUtils.isNotEmpty(list)) {
             return list.getFirst().getStatus();
         }
 
         //重新提审记录
-        List<CaseReviewHistory> reReviewed = histories.stream().filter(history -> StringUtils.equalsIgnoreCase(history.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.name())).toList();
+        List<CaseReviewHistory> reReviewed = histories.stream().filter(history -> Strings.CI.equals(history.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.name())).toList();
         if (CollectionUtils.isNotEmpty(reReviewed)) {
             return FunctionalCaseReviewStatus.RE_REVIEWED.name();
         }
@@ -328,10 +329,10 @@ public class CaseReviewFunctionalCaseService {
         example.createCriteria().andProjectIdEqualTo(request.getProjectId()).andTypeEqualTo(ProjectApplicationType.CASE.CASE_RE_REVIEW.name());
         List<ProjectApplication> projectApplications = projectApplicationMapper.selectByExample(example);
         if (CollectionUtils.isNotEmpty(projectApplications) && Boolean.valueOf(projectApplications.getFirst().getTypeValue())) {
-            if (!StringUtils.equals(name, request.getName())
-                    || !StringUtils.equals(new String(blob.getSteps() == null ? new byte[0] : blob.getSteps(), StandardCharsets.UTF_8), request.getSteps())
-                    || !StringUtils.equals(new String(blob.getTextDescription() == null ? new byte[0] : blob.getTextDescription(), StandardCharsets.UTF_8), request.getTextDescription())
-                    || !StringUtils.equals(new String(blob.getExpectedResult() == null ? new byte[0] : blob.getExpectedResult(), StandardCharsets.UTF_8), request.getExpectedResult())) {
+            if (!Strings.CS.equals(name, request.getName())
+                    || !Strings.CS.equals(new String(blob.getSteps() == null ? new byte[0] : blob.getSteps(), StandardCharsets.UTF_8), request.getSteps())
+                    || !Strings.CS.equals(new String(blob.getTextDescription() == null ? new byte[0] : blob.getTextDescription(), StandardCharsets.UTF_8), request.getTextDescription())
+                    || !Strings.CS.equals(new String(blob.getExpectedResult() == null ? new byte[0] : blob.getExpectedResult(), StandardCharsets.UTF_8), request.getExpectedResult())) {
                 doHandleStatusAndHistory(blob, userId);
             }
         }
@@ -411,7 +412,7 @@ public class CaseReviewFunctionalCaseService {
         CaseReview caseReview = caseReviewMapper.selectByPrimaryKey(reviewId);
         request.setReviewPassRule(caseReview.getReviewPassRule());
         //检查权限
-        if (!permissionCheckService.userHasSourcePermission(userId, caseReview.getProjectId(), PermissionConstants.CASE_REVIEW_READ_UPDATE, UserRoleType.PROJECT.name()) && StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
+        if (!permissionCheckService.userHasSourcePermission(userId, caseReview.getProjectId(), PermissionConstants.CASE_REVIEW_READ_UPDATE, UserRoleType.PROJECT.name()) && Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
             throw new MSException(Translator.get("http_result_forbidden"));
         }
         List<CaseReviewFunctionalCase> caseReviewFunctionalCaseList = doCaseReviewFunctionalCases(request);
@@ -441,7 +442,7 @@ public class CaseReviewFunctionalCaseService {
 
         Map<String, String> statusMap = new HashMap<>();
         //重新提审，作废之前的记录
-        if (StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
+        if (Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
             extCaseReviewHistoryMapper.batchUpdateAbandoned(reviewId, caseIds);
         }
         SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);
@@ -452,11 +453,11 @@ public class CaseReviewFunctionalCaseService {
             String caseId = caseReviewFunctionalCase.getCaseId();
             List<CaseReviewFunctionalCaseUser> userList = reviewerMap.get(caseId);
 
-            if (!systemUsers.contains(userId) && (CollectionUtils.isEmpty(userList) || CollectionUtils.isEmpty(userList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getUserId(), userId)).toList()))) {
+            if (!systemUsers.contains(userId) && (CollectionUtils.isEmpty(userList) || CollectionUtils.isEmpty(userList.stream().filter(t -> Strings.CI.equals(t.getUserId(), userId)).toList()))) {
                 LogUtils.error(caseId + ": no review user, please check");
                 continue;
             }
-            boolean isAdmin = systemUsers.contains(userId) && (CollectionUtils.isEmpty(userList) || CollectionUtils.isEmpty(userList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getUserId(), userId)).toList()));
+            boolean isAdmin = systemUsers.contains(userId) && (CollectionUtils.isEmpty(userList) || CollectionUtils.isEmpty(userList.stream().filter(t -> Strings.CI.equals(t.getUserId(), userId)).toList()));
             CaseReviewHistory caseReviewHistory = buildCaseReviewHistory(request, userId, caseId);
             caseReviewHistoryMapper.insert(caseReviewHistory);
             if (caseHistoryMap.get(caseId) == null) {
@@ -477,10 +478,10 @@ public class CaseReviewFunctionalCaseService {
                 reviewSendNoticeService.sendNoticeCase(relatedUsers, userId, caseId, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.REVIEW_AT, reviewId);
             }
             //发送评审通过不通过通知（评审中不发）
-            if (StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.UN_PASS.toString())) {
+            if (Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.UN_PASS.toString())) {
                 reviewSendNoticeService.sendNoticeCase(new ArrayList<>(), userId, caseId, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.REVIEW_FAIL, reviewId);
             }
-            if (StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.PASS.toString())) {
+            if (Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.PASS.toString())) {
                 reviewSendNoticeService.sendNoticeCase(new ArrayList<>(), userId, caseId, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.REVIEW_PASSED, reviewId);
             }
 
@@ -509,7 +510,7 @@ public class CaseReviewFunctionalCaseService {
         String caseId = request.getCaseId();
         CaseReview caseReview = caseReviewMapper.selectByPrimaryKey(reviewId);
         //检查权限
-        if (!permissionCheckService.userHasSourcePermission(userId, caseReview.getProjectId(), PermissionConstants.CASE_REVIEW_READ_UPDATE, UserRoleType.PROJECT.name()) && StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
+        if (!permissionCheckService.userHasSourcePermission(userId, caseReview.getProjectId(), PermissionConstants.CASE_REVIEW_READ_UPDATE, UserRoleType.PROJECT.name()) && Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
             throw new MSException(Translator.get("http_result_forbidden"));
         }
 
@@ -538,15 +539,15 @@ public class CaseReviewFunctionalCaseService {
 
         Map<String, String> statusMap = new HashMap<>();
         //重新提审，作废之前的记录
-        if (StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
+        if (Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
             extCaseReviewHistoryMapper.batchUpdateAbandoned(reviewId, List.of(caseId));
         }
         //校验当前操作人是否是该用例的评审人或者是系统管理员，是增加评审历史，不是过滤掉
-        if (!systemUsers.contains(userId) && (CollectionUtils.isEmpty(userList) || CollectionUtils.isEmpty(userList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getUserId(), userId)).toList()))) {
+        if (!systemUsers.contains(userId) && (CollectionUtils.isEmpty(userList) || CollectionUtils.isEmpty(userList.stream().filter(t -> Strings.CI.equals(t.getUserId(), userId)).toList()))) {
             LogUtils.error(caseId + ": no review user, please check");
            throw new MSException(caseId + ": no review user, please check");
         }
-        boolean isAdmin = systemUsers.contains(userId) && (CollectionUtils.isEmpty(userList) || CollectionUtils.isEmpty(userList.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getUserId(), userId)).toList()));
+        boolean isAdmin = systemUsers.contains(userId) && (CollectionUtils.isEmpty(userList) || CollectionUtils.isEmpty(userList.stream().filter(t -> Strings.CI.equals(t.getUserId(), userId)).toList()));
         BatchReviewFunctionalCaseRequest batchReviewFunctionalCaseRequest = new BatchReviewFunctionalCaseRequest();
         BeanUtils.copyBean(batchReviewFunctionalCaseRequest, request);
         batchReviewFunctionalCaseRequest.setReviewPassRule(caseReview.getReviewPassRule());
@@ -576,10 +577,10 @@ public class CaseReviewFunctionalCaseService {
             reviewSendNoticeService.sendNoticeCase(relatedUsers, userId, caseId, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.REVIEW_AT, reviewId);
         }
         //发送评审通过不通过通知（评审中不发）
-        if (StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.UN_PASS.toString())) {
+        if (Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.UN_PASS.toString())) {
             reviewSendNoticeService.sendNoticeCase(new ArrayList<>(), userId, caseId, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.REVIEW_FAIL, reviewId);
         }
-        if (StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.PASS.toString())) {
+        if (Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.PASS.toString())) {
             reviewSendNoticeService.sendNoticeCase(new ArrayList<>(), userId, caseId, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.REVIEW_PASSED, reviewId);
         }
 
@@ -605,12 +606,12 @@ public class CaseReviewFunctionalCaseService {
 
 
     private static void setStatus(BatchReviewFunctionalCaseRequest request, CaseReviewFunctionalCase caseReviewFunctionalCase, Map<String, List<CaseReviewHistory>> caseHistoryMap, Map<String, List<CaseReviewFunctionalCaseUser>> reviewerMap, boolean isAdmin) {
-        if (StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
+        if (Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
             caseReviewFunctionalCase.setStatus(request.getStatus());
             return;
         }
-        if (StringUtils.equals(request.getReviewPassRule(), CaseReviewPassRule.SINGLE.toString())) {
-            if (!StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.UNDER_REVIEWED.toString()) && !isAdmin) {
+        if (Strings.CS.equals(request.getReviewPassRule(), CaseReviewPassRule.SINGLE.toString())) {
+            if (!Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.UNDER_REVIEWED.toString()) && !isAdmin) {
                 caseReviewFunctionalCase.setStatus(request.getStatus());
             }
         } else {
@@ -625,11 +626,11 @@ public class CaseReviewFunctionalCaseService {
             AtomicInteger unPassCount = new AtomicInteger();
             hasReviewedUserMap.forEach((k, v) -> {
                 //过滤掉每个人的评审中状态，每个人的评审中为建议，建议不做评审结果，这里排除
-                List<CaseReviewHistory> list = v.stream().filter(t -> !StringUtils.equalsIgnoreCase(t.getStatus(), FunctionalCaseReviewStatus.UNDER_REVIEWED.toString())).sorted(Comparator.comparing(CaseReviewHistory::getCreateTime).reversed()).toList();
-                if (CollectionUtils.isNotEmpty(list) && StringUtils.equalsIgnoreCase(list.getFirst().getStatus(), FunctionalCaseReviewStatus.PASS.toString())) {
+                List<CaseReviewHistory> list = v.stream().filter(t -> !Strings.CI.equals(t.getStatus(), FunctionalCaseReviewStatus.UNDER_REVIEWED.toString())).sorted(Comparator.comparing(CaseReviewHistory::getCreateTime).reversed()).toList();
+                if (CollectionUtils.isNotEmpty(list) && Strings.CI.equals(list.getFirst().getStatus(), FunctionalCaseReviewStatus.PASS.toString())) {
                     passCount.set(passCount.get() + 1);
                 }
-                if (CollectionUtils.isNotEmpty(list) && StringUtils.equalsIgnoreCase(list.getFirst().getStatus(), FunctionalCaseReviewStatus.UN_PASS.toString())) {
+                if (CollectionUtils.isNotEmpty(list) && Strings.CI.equals(list.getFirst().getStatus(), FunctionalCaseReviewStatus.UN_PASS.toString())) {
                     unPassCount.set(unPassCount.get() + 1);
                 }
             });
@@ -659,7 +660,7 @@ public class CaseReviewFunctionalCaseService {
         caseReviewHistory.setStatus(request.getStatus());
         caseReviewHistory.setDeleted(false);
         caseReviewHistory.setAbandoned(false);
-        if (StringUtils.equalsIgnoreCase(request.getStatus(), FunctionalCaseReviewStatus.UN_PASS.toString())) {
+        if (Strings.CI.equals(request.getStatus(), FunctionalCaseReviewStatus.UN_PASS.toString())) {
             if (StringUtils.isBlank(request.getContent())) {
                 throw new MSException(Translator.get("case_review_content.not.exist"));
             } else {
@@ -765,7 +766,7 @@ public class CaseReviewFunctionalCaseService {
         List<String> statusList = new ArrayList<>();
         //拿到这个人评审的最后一条状态
         newUsers.forEach(item -> {
-            String status = reviewHistories.stream().filter(history -> StringUtils.equalsIgnoreCase(item, history.getCreateUser())).findFirst().get().getStatus();
+            String status = reviewHistories.stream().filter(history -> Strings.CI.equals(item, history.getCreateUser())).findFirst().get().getStatus();
             statusList.add(status);
         });
 
@@ -921,7 +922,7 @@ public class CaseReviewFunctionalCaseService {
             if (createTime[0] < v.getFirst().getCreateTime()) {
                 createTime[0] = v.getFirst().getCreateTime();
             }
-            if (StringUtils.equalsIgnoreCase(v.getFirst().getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
+            if (Strings.CI.equals(v.getFirst().getStatus(), FunctionalCaseReviewStatus.RE_REVIEWED.toString())) {
                 reReviewTime[0] = v.getFirst().getCreateTime();
                 hasReReview.set(true);
             }
@@ -937,7 +938,7 @@ public class CaseReviewFunctionalCaseService {
         }
         if (hasReReview.get() && reReviewTime[0] >= createTime[0]) {
             for (OptionDTO optionDTO : optionDTOS) {
-                if (!StringUtils.equalsIgnoreCase(optionDTO.getName(), FunctionalCaseReviewStatus.UN_REVIEWED.toString()) ) {
+                if (!Strings.CI.equals(optionDTO.getName(), FunctionalCaseReviewStatus.UN_REVIEWED.toString()) ) {
                     optionDTO.setName(FunctionalCaseReviewStatus.RE_REVIEWED.toString());
                 }
             }

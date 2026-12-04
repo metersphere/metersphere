@@ -24,6 +24,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -77,7 +78,7 @@ public class ApiDebugModuleService extends ModuleTreeService {
             baseTreeNode.setName(apiTreeNode.getName());
             baseTreeNode.setParentId(apiTreeNode.getParentId());
             baseTreeNode.setType(apiTreeNode.getType());
-            if (StringUtils.equals(apiTreeNode.getProtocol(), ModuleConstants.NODE_PROTOCOL_HTTP)) {
+            if (Strings.CS.equals(apiTreeNode.getProtocol(), ModuleConstants.NODE_PROTOCOL_HTTP)) {
                 baseTreeNode.putAttachInfo(METHOD, apiTreeNode.getMethod());
                 baseTreeNode.putAttachInfo(PROTOCOL, apiTreeNode.getProtocol());
             } else {
@@ -142,7 +143,7 @@ public class ApiDebugModuleService extends ModuleTreeService {
      */
     private void checkDataValidity(ApiDebugModule apiDebugModule) {
         ApiDebugModuleExample example = new ApiDebugModuleExample();
-        if (!StringUtils.equals(apiDebugModule.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (!Strings.CS.equals(apiDebugModule.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             //检查父ID是否存在  调试模块的逻辑是  同一个用户下的同级模块不能重名  每个协议是不同的模块
             example.createCriteria().andIdEqualTo(apiDebugModule.getParentId())
                     .andCreateUserEqualTo(apiDebugModule.getCreateUser());

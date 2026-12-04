@@ -9,7 +9,7 @@ import io.metersphere.sdk.util.JSON;
 import io.metersphere.system.log.dto.LogDTO;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,7 +46,7 @@ public class ApiScenarioImportUtils {
         //        API类型，通过 Method & Path 组合判断，接口是否存在
         Map<String, ApiDefinitionDetail> targetApiIdMap = null;
 
-        if (StringUtils.equalsIgnoreCase(protocol, ApiConstants.HTTP_PROTOCOL)) {
+        if (Strings.CI.equals(protocol, ApiConstants.HTTP_PROTOCOL)) {
             targetApiIdMap = targetList.stream().collect(Collectors.toMap(t -> t.getMethod() + t.getPath(), t -> t, (oldValue, newValue) -> newValue));
         } else {
             targetApiIdMap = targetList.stream().collect(Collectors.toMap(t -> t.getModulePath() + t.getName(), t -> t, (oldValue, newValue) -> newValue));
@@ -56,7 +56,7 @@ public class ApiScenarioImportUtils {
 
         List<ApiDefinitionDetail> notCompareList = new ArrayList<>();
         for (ApiDefinitionDetail compareApi : compareList) {
-            String compareKey = StringUtils.equalsIgnoreCase(protocol, ApiConstants.HTTP_PROTOCOL) ?
+            String compareKey = Strings.CI.equals(protocol, ApiConstants.HTTP_PROTOCOL) ?
                     compareApi.getMethod() + compareApi.getPath() : compareApi.getModulePath() + compareApi.getName();
             // 去除文件中相同类型的接口
             if (targetApiIdMap.containsKey(compareKey)) {
@@ -75,14 +75,14 @@ public class ApiScenarioImportUtils {
             // 使用当前项目进行匹配
             targetApiIdMap = null;
 
-            if (StringUtils.equalsIgnoreCase(protocol, ApiConstants.HTTP_PROTOCOL)) {
+            if (Strings.CI.equals(protocol, ApiConstants.HTTP_PROTOCOL)) {
                 targetApiIdMap = thisProjectCompareList.stream().collect(Collectors.toMap(t -> t.getMethod() + t.getPath(), t -> t, (oldValue, newValue) -> newValue));
             } else {
                 targetApiIdMap = thisProjectCompareList.stream().collect(Collectors.toMap(t -> t.getModulePath() + t.getName(), t -> t, (oldValue, newValue) -> newValue));
             }
 
             for (ApiDefinitionDetail compareApi : compareList) {
-                String compareKey = StringUtils.equalsIgnoreCase(protocol, ApiConstants.HTTP_PROTOCOL) ?
+                String compareKey = Strings.CI.equals(protocol, ApiConstants.HTTP_PROTOCOL) ?
                         compareApi.getMethod() + compareApi.getPath() : compareApi.getModulePath() + compareApi.getName();
                 // 去除文件中相同类型的接口
                 if (targetApiIdMap.containsKey(compareKey)) {
@@ -110,7 +110,7 @@ public class ApiScenarioImportUtils {
 
     public static ApiDefinitionDetail isApiExistence(String protocol, String method, String path, String modulePath, String apiDefinitionName, List<ApiDefinitionDetail> existenceApiDefinitionList) {
         Map<String, ApiDefinitionDetail> existenceMap = null;
-        if (StringUtils.equalsIgnoreCase(protocol, ApiConstants.HTTP_PROTOCOL)) {
+        if (Strings.CI.equals(protocol, ApiConstants.HTTP_PROTOCOL)) {
             existenceMap = existenceApiDefinitionList.stream().collect(Collectors.toMap(t -> t.getMethod() + t.getPath(), t -> t, (oldValue, newValue) -> newValue));
             if (existenceMap.containsKey(method + path)) {
                 return existenceMap.get(method + path);

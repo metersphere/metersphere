@@ -11,7 +11,7 @@ import io.metersphere.project.dto.environment.EnvironmentInfoDTO;
 import io.metersphere.project.dto.environment.datasource.DataSource;
 import io.metersphere.sdk.util.LogUtils;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.extractor.JSR223PostProcessor;
 import org.apache.jmeter.modifiers.JSR223PreProcessor;
 import org.apache.jmeter.protocol.jdbc.config.DataSourceElement;
@@ -110,13 +110,13 @@ public abstract class SqlProcessorConverter extends MsProcessorConverter<SQLProc
 
         // 先按ID匹配
         List<DataSource> dataSourceResults = dataSources.stream()
-                .filter(item -> StringUtils.equals(item.getId(), sqlProcessor.getDataSourceId()))
+                .filter(item -> Strings.CS.equals(item.getId(), sqlProcessor.getDataSourceId()))
                 .toList();
 
         // 再按名称匹配
         if (CollectionUtils.isEmpty(dataSourceResults)) {
             dataSourceResults = dataSources.stream()
-                    .filter(item -> StringUtils.equals(item.getDataSource(), sqlProcessor.getDataSourceName()))
+                    .filter(item -> Strings.CS.equals(item.getDataSource(), sqlProcessor.getDataSourceName()))
                     .toList();
         }
 

@@ -35,6 +35,7 @@ import io.metersphere.system.notice.utils.MessageTemplateUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -291,7 +292,7 @@ public abstract class AbstractNoticeSender implements NoticeSender {
         }
         Receiver receiver = null;
         Bug bug = bugMapper.selectByPrimaryKey(id);
-        if (bug != null && StringUtils.equals(bug.getPlatform(), "Local")) {
+        if (bug != null && Strings.CS.equals(bug.getPlatform(), "Local")) {
             // 本地缺陷的处理人才需要通知
             receiver = new Receiver(bug.getHandleUser(), NotificationConstants.Type.SYSTEM_NOTICE.name());
         }
@@ -384,7 +385,7 @@ public abstract class AbstractNoticeSender implements NoticeSender {
         List<Receiver> realReceivers = new ArrayList<>();
         if (excludeSelf) {
             for (Receiver receiver : receivers) {
-                if (!StringUtils.equals(receiver.getUserId(), operator)) {
+                if (!Strings.CS.equals(receiver.getUserId(), operator)) {
                     LogUtils.info("发送人是自己不发");
                     realReceivers.add(receiver);
                 }

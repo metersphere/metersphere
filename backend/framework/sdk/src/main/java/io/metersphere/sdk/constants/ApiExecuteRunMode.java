@@ -1,6 +1,6 @@
 package io.metersphere.sdk.constants;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 /**
  * 接口执行时的资源类型
@@ -32,10 +32,10 @@ public enum ApiExecuteRunMode {
     SCHEDULE;
 
     public static boolean isDebug(String runMode) {
-        return StringUtils.equalsAny(runMode, ApiExecuteRunMode.FRONTEND_DEBUG.name(), ApiExecuteRunMode.BACKEND_DEBUG.name());
+        return Strings.CS.equalsAny(runMode, ApiExecuteRunMode.FRONTEND_DEBUG.name(), ApiExecuteRunMode.BACKEND_DEBUG.name());
     }
 
     public static boolean isFrontendDebug(String runMode) {
-        return StringUtils.equals(runMode, ApiExecuteRunMode.FRONTEND_DEBUG.name());
+        return Strings.CS.equals(runMode, ApiExecuteRunMode.FRONTEND_DEBUG.name());
     }
 }

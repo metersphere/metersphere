@@ -24,6 +24,7 @@ import io.metersphere.system.uid.NumGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
@@ -56,16 +57,16 @@ public class TestPlanBatchOperationService extends TestPlanBaseUtilsService {
         List<String> movePlanIds = new ArrayList<>();
         for (TestPlan testPlan : testPlanList) {
             // 已归档的测试计划无法操作
-            if (StringUtils.equalsIgnoreCase(testPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
+            if (Strings.CI.equals(testPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
                 throw new MSException(Translator.get("test_plan.is.archived"));
             }
-            if (!StringUtils.equalsIgnoreCase(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+            if (!Strings.CI.equals(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
                 // 测试计划组下的测试计划不单独处理， 如果勾选了他的测试计划组，会在下面进行逻辑补足。
                 continue;
             }
 
             movePlanIds.add(testPlan.getId());
-            if (StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+            if (Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
                 List<TestPlanResponse> testPlanItemList = extTestPlanMapper.selectByGroupIds(Collections.singletonList(testPlan.getId()));
                 for (TestPlanResponse item : testPlanItemList) {
                     movePlanIds.add(item.getId());
@@ -79,7 +80,7 @@ public class TestPlanBatchOperationService extends TestPlanBaseUtilsService {
     public long batchMoveGroup(List<TestPlan> testPlanList, String groupId, String userId) {
         // 判断测试计划组是否存在
         String groupModuleId = null;
-        if (!StringUtils.equalsIgnoreCase(groupId, TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+        if (!Strings.CI.equals(groupId, TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
             TestPlan groupPlan = testPlanMapper.selectByPrimaryKey(groupId);
             groupModuleId = groupPlan.getModuleId();
         }
@@ -87,11 +88,11 @@ public class TestPlanBatchOperationService extends TestPlanBaseUtilsService {
         List<String> movePlanIds = new ArrayList<>();
         for (TestPlan testPlan : testPlanList) {
             // 已归档的测试计划无法操作
-            if (StringUtils.equalsIgnoreCase(testPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
+            if (Strings.CI.equals(testPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
                 throw new MSException(Translator.get("test_plan.is.archived"));
             }
             // 已归档的测试计划无法操作 测试计划组无法操作
-            if (StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+            if (Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
                 throw new MSException(Translator.get("test_plan.group.error"));
             }
             movePlanIds.add(testPlan.getId());
@@ -129,7 +130,7 @@ public class TestPlanBatchOperationService extends TestPlanBaseUtilsService {
         List<TestPlan> copyPlanResult = new ArrayList<>();
         long operatorTime = System.currentTimeMillis();
         //如果目标ID是测试计划组， 需要进行容量校验
-        if (!StringUtils.equalsIgnoreCase(targetType, ModuleConstants.NODE_TYPE_DEFAULT)) {
+        if (!Strings.CI.equals(targetType, ModuleConstants.NODE_TYPE_DEFAULT)) {
             testPlanGroupService.validateGroupCapacity(targetId, originalPlanList.size());
         }
         /*
@@ -138,7 +139,7 @@ public class TestPlanBatchOperationService extends TestPlanBaseUtilsService {
             2） 作为数据量不可控的操作，如果数据量少，不采用批量处理也不会消耗太多时间。如果数据量多，就会容易出现1的问题。并且本人不建议针对不可控数据量的数据支持批量操作。
          */
         for (TestPlan copyPlan : originalPlanList) {
-            if (StringUtils.equalsIgnoreCase(copyPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+            if (Strings.CI.equals(copyPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
                 copyPlanResult.add(this.copyPlanGroup(copyPlan, targetId, targetType, operatorTime, userId));
             } else {
                 copyPlanResult.add(this.copyPlan(copyPlan, targetId, targetType, operatorTime, userId));
@@ -160,18 +161,18 @@ public class TestPlanBatchOperationService extends TestPlanBaseUtilsService {
      */
     public TestPlan copyPlan(TestPlan originalTestPlan, String targetId, String targetType, long operatorTime, String operator) {
         //已归档的无法操作
-        if (StringUtils.equalsIgnoreCase(originalTestPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
+        if (Strings.CI.equals(originalTestPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
             throw new MSException(Translator.get("test_plan.error"));
         }
         String moduleId = originalTestPlan.getModuleId();
         String groupId = originalTestPlan.getGroupId();
         long pos = originalTestPlan.getPos();
         String sortRangeId = TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID;
-        if (StringUtils.equals(targetType, TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
-            if (!StringUtils.equalsIgnoreCase(targetId, TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+        if (Strings.CS.equals(targetType, TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+            if (!Strings.CI.equals(targetId, TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
                 TestPlan group = testPlanMapper.selectByPrimaryKey(targetId);
                 //如果目标ID是测试计划组， 需要进行容量校验
-                if (!StringUtils.equalsIgnoreCase(targetType, ModuleConstants.NODE_TYPE_DEFAULT)) {
+                if (!Strings.CI.equals(targetType, ModuleConstants.NODE_TYPE_DEFAULT)) {
                     testPlanGroupService.validateGroupCapacity(targetId, 1);
                 }
                 moduleId = group.getModuleId();
@@ -261,8 +262,8 @@ public class TestPlanBatchOperationService extends TestPlanBaseUtilsService {
 
     public TestPlan copyPlanGroup(TestPlan originalGroup, String targetId, String targetType, long operatorTime, String operator) {
         //测试计划组复制的时候，只支持targetType为module的操作. 已归档的无法操作
-        if (StringUtils.equalsIgnoreCase(targetType, TestPlanConstants.TEST_PLAN_TYPE_GROUP)
-                || StringUtils.equalsIgnoreCase(originalGroup.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
+        if (Strings.CI.equals(targetType, TestPlanConstants.TEST_PLAN_TYPE_GROUP)
+                || Strings.CI.equals(originalGroup.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
             throw new MSException(Translator.get("test_plan.group.error"));
         }
 
@@ -329,13 +330,13 @@ public class TestPlanBatchOperationService extends TestPlanBaseUtilsService {
     }
 
     private String getCopyName(String name, long oldNum, long newNum) {
-        if (!StringUtils.startsWith(name, "copy_")) {
+        if (!Strings.CS.startsWith(name, "copy_")) {
             name = "copy_" + name;
         }
         if (name.length() > 250) {
             name = name.substring(0, 200) + "...";
         }
-        if (StringUtils.endsWith(name, "_" + oldNum)) {
+        if (Strings.CS.endsWith(name, "_" + oldNum)) {
             name = StringUtils.substringBeforeLast(name, "_" + oldNum);
         }
         name = name + "_" + newNum;

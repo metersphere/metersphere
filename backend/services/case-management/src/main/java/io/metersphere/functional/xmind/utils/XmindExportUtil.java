@@ -18,6 +18,7 @@ import io.metersphere.system.dto.sdk.TemplateCustomFieldDTO;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.xmind.core.*;
 import org.xmind.core.style.IStyle;
 import org.xmind.core.style.IStyleSheet;
@@ -170,7 +171,7 @@ public class XmindExportUtil {
             }
         }
 
-        if (StringUtils.equalsIgnoreCase(dto.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.TEXT.name())) {
+        if (Strings.CI.equals(dto.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.TEXT.name())) {
             //文本描述
             ITopic textDesTopic = workbook.createTopic();
             String desc = dto.getTextDescription();
@@ -237,7 +238,7 @@ public class XmindExportUtil {
         //自定义字段
         dto.getTemplateCustomFieldDTOList().forEach(item -> {
             ITopic customTopic = workbook.createTopic();
-            if (!StringUtils.equalsIgnoreCase(item.getFieldName(), Translator.get("custom_field.functional_priority"))) {
+            if (!Strings.CI.equals(item.getFieldName(), Translator.get("custom_field.functional_priority"))) {
                 String fieldComment = getComment(item, customFieldOptionsMap);
                 customTopic.setTitleText(item.getFieldName().concat("：").concat(fieldComment));
             } else {
@@ -255,7 +256,7 @@ public class XmindExportUtil {
 
     private static String getComment(TemplateCustomFieldDTO templateCustomFieldDTO, Map<String, List<String>> customFieldOptionsMap) {
         String comment = "";
-        if (StringUtils.equalsAnyIgnoreCase(templateCustomFieldDTO.getType(), CustomFieldType.MULTIPLE_MEMBER.name(), CustomFieldType.MEMBER.name())) {
+        if (Strings.CI.equalsAny(templateCustomFieldDTO.getType(), CustomFieldType.MULTIPLE_MEMBER.name(), CustomFieldType.MEMBER.name())) {
             if (templateCustomFieldDTO.getRequired()) {
                 comment = Translator.get("required").concat(",").concat(Translator.get("excel.template.member"));
             } else {
@@ -428,8 +429,8 @@ public class XmindExportUtil {
         itemTopic.setTitleText("case：".concat(dto.getName()));
         //系统字段
         systemColumns.forEach(item -> {
-            if (columns.getSystemColumns().containsKey(item) && !StringUtils.equalsIgnoreCase(item, "name")
-                    && !StringUtils.equalsIgnoreCase(item, "text_description") && !StringUtils.equalsIgnoreCase(item, "expected_result")) {
+            if (columns.getSystemColumns().containsKey(item) && !Strings.CI.equals(item, "name")
+                    && !Strings.CI.equals(item, "text_description") && !Strings.CI.equals(item, "expected_result")) {
                 ITopic preTopic = workbook.createTopic();
                 switch (item) {
                     case "num":
@@ -456,7 +457,7 @@ public class XmindExportUtil {
                 itemTopic.add(preTopic, ITopic.ATTACHED);
             }
             if (temCustomFieldsMap.containsKey(item)) {
-                if (!StringUtils.equalsIgnoreCase(Translator.get(temCustomFieldsMap.get(item).getFieldName()), Translator.get("custom_field.functional_priority"))) {
+                if (!Strings.CI.equals(Translator.get(temCustomFieldsMap.get(item).getFieldName()), Translator.get("custom_field.functional_priority"))) {
                     ITopic preTopic = workbook.createTopic();
                     preTopic.setTitleText(Translator.get("custom_field.functional_priority").concat("：").concat(customFieldMap.get(item)));
                     if (style != null) {
@@ -502,13 +503,13 @@ public class XmindExportUtil {
     }
 
     private static void buildStep(FunctionalCaseXmindDTO dto, List<String> systemColumns, ITopic itemTopic, IWorkbook workbook, IStyle style) {
-        List<String> textDescription = systemColumns.stream().filter(item -> StringUtils.equalsIgnoreCase(item, "text_description")).toList();
-        List<String> expectedResult = systemColumns.stream().filter(item -> StringUtils.equalsIgnoreCase(item, "expected_result")).toList();
+        List<String> textDescription = systemColumns.stream().filter(item -> Strings.CI.equals(item, "text_description")).toList();
+        List<String> expectedResult = systemColumns.stream().filter(item -> Strings.CI.equals(item, "expected_result")).toList();
         if (CollectionUtils.isEmpty(textDescription) && CollectionUtils.isEmpty(expectedResult)) {
             return;
         }
 
-        if (StringUtils.equalsIgnoreCase(dto.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.TEXT.name())) {
+        if (Strings.CI.equals(dto.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.TEXT.name())) {
             //文本描述
             ITopic textDesTopic = workbook.createTopic();
             String desc = dto.getTextDescription();

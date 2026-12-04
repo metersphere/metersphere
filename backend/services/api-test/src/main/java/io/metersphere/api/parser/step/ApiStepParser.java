@@ -13,6 +13,7 @@ import io.metersphere.project.api.KeyValueParam;
 import io.metersphere.sdk.util.CommonBeanFactory;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.List;
 
@@ -110,7 +111,7 @@ public class ApiStepParser extends StepParser {
             KeyValueParam refParam = (KeyValueParam) item;
             for (Object valueItem : valueList) {
                 KeyValueParam valueParam = (KeyValueParam) valueItem;
-                if (StringUtils.equals(refParam.getKey(), valueParam.getKey())) {
+                if (Strings.CS.equals(refParam.getKey(), valueParam.getKey())) {
                     refParam.setValue(valueParam.getValue());
                     if (refParam instanceof FormDataKV refFormDataKey && valueParam instanceof FormDataKV valueFormDataKey) {
                         refFormDataKey.setFiles(valueFormDataKey.getFiles());

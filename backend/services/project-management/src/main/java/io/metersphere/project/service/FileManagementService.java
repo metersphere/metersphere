@@ -19,7 +19,7 @@ import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.service.FileService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,7 +47,7 @@ public class FileManagementService {
     private ExtFileMetadataMapper extFileMetadataMapper;
 
     public void checkModule(String moduleId, String nodeTypeDefault) {
-        if (!StringUtils.equals(moduleId, ModuleConstants.DEFAULT_NODE_ID)) {
+        if (!Strings.CS.equals(moduleId, ModuleConstants.DEFAULT_NODE_ID)) {
             FileModuleExample example = new FileModuleExample();
             example.createCriteria().andIdEqualTo(moduleId).andModuleTypeEqualTo(nodeTypeDefault);
             if (fileModuleMapper.countByExample(example) == 0) {
@@ -179,7 +179,7 @@ public class FileManagementService {
         fileRequest.setFolder(DefaultRepositoryDir.getFileManagementDir(fileMetadata.getProjectId()));
         fileRequest.setStorage(fileMetadata.getStorage());
         //获取git文件下载
-        if (StringUtils.equals(fileMetadata.getStorage(), StorageType.GIT.name())) {
+        if (Strings.CS.equals(fileMetadata.getStorage(), StorageType.GIT.name())) {
             FileModuleRepositoryDTO repositoryDTO = getFileModuleRepositoryDTO(fileMetadata.getModuleId());
             FileMetadataRepositoryDTO metadataRepositoryDTO = getFileMetadataRepositoryDTO(fileMetadata.getId());
             fileRequest.setGitFileRequest(repositoryDTO, metadataRepositoryDTO);

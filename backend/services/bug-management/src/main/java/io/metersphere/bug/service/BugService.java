@@ -64,6 +64,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -211,7 +212,7 @@ public class BugService {
          */
         String platformName = projectApplicationService.getPlatformName(request.getProjectId());
         PlatformBugUpdateDTO platformBug = null;
-        if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+        if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
             // 平台缺陷, 需同步新增
             ServiceIntegration serviceIntegration = projectApplicationService.getPlatformServiceIntegrationWithSyncOrDemand(request.getProjectId(), true);
             if (serviceIntegration == null) {
@@ -254,7 +255,7 @@ public class BugService {
      */
     public BugDetailDTO get(String id, String currentUser, String language) {
         Bug bug = checkBugExist(id);
-        TemplateDTO template = getTemplate(bug.getTemplateId(), bug.getProjectId(), null, null, StringUtils.equals(bug.getPlatform(), BugPlatform.LOCAL.getName()), language);
+        TemplateDTO template = getTemplate(bug.getTemplateId(), bug.getProjectId(), null, null, Strings.CS.equals(bug.getPlatform(), BugPlatform.LOCAL.getName()), language);
         List<BugCustomFieldDTO> allCustomFields = extBugCustomFieldMapper.getBugAllCustomFields(List.of(id), bug.getProjectId());
         BugDetailDTO detail = new BugDetailDTO();
         detail.setId(id);
@@ -273,7 +274,7 @@ public class BugService {
             detail.setTags(bug.getTags());
             template.getCustomFields().forEach(field -> {
                 // 状态
-                if (StringUtils.equals(field.getFieldKey(), BugTemplateCustomField.STATUS.getId())) {
+                if (Strings.CS.equals(field.getFieldKey(), BugTemplateCustomField.STATUS.getId())) {
                     BugCustomFieldDTO status = new BugCustomFieldDTO();
                     status.setId(field.getFieldId());
                     status.setName(field.getFieldName());
@@ -282,7 +283,7 @@ public class BugService {
                     allCustomFields.addFirst(status);
                 }
                 // 处理人
-                if (StringUtils.equals(field.getFieldKey(), BugTemplateCustomField.HANDLE_USER.getId())) {
+                if (Strings.CS.equals(field.getFieldKey(), BugTemplateCustomField.HANDLE_USER.getId())) {
                     BugCustomFieldDTO handleUser = new BugCustomFieldDTO();
                     handleUser.setId(field.getFieldId());
                     handleUser.setName(field.getFieldName());
@@ -293,7 +294,7 @@ public class BugService {
             });
         } else {
             // 平台默认模板 {自定义字段}
-            allCustomFields.forEach(field -> template.getCustomFields().stream().filter(templateField -> StringUtils.equals(templateField.getFieldId(), field.getId())).findFirst().ifPresent(templateField -> {
+            allCustomFields.forEach(field -> template.getCustomFields().stream().filter(templateField -> Strings.CS.equals(templateField.getFieldId(), field.getId())).findFirst().ifPresent(templateField -> {
                 field.setName(templateField.getFieldName());
                 field.setType(templateField.getType());
             }));
@@ -317,7 +318,7 @@ public class BugService {
      */
     public void delete(String id, String currentUser) {
         Bug bug = checkById(id);
-        if (StringUtils.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
+        if (Strings.CS.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
             Bug record = new Bug();
             record.setId(id);
             record.setDeleted(true);
@@ -330,7 +331,7 @@ public class BugService {
              * 一致需同步删除平台缺陷
              */
             String platformName = projectApplicationService.getPlatformName(bug.getProjectId());
-            if (StringUtils.equals(platformName, bug.getPlatform())) {
+            if (Strings.CS.equals(platformName, bug.getPlatform())) {
                 // 需同步删除平台缺陷
                 Platform platform = projectApplicationService.getPlatform(bug.getProjectId(), true);
                 PlatformBugDeleteRequest deleteRequest = new PlatformBugDeleteRequest();
@@ -351,7 +352,7 @@ public class BugService {
      */
     public void recover(String id) {
         Bug bug = checkById(id);
-        if (!StringUtils.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
+        if (!Strings.CS.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
             throw new MSException(NOT_LOCAL_BUG_ERROR);
         }
         Bug record = new Bug();
@@ -367,7 +368,7 @@ public class BugService {
      */
     public void deleteTrash(String id) {
         Bug bug = checkById(id);
-        if (!StringUtils.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
+        if (!Strings.CS.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
             throw new MSException(NOT_LOCAL_BUG_ERROR);
         }
         bugMapper.deleteByPrimaryKey(id);
@@ -389,7 +390,7 @@ public class BugService {
         } else {
             // 不属于系统模板
             List<ProjectTemplateOptionDTO> option = projectTemplateService.getOption(projectId, TemplateScene.BUG.name());
-            Optional<ProjectTemplateOptionDTO> isThirdPartyDefaultTemplate = option.stream().filter(projectTemplateOptionDTO -> StringUtils.equals(projectTemplateOptionDTO.getId(), templateId)).findFirst();
+            Optional<ProjectTemplateOptionDTO> isThirdPartyDefaultTemplate = option.stream().filter(projectTemplateOptionDTO -> Strings.CS.equals(projectTemplateOptionDTO.getId(), templateId)).findFirst();
             if (isThirdPartyDefaultTemplate.isPresent()) {
                 // 属于第三方平台默认模板(平台生成的默认模板无需注入配置中的字段)
                 return attachTemplateStatusField(getPluginBugDefaultTemplate(projectId, true), projectId, fromStatusId, platformBugKey, false, language);
@@ -420,7 +421,7 @@ public class BugService {
                 List<String> bugIds = bugList.stream().map(Bug::getId).toList();
                 example.clear();
                 example.createCriteria().andIdIn(bugIds);
-                if (StringUtils.equals(platform, BugPlatform.LOCAL.getName())) {
+                if (Strings.CS.equals(platform, BugPlatform.LOCAL.getName())) {
                     // Local缺陷
                     Bug record = new Bug();
                     record.setDeleted(true);
@@ -434,7 +435,7 @@ public class BugService {
                      */
                     bugMapper.deleteByExample(example);
                     platformBugIds.addAll(bugIds);
-                    if (StringUtils.equals(platform, currentPlatform)) {
+                    if (Strings.CS.equals(platform, currentPlatform)) {
                         platformBugKeys.addAll(bugList.stream().map(Bug::getPlatformBugId).toList());
                     }
                 }
@@ -908,7 +909,7 @@ public class BugService {
         attachTemplateStatusField(templateDTO, projectId, fromStatusId, platformBugKey, showLocal, language);
 
         // 内置字段(处理人字段)
-        if (StringUtils.equals(platformName, BugPlatform.LOCAL.getName()) || BooleanUtils.isTrue(showLocal)) {
+        if (Strings.CS.equals(platformName, BugPlatform.LOCAL.getName()) || BooleanUtils.isTrue(showLocal)) {
             // Local(处理人)
             TemplateCustomFieldDTO handleUserField = new TemplateCustomFieldDTO();
             handleUserField.setFieldId(BugTemplateCustomField.HANDLE_USER.getId());
@@ -934,7 +935,7 @@ public class BugService {
                 GetOptionRequest request = new GetOptionRequest();
                 request.setOptionMethod(injectField.getOptionMethod());
                 request.setProjectConfig(projectApplicationService.getProjectBugThirdPartConfig(projectId));
-                if (StringUtils.equals(injectField.getKey(), BugTemplateCustomField.HANDLE_USER.getId())) {
+                if (Strings.CS.equals(injectField.getKey(), BugTemplateCustomField.HANDLE_USER.getId())) {
                     List<SelectOption> formOptions = platform.getFormOptions(request);
                     templateCustomFieldDTO.setOptions(formOptions.stream().map(user -> {
                         CustomFieldOption option = new CustomFieldOption();
@@ -951,7 +952,7 @@ public class BugService {
 
         // 成员类型的自定义字段, 选项值为项目下成员用户
         templateDTO.getCustomFields().forEach(field -> {
-            if (StringUtils.equalsAny(field.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
+            if (Strings.CS.equalsAny(field.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
                 field.setOptions(getMemberOption(projectId));
             }
         });
@@ -1006,9 +1007,9 @@ public class BugService {
         BeanUtils.copyBean(bug, request);
         bug.setPlatform(platformName);
         // 状态从内置自定义字段中获取
-        Optional<BugCustomFieldDTO> statusField = request.getCustomFields().stream().filter(field -> StringUtils.equals(field.getId(), BugTemplateCustomField.STATUS.getId())).findFirst();
+        Optional<BugCustomFieldDTO> statusField = request.getCustomFields().stream().filter(field -> Strings.CS.equals(field.getId(), BugTemplateCustomField.STATUS.getId())).findFirst();
         if (statusField.isPresent()) {
-            if (StringUtils.isBlank(statusField.get().getValue()) && StringUtils.equalsIgnoreCase(BugPlatform.LOCAL.getName(), platformName)) {
+            if (StringUtils.isBlank(statusField.get().getValue()) && Strings.CI.equals(BugPlatform.LOCAL.getName(), platformName)) {
                 // Local平台设置状态默认值为状态流-开始状态
                 List<SelectOption> localStartStatusItem = bugStatusService.getToStatusItemOptionOnLocal(request.getProjectId(), StringUtils.EMPTY);
                 bug.setStatus(localStartStatusItem.getFirst().getValue());
@@ -1020,10 +1021,10 @@ public class BugService {
         }
 
         // 设置基础字段
-        if (StringUtils.equalsIgnoreCase(BugPlatform.LOCAL.getName(), platformName)) {
+        if (Strings.CI.equals(BugPlatform.LOCAL.getName(), platformName)) {
             bug.setPlatformBugId(null);
             // Local缺陷处理人从自定义字段中获取
-            Optional<BugCustomFieldDTO> handleUserField = request.getCustomFields().stream().filter(field -> StringUtils.equals(field.getId(), BugTemplateCustomField.HANDLE_USER.getId())).findFirst();
+            Optional<BugCustomFieldDTO> handleUserField = request.getCustomFields().stream().filter(field -> Strings.CS.equals(field.getId(), BugTemplateCustomField.HANDLE_USER.getId())).findFirst();
             if (handleUserField.isPresent()) {
                 bug.setHandleUser(handleUserField.get().getValue());
             } else {
@@ -1073,7 +1074,7 @@ public class BugService {
         } else {
             Bug originalBug = checkBugExist(request.getId());
             // 追加处理人
-            if (!StringUtils.equals(originalBug.getHandleUser(), bug.getHandleUser())) {
+            if (!Strings.CS.equals(originalBug.getHandleUser(), bug.getHandleUser())) {
                 bug.setHandleUsers(originalBug.getHandleUsers() + "," + bug.getHandleUser());
                 noticeHandler = true;
             }
@@ -1089,7 +1090,7 @@ public class BugService {
         }
 
         // 异步发送处理人通知 (第三方不通知 && 处理人没更改不通知)
-        if (StringUtils.equals(platformName, BugPlatform.LOCAL.getName()) && noticeHandler) {
+        if (Strings.CS.equals(platformName, BugPlatform.LOCAL.getName()) && noticeHandler) {
             bugSyncNoticeService.sendHandleUserNotice(bug, currentUser);
         }
         return bug;
@@ -1154,7 +1155,7 @@ public class BugService {
             Map<String, String> originalFieldMap = originalFields.stream().collect(Collectors.toMap(BugCustomFieldDTO::getId, field -> Optional.ofNullable(field.getValue()).orElse(StringUtils.EMPTY)));
             for (String fieldId : customFieldMap.keySet()) {
                 // 处理人 / 状态 作为内置的自定义字段, 不需要处理
-                if (StringUtils.equalsAnyIgnoreCase(fieldId, BugTemplateCustomField.HANDLE_USER.getId(), BugTemplateCustomField.STATUS.getId())) {
+                if (Strings.CI.equalsAny(fieldId, BugTemplateCustomField.HANDLE_USER.getId(), BugTemplateCustomField.STATUS.getId())) {
                     continue;
                 }
                 BugCustomField bugCustomField = new BugCustomField();
@@ -1178,7 +1179,7 @@ public class BugService {
             // 新增缺陷不需要合并自定义字段
             for (String fieldId : customFieldMap.keySet()) {
                 // 处理人 / 状态 作为内置的自定义字段, 不需要处理
-                if (StringUtils.equalsAnyIgnoreCase(fieldId, BugTemplateCustomField.HANDLE_USER.getId(), BugTemplateCustomField.STATUS.getId())) {
+                if (Strings.CI.equalsAny(fieldId, BugTemplateCustomField.HANDLE_USER.getId(), BugTemplateCustomField.STATUS.getId())) {
                     continue;
                 }
                 BugCustomField bugCustomField = new BugCustomField();
@@ -1225,7 +1226,7 @@ public class BugService {
         List<SyncAttachmentToPlatformRequest> allSyncAttachments = Stream.concat(removeAttachments.stream(), uploadAttachments.stream()).toList();
 
         // 同步至第三方(异步调用)
-        if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName()) && CollectionUtils.isNotEmpty(allSyncAttachments)) {
+        if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName()) && CollectionUtils.isNotEmpty(allSyncAttachments)) {
             bugPlatformService.syncAttachmentToPlatform(allSyncAttachments, request.getProjectId());
         }
     }
@@ -1253,7 +1254,7 @@ public class BugService {
                 try {
                     fileService.deleteFile(fileRequest);
                     // 删除的本地的附件同步至平台
-                    if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+                    if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                         File deleteTmpFile = new File(Objects.requireNonNull(getClass().getClassLoader().getResource(StringUtils.EMPTY)).getPath() + File.separator + "tmp"
                                 + File.separator + localAttachmentMap.get(deleteFileId).getFileName());
                         removePlatformAttachments.add(new SyncAttachmentToPlatformRequest(platformBug.getPlatformBugKey(), deleteTmpFile, SyncAttachmentType.DELETE.syncOperateType()));
@@ -1274,7 +1275,7 @@ public class BugService {
             List<FileMetadata> fileMetadataList = fileMetadataMapper.selectByExample(metadataExample);
             fileMetadataList.forEach(fileMetadata -> {
                 // 取消关联的附件同步至平台
-                if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+                if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                     File deleteTmpFile = new File(Objects.requireNonNull(getClass().getClassLoader().getResource(StringUtils.EMPTY)).getPath() + File.separator + "tmp"
                             + File.separator + fileMetadata.getName() + "." + fileMetadata.getType());
                     removePlatformAttachments.add(new SyncAttachmentToPlatformRequest(platformBug.getPlatformBugKey(), deleteTmpFile, SyncAttachmentType.DELETE.syncOperateType()));
@@ -1317,7 +1318,7 @@ public class BugService {
                         // 上传文件库
                         FileCenter.getDefaultRepository().saveFile(bytes, buildBugFileRequest(request.getProjectId(), request.getId(), localAttachment.getFileId(), localFile.getFileName()));
                         // 同步新上传的附件至平台
-                        if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+                        if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                             File uploadTmpFile = new File(FilenameUtils.normalize(LocalRepositoryDir.getBugTmpDir() + "/" + localFile.getFileName()));
                             FileUtils.writeByteArrayToFile(uploadTmpFile, bytes);
                             uploadPlatformAttachments.add(new SyncAttachmentToPlatformRequest(platformBug.getPlatformBugKey(), uploadTmpFile, SyncAttachmentType.UPLOAD.syncOperateType()));
@@ -1349,7 +1350,7 @@ public class BugService {
                 try {
                     fileService.upload(file, fileRequest);
                     // 同步新上传的附件至平台
-                    if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+                    if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                         File uploadTmpFile = new File(FilenameUtils.normalize(LocalRepositoryDir.getBugTmpDir() + File.separator + file.getOriginalFilename()));
                         FileUtils.writeByteArrayToFile(uploadTmpFile, file.getBytes());
                         uploadPlatformAttachments.add(new SyncAttachmentToPlatformRequest(platformBug.getPlatformBugKey(), uploadTmpFile, SyncAttachmentType.UPLOAD.syncOperateType()));
@@ -1364,7 +1365,7 @@ public class BugService {
             fileAssociationService.association(request.getId(), FileAssociationSourceUtil.SOURCE_TYPE_BUG, request.getLinkFileIds(),
                     createFileLogRecord(currentUser, request.getProjectId()));
             // 同步新关联的附件至平台
-            if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+            if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                 FileMetadataExample fileMetadataExample = new FileMetadataExample();
                 fileMetadataExample.createCriteria().andIdIn(request.getLinkFileIds());
                 List<FileMetadata> fileMetadata = fileMetadataMapper.selectByExample(fileMetadataExample);
@@ -1450,7 +1451,7 @@ public class BugService {
          */
         TemplateDTO pluginDefaultTemplate = getPluginBugDefaultTemplate(request.getProjectId(), false);
         // 参数模板为插件默认模板, 处理所有自定义字段, 无需过滤API映射
-        boolean noApiFilter = pluginDefaultTemplate != null && StringUtils.equals(pluginDefaultTemplate.getId(), request.getTemplateId());
+        boolean noApiFilter = pluginDefaultTemplate != null && Strings.CS.equals(pluginDefaultTemplate.getId(), request.getTemplateId());
         platformRequest.setCustomFieldList(transferCustomToPlatformField(request.getTemplateId(), request.getCustomFields(), noApiFilter));
         // TITLE, DESCRIPTION 传到平台插件处理
         platformRequest.setTitle(request.getTitle());
@@ -1482,7 +1483,7 @@ public class BugService {
      */
     private boolean isPluginDefaultTemplate(String templateId, String projectId) {
         Template pluginTemplate = projectTemplateService.getPluginBugTemplate(projectId);
-        return pluginTemplate != null && StringUtils.equals(pluginTemplate.getId(), templateId);
+        return pluginTemplate != null && Strings.CS.equals(pluginTemplate.getId(), templateId);
     }
 
     /**
@@ -1493,7 +1494,7 @@ public class BugService {
      * @return 是否插件默认模板
      */
     private boolean isPluginDefaultTemplate(String templateId, Template pluginTemplate) {
-        return pluginTemplate != null && StringUtils.equals(pluginTemplate.getId(), templateId);
+        return pluginTemplate != null && Strings.CS.equals(pluginTemplate.getId(), templateId);
     }
 
     /**
@@ -1598,19 +1599,19 @@ public class BugService {
                     if (StringUtils.isBlank(tmpRichUrl)) {
                         return;
                     }
-                    if (StringUtils.contains(syncBug.getDescription(), tmpRichUrl)) {
+                    if (Strings.CS.contains(syncBug.getDescription(), tmpRichUrl)) {
                         syncBug.setDescription(syncBug.getDescription()
                                 .replace(tmpRichUrl, "src=\"/bug/attachment/preview/md/" + syncBug.getProjectId() + "/" + fileId + "/false\""));
                         if (syncBug.getPlatformDefaultTemplate()) {
                             // 来自富文本自定义字段
-                            PlatformCustomFieldItemDTO richTextField = syncBug.getCustomFieldList().stream().filter(field -> StringUtils.equals(field.getType(), PlatformCustomFieldType.RICH_TEXT.name())
-                                    && field.getValue() != null && StringUtils.contains(field.getValue().toString(), tmpRichUrl)).toList().getFirst();
+                            PlatformCustomFieldItemDTO richTextField = syncBug.getCustomFieldList().stream().filter(field -> Strings.CS.equals(field.getType(), PlatformCustomFieldType.RICH_TEXT.name())
+                                    && field.getValue() != null && Strings.CS.contains(field.getValue().toString(), tmpRichUrl)).toList().getFirst();
                             richTextField.setValue(syncBug.getDescription());
                         }
                     } else {
                         // 来自富文本自定义字段
-                        PlatformCustomFieldItemDTO richTextField = syncBug.getCustomFieldList().stream().filter(field -> StringUtils.equals(field.getType(), PlatformCustomFieldType.RICH_TEXT.name())
-                                && field.getValue() != null && StringUtils.contains(field.getValue().toString(), tmpRichUrl)).toList().getFirst();
+                        PlatformCustomFieldItemDTO richTextField = syncBug.getCustomFieldList().stream().filter(field -> Strings.CS.equals(field.getType(), PlatformCustomFieldType.RICH_TEXT.name())
+                                && field.getValue() != null && Strings.CS.contains(field.getValue().toString(), tmpRichUrl)).toList().getFirst();
                         richTextField.setValue(richTextField.getValue().toString().replace(tmpRichUrl, "src=\"/bug/attachment/preview/md/" + syncBug.getProjectId() + "/" + fileId + "/false\""));
                     }
                 }));
@@ -1890,7 +1891,7 @@ public class BugService {
             return customFieldOption;
         }).toList();
         headerCustomFields.forEach(field -> {
-            if (StringUtils.equalsAny(field.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
+            if (Strings.CS.equalsAny(field.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
                 field.setOptions(memberCustomOption);
             }
         });
@@ -2042,7 +2043,7 @@ public class BugService {
             } else {
                 // 更新
                 platformBug.setId(originalBug.getId());
-                if (!StringUtils.equals(originalBug.getHandleUser(), platformBug.getHandleUser())) {
+                if (!Strings.CS.equals(originalBug.getHandleUser(), platformBug.getHandleUser())) {
                     platformBug.setHandleUsers(originalBug.getHandleUsers() + "," + platformBug.getHandleUsers());
                 } else {
                     platformBug.setHandleUser(originalBug.getHandleUser());
@@ -2139,7 +2140,7 @@ public class BugService {
         try {
             // 设置待办的平台参数
             String platformName = projectApplicationService.getPlatformName(request.getProjectId());
-            if (StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+            if (Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                 return todoParam;
             }
             todoParam.setCurrentPlatform(platformName);

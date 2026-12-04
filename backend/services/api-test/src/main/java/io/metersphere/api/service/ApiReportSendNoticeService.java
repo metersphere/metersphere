@@ -28,6 +28,7 @@ import io.metersphere.system.service.SystemParameterService;
 import jakarta.annotation.Resource;
 import org.apache.commons.beanutils.BeanMap;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -79,7 +80,7 @@ public class ApiReportSendNoticeService {
         String reportUrl = baseSystemConfigDTO.getUrl() + "/#/api-test/report?orgId=%s&pId=%s";
         String shareUrl = baseSystemConfigDTO.getUrl() + "/#/share/%s?shareId=" + url.getId();
         ApiScenarioReport report = new ApiScenarioReport();
-        if (StringUtils.equalsAnyIgnoreCase(noticeDTO.getResourceType(),
+        if (Strings.CI.equalsAny(noticeDTO.getResourceType(),
                 ApiExecuteResourceType.API_SCENARIO.name(), ApiExecuteResourceType.TEST_PLAN_API_SCENARIO.name(), ApiExecuteResourceType.PLAN_RUN_API_SCENARIO.name())) {
             ApiScenario scenario = null;
             switch (ApiExecuteResourceType.valueOf(noticeDTO.getResourceType())) {
@@ -109,15 +110,15 @@ public class ApiReportSendNoticeService {
             }
             beanMap = new BeanMap(scenario);
             noticeType = NoticeConstants.TaskType.API_SCENARIO_TASK;
-            if (StringUtils.endsWithIgnoreCase(noticeDTO.getReportStatus(), ResultStatus.SUCCESS.name())) {
+            if (Strings.CI.endsWith(noticeDTO.getReportStatus(), ResultStatus.SUCCESS.name())) {
                 event = NoticeConstants.Event.SCENARIO_EXECUTE_SUCCESSFUL;
-            } else if (StringUtils.endsWithIgnoreCase(noticeDTO.getReportStatus(), ResultStatus.FAKE_ERROR.name())) {
+            } else if (Strings.CI.endsWith(noticeDTO.getReportStatus(), ResultStatus.FAKE_ERROR.name())) {
                 event = NoticeConstants.Event.SCENARIO_EXECUTE_FAKE_ERROR;
-            } else if (StringUtils.endsWithIgnoreCase(noticeDTO.getReportStatus(), ResultStatus.ERROR.name())) {
+            } else if (Strings.CI.endsWith(noticeDTO.getReportStatus(), ResultStatus.ERROR.name())) {
                 event = NoticeConstants.Event.SCENARIO_EXECUTE_FAILED;
             }
             shareUrl = String.format(shareUrl, "shareReportScenario");
-        } else if (StringUtils.equalsAnyIgnoreCase(noticeDTO.getResourceType(),
+        } else if (Strings.CI.equalsAny(noticeDTO.getResourceType(),
                 ApiExecuteResourceType.API_CASE.name(), ApiExecuteResourceType.TEST_PLAN_API_CASE.name(), ApiExecuteResourceType.PLAN_RUN_API_CASE.name())) {
             ApiTestCase testCase = null;
             switch (ApiExecuteResourceType.valueOf(noticeDTO.getResourceType())) {
@@ -162,16 +163,16 @@ public class ApiReportSendNoticeService {
 
             // TODO 是否需要区分场景和用例
             noticeType = NoticeConstants.TaskType.API_DEFINITION_TASK;
-            if (StringUtils.equalsIgnoreCase(noticeDTO.getResourceType(), ApiExecuteResourceType.API_CASE.name())) {
+            if (Strings.CI.equals(noticeDTO.getResourceType(), ApiExecuteResourceType.API_CASE.name())) {
                 ApiReport apiReport = apiReportMapper.selectByPrimaryKey(noticeDTO.getReportId());
                 reportUrl = String.format(reportUrl, project.getOrganizationId(), project.getId(), ApiExecuteResourceType.API_CASE.name(), apiReport.getId());
                 BeanUtils.copyBean(report, apiReport);
             }
-            if (StringUtils.endsWithIgnoreCase(noticeDTO.getReportStatus(), ResultStatus.SUCCESS.name())) {
+            if (Strings.CI.endsWith(noticeDTO.getReportStatus(), ResultStatus.SUCCESS.name())) {
                 event = NoticeConstants.Event.CASE_EXECUTE_SUCCESSFUL;
-            } else if (StringUtils.endsWithIgnoreCase(noticeDTO.getReportStatus(), ResultStatus.FAKE_ERROR.name())) {
+            } else if (Strings.CI.endsWith(noticeDTO.getReportStatus(), ResultStatus.FAKE_ERROR.name())) {
                 event = NoticeConstants.Event.CASE_EXECUTE_FAKE_ERROR;
-            } else if (StringUtils.endsWithIgnoreCase(noticeDTO.getReportStatus(), ResultStatus.ERROR.name())) {
+            } else if (Strings.CI.endsWith(noticeDTO.getReportStatus(), ResultStatus.ERROR.name())) {
                 event = NoticeConstants.Event.CASE_EXECUTE_FAILED;
             }
             shareUrl = String.format(shareUrl, "shareReportCase");
@@ -231,9 +232,9 @@ public class ApiReportSendNoticeService {
     }
 
     private String getTranslateReportStatus(String reportStatus) {
-        if (StringUtils.endsWithIgnoreCase(reportStatus, ResultStatus.SUCCESS.name())) {
+        if (Strings.CI.endsWith(reportStatus, ResultStatus.SUCCESS.name())) {
             reportStatus = Translator.get("report.status.success");
-        } else if (StringUtils.endsWithIgnoreCase(reportStatus, ResultStatus.FAKE_ERROR.name())) {
+        } else if (Strings.CI.endsWith(reportStatus, ResultStatus.FAKE_ERROR.name())) {
             reportStatus = Translator.get("report.status.fake_error");
         } else {
             reportStatus = Translator.get("report.status.error");
@@ -247,9 +248,9 @@ public class ApiReportSendNoticeService {
                 status = Translator.get("api_definition.status.ongoing");
             } else if (List.of(ApiScenarioStatus.COMPLETED.name(), ApiDefinitionStatus.DONE.name()).contains(status)) {
                 status = Translator.get("api_definition.status.completed");
-            } else if (StringUtils.equals(ApiScenarioStatus.DEPRECATED.name(), status)) {
+            } else if (Strings.CS.equals(ApiScenarioStatus.DEPRECATED.name(), status)) {
                 status = Translator.get("api_definition.status.abandoned");
-            } else if (StringUtils.equals(ApiDefinitionStatus.DEBUGGING.name(), status)) {
+            } else if (Strings.CS.equals(ApiDefinitionStatus.DEBUGGING.name(), status)) {
                 status = Translator.get("api_definition.status.continuous");
             }
         }

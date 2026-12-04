@@ -5,7 +5,7 @@ import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.XMLUtils;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.List;
 import java.util.Map;
@@ -62,9 +62,9 @@ public class BodyParamMatchRule {
 
     public boolean matchJson(String requestJson) {
         String jsonStr = jsonBody.getJsonValue();
-        if (StringUtils.startsWith(requestJson, "{") && StringUtils.endsWith(requestJson, "}")) {
+        if (Strings.CS.startsWith(requestJson, "{") && Strings.CS.endsWith(requestJson, "}")) {
             //入参是Object，如果mock期望设置的不是Object，视为无法匹配
-            if (StringUtils.startsWith(jsonStr, "{") && StringUtils.endsWith(jsonStr, "}")) {
+            if (Strings.CS.startsWith(jsonStr, "{") && Strings.CS.endsWith(jsonStr, "}")) {
                 Map<String, Object> mockMap = JSON.parseMap(jsonStr);
                 Map<String, Object> requestMap = JSON.parseMap(requestJson);
                 return this.matchObject(mockMap, requestMap);
@@ -73,9 +73,9 @@ public class BodyParamMatchRule {
             }
         }
 
-        if (StringUtils.startsWith(requestJson, "[") && StringUtils.endsWith(requestJson, "]")) {
+        if (Strings.CS.startsWith(requestJson, "[") && Strings.CS.endsWith(requestJson, "]")) {
             List<Object> requestList = JSON.parseArray(requestJson, Object.class);
-            if (StringUtils.startsWith(jsonStr, "{") && StringUtils.endsWith(jsonStr, "}")) {
+            if (Strings.CS.startsWith(jsonStr, "{") && Strings.CS.endsWith(jsonStr, "}")) {
                 //入参是Array，如果mock期望设置是Object，则入参中的任意一个匹配，视为匹配
                 Map<String, Object> mockMap = JSON.parseMap(jsonStr);
                 for (Object requestObj : requestList) {
@@ -84,7 +84,7 @@ public class BodyParamMatchRule {
                     }
                 }
                 return false;
-            } else if (StringUtils.startsWith(jsonStr, "[") && StringUtils.endsWith(jsonStr, "]")) {
+            } else if (Strings.CS.startsWith(jsonStr, "[") && Strings.CS.endsWith(jsonStr, "]")) {
                 //入参是Array，如果mock期望设置也是Array，则Mock中的每个数据都匹配才视为匹配
                 List<Object> mockList = JSON.parseArray(requestJson, Object.class);
                 for (Object mockObj : mockList) {
@@ -146,6 +146,6 @@ public class BodyParamMatchRule {
         }
 
         //既不是list也不是object，直接进行值比对
-        return StringUtils.equals(String.valueOf(mockRule), String.valueOf(requestParam));
+        return Strings.CS.equals(String.valueOf(mockRule), String.valueOf(requestParam));
     }
 }

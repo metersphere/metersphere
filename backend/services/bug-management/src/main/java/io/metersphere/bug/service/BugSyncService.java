@@ -19,6 +19,7 @@ import io.metersphere.system.mapper.TemplateMapper;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,7 +82,7 @@ public class BugSyncService {
                 bugSyncExtraService.setSyncKey(projectId);
                 Project project = getProjectById(projectId);
                 String platformName = projectApplicationService.getPlatformName(projectId);
-                if (StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+                if (Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                     // 当前项目为本地平台, 不需要同步第三方
                     bugSyncExtraService.deleteSyncKey(projectId);
                 }
@@ -99,7 +100,7 @@ public class BugSyncService {
                     List<Template> templates = templateMapper.selectByExample(templateExample);
                     Map<String, Template> templateMap = templates.stream().collect(Collectors.toMap(Template::getId, t -> t));
                     // 非插件默认模板且模板不存在, 无需同步
-                    bugs.removeIf(bug -> !templateMap.containsKey(bug.getTemplateId()) && !StringUtils.equals(bug.getTemplateId(), pluginTemplate.getId()));
+                    bugs.removeIf(bug -> !templateMap.containsKey(bug.getTemplateId()) && !Strings.CS.equals(bug.getTemplateId(), pluginTemplate.getId()));
                     bugService.syncPlatformBugs(bugs, project, currentUser, language, triggerMode);
                 }
             }

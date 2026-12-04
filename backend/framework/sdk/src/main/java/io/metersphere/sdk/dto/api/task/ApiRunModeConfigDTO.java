@@ -3,7 +3,7 @@ package io.metersphere.sdk.dto.api.task;
 import io.metersphere.sdk.constants.ApiBatchRunMode;
 import lombok.Data;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -66,11 +66,11 @@ public class ApiRunModeConfigDTO implements Serializable {
     private ApiRunRetryConfig retryConfig;
 
     public Boolean isParallel() {
-        return StringUtils.equals(runMode, ApiBatchRunMode.PARALLEL.name());
+        return Strings.CS.equals(runMode, ApiBatchRunMode.PARALLEL.name());
     }
 
     public Boolean isSerial() {
-        return StringUtils.equals(runMode, ApiBatchRunMode.SERIAL.name());
+        return Strings.CS.equals(runMode, ApiBatchRunMode.SERIAL.name());
     }
 
     public Boolean isIntegratedReport() {

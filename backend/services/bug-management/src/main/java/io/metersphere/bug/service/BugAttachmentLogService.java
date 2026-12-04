@@ -11,7 +11,7 @@ import io.metersphere.system.log.constants.OperationLogModule;
 import io.metersphere.system.log.constants.OperationLogType;
 import io.metersphere.system.log.dto.LogDTO;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -61,10 +61,10 @@ public class BugAttachmentLogService {
 		BugFileDTO deleteFile;
 		if (request.getAssociated()) {
 			// 关联
-			deleteFile = allBugFiles.stream().filter(file -> !file.getLocal() && StringUtils.equals(request.getRefId(), file.getRefId())).toList().getFirst();
+			deleteFile = allBugFiles.stream().filter(file -> !file.getLocal() && Strings.CS.equals(request.getRefId(), file.getRefId())).toList().getFirst();
 		} else {
 			// 本地
-			deleteFile = allBugFiles.stream().filter(file -> file.getLocal() && StringUtils.equals(request.getRefId(), file.getRefId())).toList().getFirst();
+			deleteFile = allBugFiles.stream().filter(file -> file.getLocal() && Strings.CS.equals(request.getRefId(), file.getRefId())).toList().getFirst();
 		}
 		LogDTO dto = buildUpdateLog(bug);
 		dto.setModifiedValue(JSON.toJSONBytes(originalFileNames));

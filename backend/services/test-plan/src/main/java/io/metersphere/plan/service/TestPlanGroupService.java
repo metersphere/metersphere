@@ -11,7 +11,7 @@ import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.dto.sdk.request.PosRequest;
 import io.metersphere.system.utils.ServiceUtils;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,7 +46,7 @@ public class TestPlanGroupService extends TestPlanSortService {
     public void refreshPos(String rangeId) {
         TestPlanExample testPlanExample = new TestPlanExample();
         testPlanExample.setOrderByClause("pos asc");
-        if (StringUtils.contains(rangeId, "_")) {
+        if (Strings.CS.contains(rangeId, "_")) {
             String[] rangeIds = rangeId.split("_");
             String projectId = rangeIds[0];
             String testPlanGroupId = rangeIds[1];
@@ -75,7 +75,7 @@ public class TestPlanGroupService extends TestPlanSortService {
                 extTestPlanMapper::selectDragInfoById,
                 extTestPlanMapper::selectNodeByPosOperator
         );
-        if (StringUtils.equalsIgnoreCase(sortDTO.getSortRangeId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+        if (Strings.CI.equals(sortDTO.getSortRangeId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
             sortDTO.setSortRangeId(request.getProjectId() + "_" + TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID);
         }
         //判断是否需要刷新排序
@@ -89,7 +89,7 @@ public class TestPlanGroupService extends TestPlanSortService {
                     extTestPlanMapper::selectDragInfoById,
                     extTestPlanMapper::selectNodeByPosOperator
             );
-            if (StringUtils.equalsIgnoreCase(sortDTO.getSortRangeId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+            if (Strings.CI.equals(sortDTO.getSortRangeId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
                 sortDTO.setSortRangeId(request.getProjectId() + "_" + TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID);
             }
         }
@@ -112,11 +112,11 @@ public class TestPlanGroupService extends TestPlanSortService {
         if (groupPlan == null) {
             throw new MSException(Translator.get("test_plan.group.error"));
         }
-        if (!StringUtils.equalsIgnoreCase(groupPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+        if (!Strings.CI.equals(groupPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
             throw new MSException(Translator.get("test_plan.group.error"));
         }
         //判断并未归档
-        if (StringUtils.equalsIgnoreCase(groupPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
+        if (Strings.CI.equals(groupPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
             throw new MSException(Translator.get("test_plan.group.error"));
         }
         //判断测试计划组下的测试计划数量是否超过20

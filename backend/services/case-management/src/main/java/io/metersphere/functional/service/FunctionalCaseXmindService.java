@@ -30,7 +30,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -204,7 +204,7 @@ public class FunctionalCaseXmindService {
     private LinkedList<BaseTreeNode> getModuleById(String moduleId, List<BaseTreeNode> tree, LinkedList<BaseTreeNode> returnList) {
 
         for (BaseTreeNode baseTreeNode : tree) {
-            if (StringUtils.equals(baseTreeNode.getId(), moduleId)) {
+            if (Strings.CS.equals(baseTreeNode.getId(), moduleId)) {
                 BaseTreeNode node = new BaseTreeNode();
                 node.setId(baseTreeNode.getId());
                 node.setName(baseTreeNode.getName());

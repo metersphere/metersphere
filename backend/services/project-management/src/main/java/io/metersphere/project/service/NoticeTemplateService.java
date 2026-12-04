@@ -19,6 +19,7 @@ import io.metersphere.system.notice.utils.MessageTemplateUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -100,7 +101,7 @@ public class NoticeTemplateService {
         for (CustomField customField : customFields) {
             MessageTemplateFieldDTO messageTemplateFieldDTO = new MessageTemplateFieldDTO();
             messageTemplateFieldDTO.setId(customField.getName());
-            if (StringUtils.equalsAnyIgnoreCase(customField.getName(),
+            if (Strings.CI.equalsAny(customField.getName(),
                     DefaultBugCustomField.DEGREE.getName(), DefaultFunctionalCustomField.PRIORITY.getName())) {
                 // 缺陷严重程度, 用例等级 作为系统内置的自定义字段需要国际化后在模板展示
                 messageTemplateFieldDTO.setName(Translator.get("custom_field." + customField.getName()));
@@ -155,10 +156,10 @@ public class NoticeTemplateService {
         List<MessageTemplateFieldDTO> domainTemplateFields = getDomainTemplateFields(projectId, taskType);
         messageTemplateResultDTO.setFieldList(domainTemplateFields);
         Map<String, String> fieldSourceMap = MessageTemplateUtils.getFieldSourceMap();
-        if (!StringUtils.equalsIgnoreCase(taskType, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK) && !StringUtils.equalsIgnoreCase(taskType, NoticeConstants.TaskType.BUG_TASK)) {
+        if (!Strings.CI.equals(taskType, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK) && !Strings.CI.equals(taskType, NoticeConstants.TaskType.BUG_TASK)) {
             fieldSourceMap.remove(NoticeConstants.FieldSource.CUSTOM_FIELD);
         }
-        if (!StringUtils.equalsIgnoreCase(taskType, NoticeConstants.TaskType.API_REPORT_TASK) && !StringUtils.equalsIgnoreCase(taskType, NoticeConstants.TaskType.TEST_PLAN_REPORT_TASK)) {
+        if (!Strings.CI.equals(taskType, NoticeConstants.TaskType.API_REPORT_TASK) && !Strings.CI.equals(taskType, NoticeConstants.TaskType.TEST_PLAN_REPORT_TASK)) {
             fieldSourceMap.remove(NoticeConstants.FieldSource.REPORT_FIELD);
         }
         List<OptionDTO> optionDTOList = new ArrayList<>();

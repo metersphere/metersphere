@@ -19,6 +19,7 @@ import io.metersphere.system.log.service.OperationLogService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -259,7 +260,7 @@ public class TestPlanLogService {
     }
 
     private String getLogModule(TestPlan testPlan) {
-        if (StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN)) {
+        if (Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN)) {
             return OperationLogModule.TEST_PLAN_TEST_PLAN;
         } else {
             return OperationLogModule.TEST_PLAN_TEST_PLAN_GROUP;

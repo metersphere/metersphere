@@ -8,7 +8,7 @@ import io.metersphere.sdk.util.LogUtils;
 import io.metersphere.system.domain.Plugin;
 import io.metersphere.system.dto.sdk.OptionDTO;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,7 +81,7 @@ public class JdbcDriverPluginService {
         String[] split = driverId.split(DRIVER_OPTION_SEPARATOR);
         String pluginId = split[0];
         String className = split[1];
-        if (StringUtils.equals(pluginId, SYSTEM_PLUGIN_ID)) {
+        if (Strings.CS.equals(pluginId, SYSTEM_PLUGIN_ID)) {
             try {
                return (Driver) Class.forName(MYSQL_DRIVER_CLASS_NAME).getConstructor().newInstance();
             } catch (Exception e) {
@@ -90,7 +90,7 @@ public class JdbcDriverPluginService {
             }
         }
         List<Driver> extensions = pluginLoadService.getMsPluginManager().getExtensions(Driver.class, pluginId);
-        return extensions.stream().filter(driver -> StringUtils.equals(driver.getClass().getName(), className))
+        return extensions.stream().filter(driver -> Strings.CS.equals(driver.getClass().getName(), className))
                 .findFirst()
                 .orElseThrow(() -> new MSException("未找到对应的驱动"));
     }

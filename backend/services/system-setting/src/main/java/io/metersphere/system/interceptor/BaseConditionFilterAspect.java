@@ -11,7 +11,7 @@ import io.metersphere.system.dto.sdk.DBCombineSearch;
 import io.metersphere.system.utils.SessionUtils;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
@@ -68,7 +68,7 @@ public class BaseConditionFilterAspect {
         List<CombineCondition> validConditions = getValidConditions(combineSearch.getConditions());
         validConditions.forEach(item -> {
             if (item.getValue() != null && item.getValue() instanceof String strValue
-                    && StringUtils.equalsAny(item.getOperator(), CombineCondition.CombineConditionOperator.CONTAINS.name(),
+                    && Strings.CS.equalsAny(item.getOperator(), CombineCondition.CombineConditionOperator.CONTAINS.name(),
                     CombineCondition.CombineConditionOperator.NOT_CONTAINS.name())) {
                 // 转义 mysql 的特殊字符
                 item.setValue(BaseCondition.transferKeyword(strValue));
@@ -93,10 +93,10 @@ public class BaseConditionFilterAspect {
         Iterator<CombineCondition> iterator = customFieldConditions.iterator();
         while (iterator.hasNext()) {
             CombineCondition customFieldCondition = iterator.next();
-            if (StringUtils.equalsAny(customFieldCondition.getOperator(), CombineCondition.CombineConditionOperator.EMPTY.name())) {
+            if (Strings.CS.equalsAny(customFieldCondition.getOperator(), CombineCondition.CombineConditionOperator.EMPTY.name())) {
                 customFiledEmptyConditions.add(customFieldCondition);
                 iterator.remove();
-            } else if (StringUtils.equalsAny(customFieldCondition.getOperator(),
+            } else if (Strings.CS.equalsAny(customFieldCondition.getOperator(),
                     CombineCondition.CombineConditionOperator.COUNT_LT.name(),
                     CombineCondition.CombineConditionOperator.NOT_IN.name(),
                     CombineCondition.CombineConditionOperator.NOT_EQUALS.name(),
@@ -116,7 +116,7 @@ public class BaseConditionFilterAspect {
         dbCombineSearch.setUserViewConditions(List.of());
         for (InternalUserView internalUserView : InternalUserView.values()) {
             UserViewDTO userView = internalUserView.getUserView();
-            if (StringUtils.equals(userView.getId(), viewId)) {
+            if (Strings.CS.equals(userView.getId(), viewId)) {
                 // 复制视图查询条件
                 List<CombineCondition> conditions = JSON.parseArray(JSON.toJSONString(userView.getConditions()), CombineCondition.class);
                 replaceCurrentUser(conditions);
@@ -136,7 +136,7 @@ public class BaseConditionFilterAspect {
             if (value instanceof List arrayValues) {
                 for (int i = 0; i < arrayValues.size(); i++) {
                     Object arrayValue = arrayValues.get(i);
-                    if (arrayValue != null && StringUtils.equals(arrayValue.toString(), InternalUserView.CURRENT_USER)) {
+                    if (arrayValue != null && Strings.CS.equals(arrayValue.toString(), InternalUserView.CURRENT_USER)) {
                         // 替换当前用户的用户ID
                         arrayValues.set(i, SessionUtils.getUserId());
                     }

@@ -23,6 +23,7 @@ import io.metersphere.system.mapper.UserRoleRelationMapper;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -189,8 +190,8 @@ class GlobalUserRoleRelationControllerTests extends BaseTest {
 
         // 校验检索
         if (StringUtils.isNotBlank(keyword)) {
-            Assertions.assertTrue(options.stream().anyMatch(item -> StringUtils.containsIgnoreCase(item.getName(), keyword)
-                    || StringUtils.containsIgnoreCase(item.getEmail(), keyword)));
+            Assertions.assertTrue(options.stream().anyMatch(item -> Strings.CI.contains(item.getName(), keyword)
+                    || Strings.CI.contains(item.getEmail(), keyword)));
         }
     }
 

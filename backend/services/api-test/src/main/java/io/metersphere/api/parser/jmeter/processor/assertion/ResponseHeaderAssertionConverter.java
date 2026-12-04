@@ -7,6 +7,7 @@ import io.metersphere.sdk.dto.api.result.ResponseAssertionResult;
 import io.metersphere.sdk.util.EnumValidator;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.assertions.ResponseAssertion;
 import org.apache.jorphan.collections.HashTree;
 
@@ -67,7 +68,7 @@ public class ResponseHeaderAssertionConverter extends AssertionConverter<MsRespo
                     .replace("%value", expectedValue);
         }
 
-        if (StringUtils.startsWith(msAssertionCondition.name(), "NOT")) {
+        if (Strings.CS.startsWith(msAssertionCondition.name(), "NOT")) {
             // 如果是 not 则结果取反
             assertion.setToNotType();
         }

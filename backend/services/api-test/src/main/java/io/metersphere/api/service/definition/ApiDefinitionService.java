@@ -56,6 +56,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -218,7 +219,7 @@ public class ApiDefinitionService extends MoveNodeService {
         if (protocols.contains("HTTP")) {
             List<ApiDefinition> apiDefinitions = extApiDefinitionMapper.selectBaseInfoByProjectId(projectId, List.of("HTTP"), ignoreApiIds);
             List<ApiDefinition> httpApiList = apiDefinitions.stream()
-                    .filter(api -> StringUtils.equalsIgnoreCase(api.getProtocol(), "http"))
+                    .filter(api -> Strings.CI.equals(api.getProtocol(), "http"))
                     .toList();
             apiDefinitions = null;
             List<String> apiInStepList = new ArrayList<>(CommonBeanFactory.getBean(ApiScenarioService.class).selectApiIdInCustomRequest(projectId, httpApiList));
@@ -618,7 +619,7 @@ public class ApiDefinitionService extends MoveNodeService {
 
     private void checkAddExist(ApiDefinition apiDefinition) {
         ApiDefinitionExample example = new ApiDefinitionExample();
-        if (StringUtils.equals(apiDefinition.getProtocol(), ApiConstants.HTTP_PROTOCOL)) {
+        if (Strings.CS.equals(apiDefinition.getProtocol(), ApiConstants.HTTP_PROTOCOL)) {
             example.createCriteria()
                     .andPathEqualTo(apiDefinition.getPath())
                     .andMethodEqualTo(apiDefinition.getMethod())
@@ -639,7 +640,7 @@ public class ApiDefinitionService extends MoveNodeService {
     }
 
     private void checkUpdateExist(ApiDefinition apiDefinition, ApiDefinition originApiDefinition) {
-        if (StringUtils.equals(originApiDefinition.getProtocol(), ApiConstants.HTTP_PROTOCOL)) {
+        if (Strings.CS.equals(originApiDefinition.getProtocol(), ApiConstants.HTTP_PROTOCOL)) {
             if (StringUtils.isNotEmpty(apiDefinition.getPath()) || StringUtils.isNotEmpty(apiDefinition.getMethod())) {
                 ApiDefinitionExample example = new ApiDefinitionExample();
                 String method = StringUtils.isBlank(apiDefinition.getMethod()) ? originApiDefinition.getMethod() : apiDefinition.getMethod();
@@ -1163,14 +1164,14 @@ public class ApiDefinitionService extends MoveNodeService {
 
     public void editPos(ApiEditPosRequest request, String userId) {
         ApiDefinition apiDefinition = checkApiDefinition(request.getMoveId());
-        if (StringUtils.isNotBlank(request.getModuleId()) && !StringUtils.equals(request.getModuleId(), apiDefinition.getModuleId())) {
+        if (StringUtils.isNotBlank(request.getModuleId()) && !Strings.CS.equals(request.getModuleId(), apiDefinition.getModuleId())) {
             checkModuleExist(request.getModuleId());
             apiDefinition.setModuleId(request.getModuleId());
             apiDefinition.setUpdateTime(System.currentTimeMillis());
             apiDefinition.setUpdateUser(userId);
             apiDefinitionMapper.updateByPrimaryKeySelective(apiDefinition);
         }
-        if (StringUtils.equals(request.getTargetId(), request.getMoveId())) {
+        if (Strings.CS.equals(request.getTargetId(), request.getMoveId())) {
             return;
         }
         moveNode(request);
@@ -1222,7 +1223,7 @@ public class ApiDefinitionService extends MoveNodeService {
     }
 
     public void checkModuleExist(String moduleId) {
-        if (StringUtils.equals(moduleId, "root")) {
+        if (Strings.CS.equals(moduleId, "root")) {
             return;
         }
         ApiDefinitionModule apiDefinitionModule = apiDefinitionModuleMapper.selectByPrimaryKey(moduleId);
@@ -1254,7 +1255,7 @@ public class ApiDefinitionService extends MoveNodeService {
             for (HttpResponse httpResponse : httpResponses) {
                 responseUpdateFiles.addAll(apiCommonService.getApiBodyFiles(httpResponse.getBody())
                         .stream()
-                        .filter(file -> StringUtils.equals(originFileAssociation.getFileId(), file.getFileId()))
+                        .filter(file -> Strings.CS.equals(originFileAssociation.getFileId(), file.getFileId()))
                         .toList());
 
             }
@@ -1353,11 +1354,11 @@ public class ApiDefinitionService extends MoveNodeService {
     }
 
     private boolean isArrayItem(JsonSchemaItem jsonSchemaItem) {
-        return StringUtils.equals(jsonSchemaItem.getType(), PropertyConstant.ARRAY);
+        return Strings.CS.equals(jsonSchemaItem.getType(), PropertyConstant.ARRAY);
     }
 
     private boolean isObjectItem(JsonSchemaItem jsonSchemaItem) {
-        return StringUtils.equals(jsonSchemaItem.getType(), PropertyConstant.OBJECT);
+        return Strings.CS.equals(jsonSchemaItem.getType(), PropertyConstant.OBJECT);
     }
 
     public Map<String, String> copyFile(ApiFileCopyRequest request) {

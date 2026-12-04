@@ -52,6 +52,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -342,7 +343,7 @@ public class TestPlanFunctionalCaseService extends TestPlanResourceService {
         // 获取所有的项目id
         List<String> projectIds = moduleLists.stream().map(ProjectOptionDTO::getName).distinct().toList();
         // moduleLists中id=root的数据
-        List<ProjectOptionDTO> rootModuleList = moduleLists.stream().filter(item -> StringUtils.equals(item.getId(), ModuleConstants.DEFAULT_NODE_ID)).toList();
+        List<ProjectOptionDTO> rootModuleList = moduleLists.stream().filter(item -> Strings.CS.equals(item.getId(), ModuleConstants.DEFAULT_NODE_ID)).toList();
 
         Map<String, List<ProjectOptionDTO>> projectRootMap = rootModuleList.stream().collect(Collectors.groupingBy(ProjectOptionDTO::getName));
         List<FunctionalCaseModuleDTO> functionalModuleIds = extTestPlanFunctionalCaseMapper.selectBaseByProjectIdAndTestPlanId(testPlanId);
@@ -366,7 +367,7 @@ public class TestPlanFunctionalCaseService extends TestPlanResourceService {
             }
             List<BaseTreeNode> baseTreeNodes = functionalCaseModuleService.buildTreeAndCountResource(nodeByNodeIds, needCreatRoot, Translator.get("functional_case.module.default.name"));
             for (BaseTreeNode baseTreeNode : baseTreeNodes) {
-                if (StringUtils.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
+                if (Strings.CS.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
                     // 默认拼项目id
                     baseTreeNode.setId(projectId + "_" + ModuleConstants.DEFAULT_NODE_ID);
                 }
@@ -419,7 +420,7 @@ public class TestPlanFunctionalCaseService extends TestPlanResourceService {
         List<FunctionalCaseModuleCountDTO> projectModuleCountDTOList = extTestPlanFunctionalCaseMapper.countModuleIdByRequest(request, false);
         Map<String, List<FunctionalCaseModuleCountDTO>> projectCountMap = projectModuleCountDTOList.stream().collect(Collectors.groupingBy(FunctionalCaseModuleCountDTO::getProjectId));
         Map<String, Long> projectModuleCountMap = projectModuleCountDTOList.stream()
-                .filter(item -> StringUtils.equals(item.getModuleId(), item.getProjectId() + "_" + ModuleConstants.DEFAULT_NODE_ID))
+                .filter(item -> Strings.CS.equals(item.getModuleId(), item.getProjectId() + "_" + ModuleConstants.DEFAULT_NODE_ID))
                 .collect(Collectors.groupingBy(FunctionalCaseModuleCountDTO::getModuleId, Collectors.summingLong(FunctionalCaseModuleCountDTO::getDataCount)));
         projectCountMap.forEach((projectId, moduleCountDTOList) -> {
             List<ModuleCountDTO> moduleCountDTOS = new ArrayList<>();
@@ -645,12 +646,12 @@ public class TestPlanFunctionalCaseService extends TestPlanResourceService {
             testPlanSendNoticeService.sendNoticeCase(relatedUsers, userId, caseId, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.EXECUTE_AT, testPlanId);
         }
 
-        if (StringUtils.equalsIgnoreCase(lastExecResult, ResultStatus.SUCCESS.name())) {
+        if (Strings.CI.equals(lastExecResult, ResultStatus.SUCCESS.name())) {
             //成功 发送通知
             testPlanSendNoticeService.sendNoticeCase(new ArrayList<>(), userId, caseId, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.EXECUTE_PASSED, testPlanId);
         }
 
-        if (StringUtils.equalsIgnoreCase(lastExecResult, ResultStatus.ERROR.name())) {
+        if (Strings.CI.equals(lastExecResult, ResultStatus.ERROR.name())) {
             //失败 发送通知
             testPlanSendNoticeService.sendNoticeCase(new ArrayList<>(), userId, caseId, NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.EXECUTE_FAIL, testPlanId);
         }
@@ -755,7 +756,7 @@ public class TestPlanFunctionalCaseService extends TestPlanResourceService {
 
     private static void setHistoryInfo(FunctionalCaseStepDTO newCaseStep, Map<String, FunctionalCaseStepDTO> historyStepMap) {
         FunctionalCaseStepDTO historyStep = historyStepMap.get(newCaseStep.getId());
-        if (historyStep != null && StringUtils.equals(historyStep.getDesc(), newCaseStep.getDesc()) && StringUtils.equals(historyStep.getResult(), newCaseStep.getResult())) {
+        if (historyStep != null && Strings.CS.equals(historyStep.getDesc(), newCaseStep.getDesc()) && Strings.CS.equals(historyStep.getResult(), newCaseStep.getResult())) {
             newCaseStep.setExecuteResult(historyStep.getExecuteResult());
             newCaseStep.setActualResult(historyStep.getActualResult());
         }
@@ -923,8 +924,8 @@ public class TestPlanFunctionalCaseService extends TestPlanResourceService {
 
     @Override
     public void initResourceDefaultCollection(String planId, List<TestPlanCollectionDTO> defaultCollections) {
-        TestPlanCollectionDTO defaultCollection = defaultCollections.stream().filter(collection -> StringUtils.equals(collection.getType(), CaseType.FUNCTIONAL_CASE.getKey())
-                && !StringUtils.equals(collection.getParentId(), "NONE")).toList().getFirst();
+        TestPlanCollectionDTO defaultCollection = defaultCollections.stream().filter(collection -> Strings.CS.equals(collection.getType(), CaseType.FUNCTIONAL_CASE.getKey())
+                && !Strings.CS.equals(collection.getParentId(), "NONE")).toList().getFirst();
         SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);
         TestPlanFunctionalCaseMapper functionalBatchMapper = sqlSession.getMapper(TestPlanFunctionalCaseMapper.class);
         TestPlanFunctionalCase record = new TestPlanFunctionalCase();

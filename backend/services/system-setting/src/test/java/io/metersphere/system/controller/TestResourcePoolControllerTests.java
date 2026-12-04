@@ -22,7 +22,7 @@ import io.metersphere.system.utils.Pager;
 import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.mockserver.client.MockServerClient;
 import org.mockserver.model.Header;
@@ -488,7 +488,7 @@ class TestResourcePoolControllerTests extends BaseTest {
     private void dealTestResourcePoolFiled(String urlType) throws Exception {
         String url;
         String id = "";
-        if (StringUtils.equals(urlType, "ADD")) {
+        if (Strings.CS.equals(urlType, "ADD")) {
             url = TEST_RESOURCE_POOL_ADD;
         } else {
             //更新 ID 为空
@@ -563,12 +563,12 @@ class TestResourcePoolControllerTests extends BaseTest {
         Pager<?> sortPageData = JSON.parseObject(JSON.toJSONString(sortHolder.getData()), Pager.class);
         // 返回值中取出第一条ID最大的数据, 并判断是否是default-admin
         TestResourcePoolDTO testResourcePoolDTO = JSON.parseArray(JSON.toJSONString(sortPageData.getList()), TestResourcePoolDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.equals(testResourcePoolDTO.getName(), keyWord));
+        Assertions.assertTrue(Strings.CS.equals(testResourcePoolDTO.getName(), keyWord));
         return testResourcePoolDTO;
     }
 
     private void requestPost(String urlType, String url, String id, TestResourcePoolRequest testResourcePoolRequest, ResultMatcher resultMatcher) throws Exception {
-        if (!StringUtils.equals(urlType, "ADD")) {
+        if (!Strings.CS.equals(urlType, "ADD")) {
             testResourcePoolRequest.setId(id);
         }
         mockMvc.perform(MockMvcRequestBuilders.post(url)

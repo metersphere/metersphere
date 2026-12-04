@@ -11,7 +11,7 @@ import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.dto.sdk.TemplateCustomFieldDTO;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.poi.ss.usermodel.Comment;
 import org.apache.poi.ss.usermodel.Drawing;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -95,7 +95,7 @@ public class FunctionCaseTemplateWriteHandler implements RowWriteHandler {
                 if (customField.containsKey(entry.getKey())) {
                     TemplateCustomFieldDTO templateCustomFieldDTO = customField.get(entry.getKey());
                     List<String> strings = customFieldOptionsMap.get(entry.getKey());
-                    if (StringUtils.equalsAnyIgnoreCase(templateCustomFieldDTO.getType(), CustomFieldType.MULTIPLE_MEMBER.name(), CustomFieldType.MEMBER.name())) {
+                    if (Strings.CI.equalsAny(templateCustomFieldDTO.getType(), CustomFieldType.MULTIPLE_MEMBER.name(), CustomFieldType.MEMBER.name())) {
                         if (templateCustomFieldDTO.getRequired()) {
                             setComment(fieldMap.get(entry.getKey()), Translator.get("required").concat(",").concat(Translator.get("excel.template.member")));
                         } else {

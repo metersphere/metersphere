@@ -27,6 +27,7 @@ import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.Assertions;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
@@ -201,15 +202,15 @@ public class TestPlanTestService {
     }
 
     public long countResource(String id, String resourceFunctionalCase) {
-        if (StringUtils.equals(TestPlanResourceConstants.RESOURCE_FUNCTIONAL_CASE, resourceFunctionalCase)) {
+        if (Strings.CS.equals(TestPlanResourceConstants.RESOURCE_FUNCTIONAL_CASE, resourceFunctionalCase)) {
             TestPlanFunctionalCaseExample example = new TestPlanFunctionalCaseExample();
             example.createCriteria().andTestPlanIdEqualTo(id);
             return testPlanFunctionalCaseMapper.countByExample(example);
-        } else if (StringUtils.equals(TestPlanResourceConstants.RESOURCE_API_CASE, resourceFunctionalCase)) {
+        } else if (Strings.CS.equals(TestPlanResourceConstants.RESOURCE_API_CASE, resourceFunctionalCase)) {
             TestPlanApiCaseExample example = new TestPlanApiCaseExample();
             example.createCriteria().andTestPlanIdEqualTo(id);
             return testPlanApiCaseMapper.countByExample(example);
-        } else if (StringUtils.equals(TestPlanResourceConstants.RESOURCE_API_SCENARIO, resourceFunctionalCase)) {
+        } else if (Strings.CS.equals(TestPlanResourceConstants.RESOURCE_API_SCENARIO, resourceFunctionalCase)) {
             TestPlanApiScenarioExample example = new TestPlanApiScenarioExample();
             example.createCriteria().andTestPlanIdEqualTo(id);
             return testPlanApiScenarioMapper.countByExample(example);
@@ -379,17 +380,17 @@ public class TestPlanTestService {
     }
 
     public void setResourcePos(String id, String resourceType, long pos) {
-        if (StringUtils.equals(resourceType, TestPlanResourceConstants.RESOURCE_FUNCTIONAL_CASE)) {
+        if (Strings.CS.equals(resourceType, TestPlanResourceConstants.RESOURCE_FUNCTIONAL_CASE)) {
             TestPlanFunctionalCase updateCase = new TestPlanFunctionalCase();
             updateCase.setId(id);
             updateCase.setPos(pos);
             testPlanFunctionalCaseMapper.updateByPrimaryKeySelective(updateCase);
-        } else if (StringUtils.equals(resourceType, TestPlanResourceConstants.RESOURCE_API_CASE)) {
+        } else if (Strings.CS.equals(resourceType, TestPlanResourceConstants.RESOURCE_API_CASE)) {
             TestPlanApiCase updateCase = new TestPlanApiCase();
             updateCase.setId(id);
             updateCase.setPos(pos);
             testPlanApiCaseMapper.updateByPrimaryKeySelective(updateCase);
-        } else if (StringUtils.equals(resourceType, TestPlanResourceConstants.RESOURCE_API_SCENARIO)) {
+        } else if (Strings.CS.equals(resourceType, TestPlanResourceConstants.RESOURCE_API_SCENARIO)) {
             TestPlanApiScenario updateCase = new TestPlanApiScenario();
             updateCase.setId(id);
             updateCase.setPos(pos);

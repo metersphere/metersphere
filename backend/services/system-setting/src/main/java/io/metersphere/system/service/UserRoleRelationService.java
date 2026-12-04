@@ -23,6 +23,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -124,7 +125,7 @@ public class UserRoleRelationService {
                 returnMap.put(userRoleRelation.getUserId(), userInfo);
             }
             UserRole userRole = userRoleMap.get(userRoleRelation.getRoleId());
-            if (userRole != null && StringUtils.equalsIgnoreCase(userRole.getType(), UserRoleScope.SYSTEM)) {
+            if (userRole != null && Strings.CI.equals(userRole.getType(), UserRoleScope.SYSTEM)) {
                 userInfo.setUserRole(userRole);
             }
             Organization organization = organizationMap.get(userRoleRelation.getSourceId());

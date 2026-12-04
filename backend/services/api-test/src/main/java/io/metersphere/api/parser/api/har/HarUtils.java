@@ -32,6 +32,7 @@ import io.metersphere.api.utils.JSONUtil;
 import io.metersphere.sdk.util.JSON;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.json.JSONObject;
 
 import java.io.IOException;
@@ -125,7 +126,7 @@ public class HarUtils {
     private static void parseCookieParameters(HarCookie harCookie, List<MsHeader> headers) {
         boolean hasCookie = false;
         for (MsHeader header : headers) {
-            if (StringUtils.equalsIgnoreCase("Cookie", header.getKey())) {
+            if (Strings.CI.equals("Cookie", header.getKey())) {
                 hasCookie = true;
                 String cookies = Optional.ofNullable(header.getValue()).orElse(StringUtils.EMPTY);
                 header.setValue(cookies + harCookie.name + "=" + harCookie.value + ";");
@@ -141,7 +142,7 @@ public class HarUtils {
             return;
         }
         HarPostData content = requestBody.postData;
-        if (StringUtils.equalsIgnoreCase("GET", requestBody.method) || requestBody.postData == null) {
+        if (Strings.CI.equals("GET", requestBody.method) || requestBody.postData == null) {
             return;
         }
         String bodyType = content.mimeType;
@@ -164,7 +165,7 @@ public class HarUtils {
                 }
                 body.setWwwFormBody(kv);
             } else if (bodyType.startsWith(org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)) {
-                if (bodyType.contains("boundary=") && StringUtils.contains(content.text, getBoundaryFromContentType(bodyType))) {
+                if (bodyType.contains("boundary=") && Strings.CS.contains(content.text, getBoundaryFromContentType(bodyType))) {
                     String[] textArr = StringUtils.split(content.text, "\r\n");
                     String paramData = parseMultipartByTextArr(textArr);
                     JSONObject obj = null;
@@ -226,7 +227,7 @@ public class HarUtils {
     }
 
     private static String getBoundaryFromContentType(String contentType) {
-        if (StringUtils.contains(contentType, "boundary=")) {
+        if (Strings.CS.contains(contentType, "boundary=")) {
             String[] strArr = StringUtils.split(contentType, "boundary=");
             return strArr[strArr.length - 1];
         }
@@ -245,7 +246,7 @@ public class HarUtils {
     protected static void addHeader(List<MsHeader> headers, String key, String value, String description) {
         boolean hasContentType = false;
         for (MsHeader header : headers) {
-            if (StringUtils.equalsIgnoreCase(header.getKey(), key)) {
+            if (Strings.CI.equals(header.getKey(), key)) {
                 hasContentType = true;
             }
         }

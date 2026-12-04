@@ -21,7 +21,7 @@ import io.metersphere.system.uid.IDGenerator;
 import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -90,8 +90,8 @@ public class ProjectUserRoleControllerTests extends BaseTest {
         Assertions.assertTrue(JSON.parseArray(JSON.toJSONString(pageData.getList())).size() <= request.getPageSize());
         // 返回值中取出第一条数据, 并判断是否包含关键字default
         ProjectUserRoleDTO projectUserRoleDTO = JSON.parseArray(JSON.toJSONString(pageData.getList()), ProjectUserRoleDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(projectUserRoleDTO.getName(), request.getKeyword())
-                || StringUtils.contains(projectUserRoleDTO.getId(), request.getKeyword()));
+        Assertions.assertTrue(Strings.CS.contains(projectUserRoleDTO.getName(), request.getKeyword())
+                || Strings.CS.contains(projectUserRoleDTO.getId(), request.getKeyword()));
         // 权限校验
         request.setProjectId(DEFAULT_PROJECT_ID);
         requestPostPermissionTest(PermissionConstants.PROJECT_GROUP_READ, PROJECT_USER_ROLE_LIST, request);
@@ -131,8 +131,8 @@ public class ProjectUserRoleControllerTests extends BaseTest {
         // 返回值不为空, 取第一条是否包含关键字
         Assertions.assertNotNull(pageData);
         ProjectUserRoleDTO roleDTO = JSON.parseArray(JSON.toJSONString(pageData.getList()), ProjectUserRoleDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(roleDTO.getName(), roleRequest.getKeyword())
-                || StringUtils.contains(roleDTO.getId(), roleRequest.getKeyword()));
+        Assertions.assertTrue(Strings.CS.contains(roleDTO.getName(), roleRequest.getKeyword())
+                || Strings.CS.contains(roleDTO.getId(), roleRequest.getKeyword()));
         // 权限校验
         requestPostPermissionTest(PermissionConstants.PROJECT_GROUP_ADD, PROJECT_USER_ROLE_ADD, request);
     }
@@ -200,8 +200,8 @@ public class ProjectUserRoleControllerTests extends BaseTest {
         // 返回值不为空
         Assertions.assertNotNull(pageData);
         ProjectUserRoleDTO roleDTO = JSON.parseArray(JSON.toJSONString(pageData.getList()), ProjectUserRoleDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(roleDTO.getName(), roleRequest.getKeyword())
-                || StringUtils.contains(roleDTO.getId(), roleRequest.getKeyword()));
+        Assertions.assertTrue(Strings.CS.contains(roleDTO.getName(), roleRequest.getKeyword())
+                || Strings.CS.contains(roleDTO.getId(), roleRequest.getKeyword()));
         // 权限校验
         requestPostPermissionTest(PermissionConstants.PROJECT_GROUP_UPDATE, PROJECT_USER_ROLE_UPDATE, request);
     }
@@ -311,8 +311,8 @@ public class ProjectUserRoleControllerTests extends BaseTest {
         List<User> userList = JSON.parseArray(JSON.toJSONString(pageData.getList()), User.class);
         if (CollectionUtils.isNotEmpty(userList)) {
             User user = userList.getFirst();
-            Assertions.assertTrue(StringUtils.contains(user.getName(), request.getKeyword())
-                    || StringUtils.contains(user.getId(), request.getKeyword()));
+            Assertions.assertTrue(Strings.CS.contains(user.getName(), request.getKeyword())
+                    || Strings.CS.contains(user.getId(), request.getKeyword()));
         }
 
         // email搜索

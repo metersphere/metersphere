@@ -1,6 +1,5 @@
 package io.metersphere.system.service;
 
-import com.alibaba.excel.util.StringUtils;
 import io.metersphere.sdk.constants.InternalUserRole;
 import io.metersphere.sdk.constants.UserRoleEnum;
 import io.metersphere.sdk.constants.UserRoleType;
@@ -16,6 +15,7 @@ import io.metersphere.system.mapper.UserRoleMapper;
 import io.metersphere.system.mapper.UserRoleRelationMapper;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -102,7 +102,7 @@ public class OrganizationUserRoleService extends BaseUserRoleService {
         String removeUserId = request.getUserIds().getFirst();
         checkMemberParam(removeUserId, request.getUserRoleId());
         //检查移除的是不是管理员
-        if (StringUtils.equals(request.getUserRoleId(),InternalUserRole.ORG_ADMIN.getValue())) {
+        if (Strings.CS.equals(request.getUserRoleId(),InternalUserRole.ORG_ADMIN.getValue())) {
             UserRoleRelationExample userRoleRelationExample = new UserRoleRelationExample();
             userRoleRelationExample.createCriteria().andUserIdNotEqualTo(removeUserId)
                     .andSourceIdEqualTo(request.getOrganizationId())

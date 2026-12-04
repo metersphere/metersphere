@@ -42,6 +42,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotBlank;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.shiro.authz.annotation.Logical;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.validation.annotation.Validated;
@@ -103,7 +104,7 @@ public class ApiDefinitionController {
         List<ApiDefinition> apiDefinitions = extApiDefinitionMapper.selectBaseInfoByProjectId(projectId, null, null);
         List<String> apiAllIds = apiDefinitions.stream().map(ApiDefinition::getId).toList();
         List<ApiDefinition> httpApiList = apiDefinitions.stream()
-                .filter(api -> StringUtils.equalsIgnoreCase(api.getProtocol(), "http"))
+                .filter(api -> Strings.CI.equals(api.getProtocol(), "http"))
                 .toList();
 
         // 获取 API 定义、测试用例 ID 和场景步骤中的 API ID

@@ -62,6 +62,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.jetbrains.annotations.NotNull;
@@ -176,7 +177,7 @@ public class FunctionalCaseFileService {
             for (String head : headList) {
                 boolean isSystemField = false;
                 for (FunctionalCaseImportFiled importFiled : importFields) {
-                    if (importFiled.getFiledLangMap().containsValue(head) && StringUtils.equals("name", importFiled.getValue()) && model.getHyperLinkName() != null) {
+                    if (importFiled.getFiledLangMap().containsValue(head) && Strings.CS.equals("name", importFiled.getValue()) && model.getHyperLinkName() != null) {
                         fields.add(model.getHyperLinkName());
                         isSystemField = true;
                         break;
@@ -830,7 +831,7 @@ public class FunctionalCaseFileService {
      * @param expectedResultList
      */
     private void buildExportStep(FunctionalCaseExcelData data, FunctionalCaseBlob functionalCaseBlob, String caseEditType, List<String> textDescriptionList, List<String> expectedResultList) {
-        if (StringUtils.equals(caseEditType, FunctionalCaseTypeConstants.CaseEditType.TEXT.name())) {
+        if (Strings.CS.equals(caseEditType, FunctionalCaseTypeConstants.CaseEditType.TEXT.name())) {
             data.setTextDescription(parseHtml(new String(functionalCaseBlob.getTextDescription() == null ? new byte[0] : functionalCaseBlob.getTextDescription(), StandardCharsets.UTF_8)));
             data.setExpectedResult(parseHtml(new String(functionalCaseBlob.getExpectedResult() == null ? new byte[0] : functionalCaseBlob.getExpectedResult(), StandardCharsets.UTF_8)));
         } else {
@@ -910,7 +911,7 @@ public class FunctionalCaseFileService {
                         .collect(Collectors.toList()));
             }
         };
-        List<FunctionalCaseHeader> textDescription = request.getSystemFields().stream().filter(item -> StringUtils.equals(item.getId(), "text_description")).toList();
+        List<FunctionalCaseHeader> textDescription = request.getSystemFields().stream().filter(item -> Strings.CS.equals(item.getId(), "text_description")).toList();
         if (CollectionUtils.isNotEmpty(textDescription)) {
             headList.add(Arrays.asList(Translator.get("case.export.columns.case_edit_type")));
         }

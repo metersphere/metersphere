@@ -22,6 +22,7 @@ import io.metersphere.system.notice.constants.NoticeConstants;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -89,9 +90,9 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.AT);
         FunctionalCaseComment functionalCaseComment = getFunctionalCaseComment(functionalCaseCommentRequest,SAVE_URL);
         FunctionalCaseComment functionalCaseComment1 = functionalCaseCommentMapper.selectByPrimaryKey(functionalCaseComment.getId());
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment1.getCaseId(), "xiaomeinvGTest"));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment1.getNotifier(), "default-project-member-user-guo-1"));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment1.getContent(), "评论你好"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment1.getCaseId(), "xiaomeinvGTest"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment1.getNotifier(), "default-project-member-user-guo-1"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment1.getContent(), "评论你好"));
     }
 
     @Test
@@ -106,9 +107,9 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.AT);
         getFunctionalCaseComment(functionalCaseCommentRequest,UPDATE_URL);
         FunctionalCaseComment functionalCaseComment2 = functionalCaseCommentMapper.selectByPrimaryKey(functionalCaseComment1.getId());
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment2.getCaseId(), functionalCaseComment1.getCaseId()));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment2.getNotifier(), functionalCaseComment1.getNotifier()));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment2.getContent(), "更新评论加@人"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment2.getCaseId(), functionalCaseComment1.getCaseId()));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment2.getNotifier(), functionalCaseComment1.getNotifier()));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment2.getContent(), "更新评论加@人"));
     }
 
 
@@ -123,9 +124,9 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.COMMENT);
         getFunctionalCaseComment(functionalCaseCommentRequest,UPDATE_URL);
         FunctionalCaseComment functionalCaseComment2 = functionalCaseCommentMapper.selectByPrimaryKey(functionalCaseComment1.getId());
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment2.getCaseId(), functionalCaseComment1.getCaseId()));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment2.getCaseId(), functionalCaseComment1.getCaseId()));
         Assertions.assertTrue(StringUtils.isBlank(functionalCaseComment2.getNotifier()));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment2.getContent(), "更新评论不发通知"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment2.getContent(), "更新评论不发通知"));
     }
 
     @Test
@@ -190,9 +191,9 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setContent("这个好");
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.AT);
         FunctionalCaseComment functionalCaseComment = getFunctionalCaseComment(functionalCaseCommentRequest,SAVE_URL);
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTest"));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getNotifier(), "default-project-member-user-guo"));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getContent(), "这个好"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTest"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getNotifier(), "default-project-member-user-guo"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getContent(), "这个好"));
     }
 
     @Test
@@ -203,9 +204,9 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setContent("这个好");
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.AT);
         FunctionalCaseComment functionalCaseComment = getFunctionalCaseComment(functionalCaseCommentRequest,SAVE_URL);
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTestOne"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTestOne"));
         Assertions.assertTrue(StringUtils.isBlank(functionalCaseComment.getNotifier()));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getContent(), "这个好"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getContent(), "这个好"));
     }
 
 
@@ -217,9 +218,9 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setContent("评论你好");
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.COMMENT);
         FunctionalCaseComment functionalCaseComment = getFunctionalCaseComment(functionalCaseCommentRequest,SAVE_URL);
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTestOne"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTestOne"));
         Assertions.assertTrue(StringUtils.isBlank(functionalCaseComment.getNotifier()));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getContent(), "评论你好"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getContent(), "评论你好"));
     }
 
     @Test
@@ -233,9 +234,9 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setParentId(functionalCaseComment1.getId());
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.REPLY);
         FunctionalCaseComment functionalCaseComment = getFunctionalCaseComment(functionalCaseCommentRequest,SAVE_URL);
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTestOne"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTestOne"));
         Assertions.assertTrue(StringUtils.isBlank(functionalCaseComment.getNotifier()));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getContent(), "评论你好"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getContent(), "评论你好"));
         FunctionalCaseComment functionalCaseComment2 = functionalCaseCommentMapper.selectByPrimaryKey(functionalCaseComment.getId());
         FunctionalCaseCommentRequest functionalCaseCommentRequestUpdate = new FunctionalCaseCommentRequest();
         functionalCaseCommentRequestUpdate.setId(functionalCaseComment2.getId());
@@ -246,7 +247,7 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequestUpdate.setEvent(NoticeConstants.Event.REPLY);
         FunctionalCaseComment functionalCaseComment3 = getFunctionalCaseComment(functionalCaseCommentRequestUpdate,UPDATE_URL);
         FunctionalCaseComment functionalCaseComment4 = functionalCaseCommentMapper.selectByPrimaryKey(functionalCaseComment3.getId());
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment4.getContent(), "更新回复评论你好"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment4.getContent(), "更新回复评论你好"));
         FunctionalCaseCommentRequest functionalCaseCommentRequestUpdate2 = new FunctionalCaseCommentRequest();
         functionalCaseCommentRequestUpdate2.setId(functionalCaseComment2.getId());
         functionalCaseCommentRequestUpdate2.setCaseId(functionalCaseComment2.getCaseId());
@@ -257,7 +258,7 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequestUpdate2.setNotifier("default-project-member-user-guo-3;default-project-member-user-guo-4;");
         FunctionalCaseComment functionalCaseComment5 = getFunctionalCaseComment(functionalCaseCommentRequestUpdate2,UPDATE_URL);
         FunctionalCaseComment functionalCaseComment6 = functionalCaseCommentMapper.selectByPrimaryKey(functionalCaseComment5.getId());
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment6.getContent(), "更新回复评论你好@"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment6.getContent(), "更新回复评论你好@"));
     }
 
     @Test
@@ -269,7 +270,7 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.REPLY);
         ResultHolder resultHolder = postFalse(functionalCaseCommentRequest,SAVE_URL);
         String message = resultHolder.getMessage();
-        Assertions.assertTrue(StringUtils.equals(message, Translator.get("case_comment.parent_id_is_null")));
+        Assertions.assertTrue(Strings.CS.equals(message, Translator.get("case_comment.parent_id_is_null")));
 
     }
 
@@ -283,7 +284,7 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.REPLY);
         ResultHolder resultHolder = postFalse(functionalCaseCommentRequest,SAVE_URL);
         String message = resultHolder.getMessage();
-        Assertions.assertTrue(StringUtils.equals(message, Translator.get("case_comment.parent_case_is_null")));
+        Assertions.assertTrue(Strings.CS.equals(message, Translator.get("case_comment.parent_case_is_null")));
 
 
     }
@@ -300,9 +301,9 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setParentId(functionalCaseComment1.getId());
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.REPLY);
         FunctionalCaseComment functionalCaseComment = getFunctionalCaseComment(functionalCaseCommentRequest,SAVE_URL);
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTest"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTest"));
         Assertions.assertTrue(StringUtils.isNotBlank(functionalCaseComment.getNotifier()));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getContent(), "评论你好"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getContent(), "评论你好"));
     }
 
     @Test
@@ -316,7 +317,7 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setEvent(NoticeConstants.Event.REPLY);
         ResultHolder resultHolder = postFalse(functionalCaseCommentRequest,SAVE_URL);
         String message = resultHolder.getMessage();
-        Assertions.assertTrue(StringUtils.equals(message, Translator.get("case_comment.reply_user_is_null")));
+        Assertions.assertTrue(Strings.CS.equals(message, Translator.get("case_comment.reply_user_is_null")));
         FunctionalCaseCommentRequest functionalCaseCommentRequestUpdate = new FunctionalCaseCommentRequest();
         functionalCaseCommentRequestUpdate.setId(functionalCaseComment1.getId());
         functionalCaseCommentRequestUpdate.setCaseId("xiaomeinvGTestOne");
@@ -325,7 +326,7 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequestUpdate.setEvent(NoticeConstants.Event.REPLY);
         ResultHolder resultHolderUpdate = postFalse(functionalCaseCommentRequestUpdate,UPDATE_URL);
         String messageUpdate = resultHolderUpdate.getMessage();
-        Assertions.assertTrue(StringUtils.equals(messageUpdate, Translator.get("case_comment.reply_user_is_null")));
+        Assertions.assertTrue(Strings.CS.equals(messageUpdate, Translator.get("case_comment.reply_user_is_null")));
 
     }
 
@@ -362,9 +363,9 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setReplyUser("default-project-member-user-guo");
         functionalCaseCommentRequest.setParentId(functionalCaseComment1.getId());
         FunctionalCaseComment functionalCaseComment = getFunctionalCaseComment(functionalCaseCommentRequest,SAVE_URL);
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTest"));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getNotifier(), "default-project-member-user-guo-3;default-project-member-user-guo-4;"));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getContent(), "评论你好"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTest"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getNotifier(), "default-project-member-user-guo-3;default-project-member-user-guo-4;"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getContent(), "评论你好"));
     }
 
     @Test
@@ -379,9 +380,9 @@ public class FunctionalCaseCommentControllerTests {
         functionalCaseCommentRequest.setReplyUser("default-project-member-user-guo");
         functionalCaseCommentRequest.setParentId(functionalCaseComment1.getId());
         FunctionalCaseComment functionalCaseComment = getFunctionalCaseComment(functionalCaseCommentRequest,SAVE_URL);
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTest"));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getNotifier(), "default-project-member-user-guo;default-project-member-user-guo;default-project-member-user-guo-4;"));
-        Assertions.assertTrue(StringUtils.equals(functionalCaseComment.getContent(), "评论你好哇"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getCaseId(), "xiaomeinvGTest"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getNotifier(), "default-project-member-user-guo;default-project-member-user-guo;default-project-member-user-guo-4;"));
+        Assertions.assertTrue(Strings.CS.equals(functionalCaseComment.getContent(), "评论你好哇"));
         Assertions.assertTrue(StringUtils.isBlank(functionalCaseComment.getReplyUser()));
 
     }
@@ -400,7 +401,7 @@ public class FunctionalCaseCommentControllerTests {
         List<FunctionalCaseCommentDTO> list = JSON.parseArray(JSON.toJSONString(resultHolder.getData()), FunctionalCaseCommentDTO.class);
         Assertions.assertTrue(CollectionUtils.isNotEmpty(list));
         for (FunctionalCaseCommentDTO functionalCaseCommentDTO : list) {
-            if (StringUtils.equals("default-project-member-user-guo;default-project-member-user-guo;default-project-member-user-guo-4;", functionalCaseCommentDTO.getNotifier())) {
+            if (Strings.CS.equals("default-project-member-user-guo;default-project-member-user-guo;default-project-member-user-guo-4;", functionalCaseCommentDTO.getNotifier())) {
                 Assertions.assertEquals(2, functionalCaseCommentDTO.getCommentUserInfos().size());
                 break;
             }

@@ -3,7 +3,7 @@ package io.metersphere.sdk.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.Data;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.List;
 import java.util.Map;
@@ -35,15 +35,15 @@ public class BaseCondition {
     }
 
     public static String transferKeyword(String keyword) {
-        if (StringUtils.contains(keyword, "\\") && !StringUtils.contains(keyword, "\\\\")) {
-            keyword = StringUtils.replace(keyword, "\\", "\\\\");
+        if (Strings.CS.contains(keyword, "\\") && !Strings.CS.contains(keyword, "\\\\")) {
+            keyword = Strings.CS.replace(keyword, "\\", "\\\\");
         }
         //判断之前有没有转义过。转义过就不再转义。耍花活的自己想办法解决
-        if (StringUtils.contains(keyword, "%") && !StringUtils.contains(keyword, "\\%")) {
-            keyword = StringUtils.replace(keyword, "%", "\\%");
+        if (Strings.CS.contains(keyword, "%") && !Strings.CS.contains(keyword, "\\%")) {
+            keyword = Strings.CS.replace(keyword, "%", "\\%");
         }
-        if (StringUtils.contains(keyword, "_") && !StringUtils.contains(keyword, "\\_")) {
-            keyword = StringUtils.replace(keyword, "_", "\\_");
+        if (Strings.CS.contains(keyword, "_") && !Strings.CS.contains(keyword, "\\_")) {
+            keyword = Strings.CS.replace(keyword, "_", "\\_");
         }
         return keyword;
     }

@@ -8,6 +8,7 @@ import io.metersphere.system.utils.ServiceUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.shiro.authz.UnauthorizedException;
 import org.apache.shiro.lang.ShiroException;
 import org.eclipse.jetty.io.EofException;
@@ -123,10 +124,10 @@ public class RestControllerExceptionHandler {
     @ExceptionHandler({EofException.class})
     public ResponseEntity<Object> handleEofException(HttpServletRequest request, Exception e) {
         String requestURI = request.getRequestURI();
-        if (StringUtils.startsWith(requestURI, "/assets")
-                || StringUtils.startsWith(requestURI, "/fonts")
-                || StringUtils.startsWith(requestURI, "/images")
-                || StringUtils.startsWith(requestURI, "/templates")) {
+        if (Strings.CS.startsWith(requestURI, "/assets")
+                || Strings.CS.startsWith(requestURI, "/fonts")
+                || Strings.CS.startsWith(requestURI, "/images")
+                || Strings.CS.startsWith(requestURI, "/templates")) {
             return ResponseEntity.internalServerError().body(null);
         }
         return ResponseEntity.internalServerError()

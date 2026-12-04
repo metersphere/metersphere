@@ -6,7 +6,7 @@ import io.metersphere.project.api.assertion.body.MsXPathAssertionItem;
 import io.metersphere.project.api.processor.extract.XPathExtract;
 import io.metersphere.sdk.dto.api.result.ResponseAssertionResult;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.assertions.XPath2Assertion;
 import org.apache.jmeter.assertions.XPathAssertion;
 import org.apache.jmeter.save.SaveService;
@@ -31,7 +31,7 @@ public class XPathAssertionConverter extends ResponseBodyTypeAssertionConverter<
                 .filter(MsXPathAssertionItem::isValid)
                 .forEach(msXPathAssertionItem -> {
                     if (needParse(msXPathAssertionItem, config)) {
-                        if (StringUtils.equals(responseFormat, XPathExtract.ResponseFormat.HTML.name())) {
+                        if (Strings.CS.equals(responseFormat, XPathExtract.ResponseFormat.HTML.name())) {
                             XPathAssertion xPathAssertion = parse2XPathAssertion(msXPathAssertionItem, globalEnable);
                             hashTree.add(xPathAssertion);
                         } else {

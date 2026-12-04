@@ -5,6 +5,7 @@ import io.metersphere.system.domain.Organization;
 import io.metersphere.system.dto.sdk.BaseTreeNode;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,17 +62,17 @@ public class TreeNodeParseUtils {
     public static String genFullModulePath(String selectModulePath, String modulePath) {
         String firstPath = selectModulePath;
         String lathPath = modulePath;
-        if (!StringUtils.startsWith(firstPath, "/")) {
+        if (!Strings.CS.startsWith(firstPath, "/")) {
             firstPath = "/" + firstPath;
         }
-        if (StringUtils.endsWith(firstPath, "/")) {
+        if (Strings.CS.endsWith(firstPath, "/")) {
             firstPath = firstPath.substring(0, firstPath.length() - 1);
         }
 
-        if (!StringUtils.startsWith(lathPath, "/")) {
+        if (!Strings.CS.startsWith(lathPath, "/")) {
             lathPath = "/" + lathPath;
         }
-        if (StringUtils.endsWith(lathPath, "/")) {
+        if (Strings.CS.endsWith(lathPath, "/")) {
             lathPath = lathPath.substring(0, firstPath.length() - 1);
         }
         return firstPath + lathPath;

@@ -6,7 +6,7 @@ import io.metersphere.sdk.constants.SessionConstants;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.LogUtils;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.reflect.MethodUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -47,7 +47,7 @@ public class SessionConfig {
         ) {
             while (scan.hasNext()) {
                 String key = scan.next();
-                if (StringUtils.contains(key, "spring:session:sessions:expires:")) {
+                if (Strings.CS.contains(key, "spring:session:sessions:expires:")) {
                     continue;
                 }
                 String sessionId = key.substring(key.lastIndexOf(":") + 1);

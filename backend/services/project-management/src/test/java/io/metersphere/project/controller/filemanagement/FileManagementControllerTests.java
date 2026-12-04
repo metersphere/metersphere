@@ -39,6 +39,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -123,7 +124,7 @@ public class FileManagementControllerTests extends BaseTest {
         //检查有没有默认节点
         boolean hasNode = false;
         for (BaseTreeNode baseTreeNode : treeNodes) {
-            if (StringUtils.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
+            if (Strings.CS.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
                 hasNode = true;
             }
             Assertions.assertNotNull(baseTreeNode.getParentId());
@@ -170,7 +171,7 @@ public class FileManagementControllerTests extends BaseTest {
         List<BaseTreeNode> treeNodes = this.getFileModuleTreeNode();
         BaseTreeNode a1Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
-            if (StringUtils.equals(baseTreeNode.getName(), request.getName())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), request.getName())) {
                 a1Node = baseTreeNode;
             }
             Assertions.assertNotNull(baseTreeNode.getParentId());
@@ -203,14 +204,14 @@ public class FileManagementControllerTests extends BaseTest {
         BaseTreeNode a2Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
             Assertions.assertNotNull(baseTreeNode.getParentId());
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode childNode : baseTreeNode.getChildren()) {
-                    if (StringUtils.equals(childNode.getName(), "a1-b1")) {
+                    if (Strings.CS.equals(childNode.getName(), "a1-b1")) {
                         a1b1Node = childNode;
                     }
                     Assertions.assertNotNull(childNode.getParentId());
                 }
-            } else if (StringUtils.equals(baseTreeNode.getName(), "a2")) {
+            } else if (Strings.CS.equals(baseTreeNode.getName(), "a2")) {
                 a2Node = baseTreeNode;
             }
         }
@@ -236,10 +237,10 @@ public class FileManagementControllerTests extends BaseTest {
         BaseTreeNode a1ChildNode = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
             Assertions.assertNotNull(baseTreeNode.getParentId());
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode childNode : baseTreeNode.getChildren()) {
                     Assertions.assertNotNull(childNode.getParentId());
-                    if (StringUtils.equals(childNode.getName(), "a1")) {
+                    if (Strings.CS.equals(childNode.getName(), "a1")) {
                         a1ChildNode = childNode;
                     }
                 }
@@ -260,13 +261,13 @@ public class FileManagementControllerTests extends BaseTest {
         BaseTreeNode a1a1c1Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
             Assertions.assertNotNull(baseTreeNode.getParentId());
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode secondNode : baseTreeNode.getChildren()) {
                     Assertions.assertNotNull(secondNode.getParentId());
-                    if (StringUtils.equals(secondNode.getName(), "a1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
+                    if (Strings.CS.equals(secondNode.getName(), "a1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
                         for (BaseTreeNode thirdNode : secondNode.getChildren()) {
                             Assertions.assertNotNull(thirdNode.getParentId());
-                            if (StringUtils.equals(thirdNode.getName(), "a1-a1-c1")) {
+                            if (Strings.CS.equals(thirdNode.getName(), "a1-a1-c1")) {
                                 a1a1c1Node = thirdNode;
                             }
                         }
@@ -287,11 +288,11 @@ public class FileManagementControllerTests extends BaseTest {
         treeNodes = this.getFileModuleTreeNode();
         BaseTreeNode a1b1c1Node = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode secondNode : baseTreeNode.getChildren()) {
-                    if (StringUtils.equals(secondNode.getName(), "a1-b1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
+                    if (Strings.CS.equals(secondNode.getName(), "a1-b1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
                         for (BaseTreeNode thirdNode : secondNode.getChildren()) {
-                            if (StringUtils.equals(thirdNode.getName(), "a1-b1-c1")) {
+                            if (Strings.CS.equals(thirdNode.getName(), "a1-b1-c1")) {
                                 a1b1c1Node = thirdNode;
                             }
                         }
@@ -310,11 +311,11 @@ public class FileManagementControllerTests extends BaseTest {
         treeNodes = this.getFileModuleTreeNode();
         BaseTreeNode a1b1c1ChildNode = null;
         for (BaseTreeNode baseTreeNode : treeNodes) {
-            if (StringUtils.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
+            if (Strings.CS.equals(baseTreeNode.getName(), "a1") && CollectionUtils.isNotEmpty(baseTreeNode.getChildren())) {
                 for (BaseTreeNode secondNode : baseTreeNode.getChildren()) {
-                    if (StringUtils.equals(secondNode.getName(), "a1-b1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
+                    if (Strings.CS.equals(secondNode.getName(), "a1-b1") && CollectionUtils.isNotEmpty(secondNode.getChildren())) {
                         for (BaseTreeNode thirdNode : secondNode.getChildren()) {
-                            if (StringUtils.equals(thirdNode.getName(), "a1-b1-c1") && CollectionUtils.isNotEmpty(thirdNode.getChildren())) {
+                            if (Strings.CS.equals(thirdNode.getName(), "a1-b1-c1") && CollectionUtils.isNotEmpty(thirdNode.getChildren())) {
                                 a1b1c1ChildNode = thirdNode.getChildren().getFirst();
                             }
                         }
@@ -396,9 +397,9 @@ public class FileManagementControllerTests extends BaseTest {
         //更改名称
         BaseTreeNode a1Node = null;
         for (BaseTreeNode node : preliminaryTreeNodes) {
-            if (StringUtils.equals(node.getName(), "a1")) {
+            if (Strings.CS.equals(node.getName(), "a1")) {
                 for (BaseTreeNode a1ChildrenNode : node.getChildren()) {
-                    if (StringUtils.equals(a1ChildrenNode.getName(), "a1")) {
+                    if (Strings.CS.equals(a1ChildrenNode.getName(), "a1")) {
                         a1Node = a1ChildrenNode;
                     }
                 }
@@ -1026,7 +1027,7 @@ public class FileManagementControllerTests extends BaseTest {
             MvcResult originalResult = this.requestGetDownloadFile(String.format(FileManagementRequestUtils.URL_FILE_PREVIEW_ORIGINAL, "admin", fileDTO.getId()), null);
             Assertions.assertTrue(originalResult.getResponse().getContentAsByteArray().length > 0);
             MvcResult compressedResult;
-            if (StringUtils.equalsIgnoreCase(fileDTO.getFileType(), "svg")) {
+            if (Strings.CI.equals(fileDTO.getFileType(), "svg")) {
                 compressedResult = this.requestGetDownloadFile(String.format(FileManagementRequestUtils.URL_FILE_PREVIEW_COMPRESSED, "admin", fileDTO.getId()), MediaType.valueOf("image/svg+xml"));
             } else {
                 compressedResult = this.requestGetDownloadFile(String.format(FileManagementRequestUtils.URL_FILE_PREVIEW_COMPRESSED, "admin", fileDTO.getId()), null);
@@ -1034,7 +1035,7 @@ public class FileManagementControllerTests extends BaseTest {
 
             byte[] fileBytes = compressedResult.getResponse().getContentAsByteArray();
             if (TempFileUtils.isImage(fileDTO.getFileType())) {
-                if (StringUtils.equals(reUploadFileId, fileDTO.getId())) {
+                if (Strings.CS.equals(reUploadFileId, fileDTO.getId())) {
                     //重新上传的文件并不是图片
                     Assertions.assertEquals(fileBytes.length, 0);
                 } else {
@@ -1051,7 +1052,7 @@ public class FileManagementControllerTests extends BaseTest {
             Assertions.assertTrue(originalResult.getResponse().getContentAsByteArray().length > 0);
 
             MvcResult compressedResult;
-            if (StringUtils.equalsIgnoreCase(fileDTO.getFileType(), "svg")) {
+            if (Strings.CI.equals(fileDTO.getFileType(), "svg")) {
                 compressedResult = this.requestGetDownloadFile(String.format(FileManagementRequestUtils.URL_FILE_PREVIEW_COMPRESSED, "admin", fileDTO.getId()), MediaType.valueOf("image/svg+xml"));
             } else {
                 testFileDTO = fileDTO;
@@ -1059,7 +1060,7 @@ public class FileManagementControllerTests extends BaseTest {
             }
             byte[] fileBytes = compressedResult.getResponse().getContentAsByteArray();
             if (TempFileUtils.isImage(fileDTO.getFileType())) {
-                if (StringUtils.equals(reUploadFileId, fileDTO.getId())) {
+                if (Strings.CS.equals(reUploadFileId, fileDTO.getId())) {
                     //重新上传的文件并不是图片
                     Assertions.assertEquals(fileBytes.length, 0);
                 } else {
@@ -1151,7 +1152,7 @@ public class FileManagementControllerTests extends BaseTest {
         Pager<List<FileInformationResponse>> result = JSON.parseObject(JSON.toJSONString(resultHolder.getData()), Pager.class);
         List<FileInformationResponse> fileList = JSON.parseArray(JSON.toJSONString(result.getList()), FileInformationResponse.class);
         for (FileInformationResponse response : fileList) {
-            if (StringUtils.equals(response.getId(), updateRequest.getId())) {
+            if (Strings.CS.equals(response.getId(), updateRequest.getId())) {
                 Assertions.assertTrue(response.getTags().contains("tag1"));
             }
         }
@@ -1305,9 +1306,9 @@ public class FileManagementControllerTests extends BaseTest {
         boolean hasNewVersion = false;
 
         for (FileVersionResponse fileVersionResponse : fileVersionResponseList) {
-            if (StringUtils.equals(fileVersionResponse.getId(), fileAssociationOldFileId)) {
+            if (Strings.CS.equals(fileVersionResponse.getId(), fileAssociationOldFileId)) {
                 hasOldVersion = true;
-            } else if (StringUtils.equals(fileVersionResponse.getId(), fileAssociationNewFileId)) {
+            } else if (Strings.CS.equals(fileVersionResponse.getId(), fileAssociationNewFileId)) {
                 hasNewVersion = true;
             }
         }
@@ -2458,19 +2459,19 @@ public class FileManagementControllerTests extends BaseTest {
         Assertions.assertNotNull(oldFileMetadata);
 
         if (StringUtils.isNotEmpty(updateRequest.getDescription())) {
-            Assertions.assertTrue(StringUtils.equals(fileMetadata.getDescription(), updateRequest.getDescription()));
+            Assertions.assertTrue(Strings.CS.equals(fileMetadata.getDescription(), updateRequest.getDescription()));
         } else {
             Assertions.assertEquals(oldFileMetadata.getDescription(), fileMetadata.getDescription());
         }
 
         if (StringUtils.isNotEmpty(updateRequest.getName())) {
-            Assertions.assertTrue(StringUtils.equals(fileMetadata.getName(), updateRequest.getName()));
+            Assertions.assertTrue(Strings.CS.equals(fileMetadata.getName(), updateRequest.getName()));
         } else {
             Assertions.assertEquals(oldFileMetadata.getName(), fileMetadata.getName());
         }
 
         if (StringUtils.isNotEmpty(updateRequest.getModuleId())) {
-            Assertions.assertTrue(StringUtils.equals(fileMetadata.getModuleId(), updateRequest.getModuleId()));
+            Assertions.assertTrue(Strings.CS.equals(fileMetadata.getModuleId(), updateRequest.getModuleId()));
         } else {
             Assertions.assertEquals(oldFileMetadata.getModuleId(), fileMetadata.getModuleId());
         }

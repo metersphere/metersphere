@@ -28,6 +28,7 @@ import io.metersphere.system.utils.ServiceUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.pf4j.PluginWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -99,13 +100,13 @@ public class ProjectApplicationService {
 
     private void doBeforeUpdate(ProjectApplication application, String currentUser) {
         BaseBugScheduleService baseBugScheduleService = CommonBeanFactory.getBean(BaseBugScheduleService.class);
-        if (StringUtils.equals(ProjectApplicationType.BUG.BUG_SYNC.name() + "_" + ProjectApplicationType.BUG_SYNC_CONFIG.SYNC_ENABLE.name(),
+        if (Strings.CS.equals(ProjectApplicationType.BUG.BUG_SYNC.name() + "_" + ProjectApplicationType.BUG_SYNC_CONFIG.SYNC_ENABLE.name(),
                 application.getType()) && baseBugScheduleService != null) {
             // 缺陷同步配置开启或关闭
             baseBugScheduleService.enableOrNotBugSyncSchedule(application.getProjectId(), currentUser, Boolean.valueOf(application.getTypeValue()));
         }
         BaseDemandScheduleService baseDemandScheduleService = CommonBeanFactory.getBean(BaseDemandScheduleService.class);
-        if (StringUtils.equals(ProjectApplicationType.CASE_RELATED_CONFIG.CASE_RELATED.name() + "_" + ProjectApplicationType.CASE_RELATED_CONFIG.CASE_ENABLE.name(),
+        if (Strings.CS.equals(ProjectApplicationType.CASE_RELATED_CONFIG.CASE_RELATED.name() + "_" + ProjectApplicationType.CASE_RELATED_CONFIG.CASE_ENABLE.name(),
                 application.getType()) && baseDemandScheduleService != null && !Boolean.parseBoolean(application.getTypeValue())) {
             // 需求同步配置关闭
             baseDemandScheduleService.enableOrNotDemandSyncSchedule(application.getProjectId(), currentUser, Boolean.valueOf(application.getTypeValue()));
@@ -532,7 +533,7 @@ public class ProjectApplicationService {
                 .stream()
                 .filter(serviceIntegration -> serviceIntegration.getEnable()    // 服务集成开启
                         && orgPluginIds.contains(pluginId)
-                        && StringUtils.equals(serviceIntegration.getPluginId(), pluginId))
+                        && Strings.CS.equals(serviceIntegration.getPluginId(), pluginId))
                 .findFirst()
                 .orElse(null);
         if (integration == null) {
@@ -665,7 +666,7 @@ public class ProjectApplicationService {
         example.createCriteria().andProjectIdEqualTo(projectId).andTypeEqualTo(ProjectApplicationType.BUG.BUG_SYNC.name() + "_MECHANISM");
         List<ProjectApplication> list = projectApplicationMapper.selectByExample(example);
         if (CollectionUtils.isNotEmpty(list)) {
-            return StringUtils.equals(list.getFirst().getTypeValue(), "increment");
+            return Strings.CS.equals(list.getFirst().getTypeValue(), "increment");
         } else {
             return false;
         }
@@ -706,7 +707,7 @@ public class ProjectApplicationService {
                 .filter(serviceIntegration -> {
                     return serviceIntegration.getEnable()    // 服务集成开启
                             && orgPluginIds.contains(serviceIntegration.getPluginId())
-                            && StringUtils.equals(serviceIntegration.getPluginId(), platformKeyConfig.getTypeValue());  // 该服务集成对应的插件有权限
+                            && Strings.CS.equals(serviceIntegration.getPluginId(), platformKeyConfig.getTypeValue());  // 该服务集成对应的插件有权限
                 })
                 .findFirst()
                 .orElse(null);

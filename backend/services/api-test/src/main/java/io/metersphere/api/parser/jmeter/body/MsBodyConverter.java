@@ -8,6 +8,7 @@ import io.metersphere.jmeter.mock.Mock;
 import io.metersphere.plugin.api.dto.ParameterConfig;
 import io.metersphere.sdk.constants.LocalRepositoryDir;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.http.entity.ContentType;
 import org.apache.jmeter.config.Arguments;
 import org.apache.jmeter.protocol.http.sampler.HTTPSamplerProxy;
@@ -69,7 +70,7 @@ public abstract class MsBodyConverter<T> {
         String fileName = file.getFileName();
         // 在对应目录下创建文件ID目录，将文件放入
         String path = LocalRepositoryDir.getSystemCacheDir() + '/' + fileId + '/' + fileName;
-        if (!StringUtils.equals(File.separator, "/")) {
+        if (!Strings.CS.equals(File.separator, "/")) {
             // windows 系统下运行，将 / 转换为 \，否则jmeter报错
             path = path.replace("/", File.separator);
         }

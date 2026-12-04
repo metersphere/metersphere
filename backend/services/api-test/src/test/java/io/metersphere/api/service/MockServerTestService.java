@@ -29,6 +29,7 @@ import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -39,7 +40,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.testcontainers.shaded.org.apache.commons.lang3.StringUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -192,7 +192,7 @@ public class MockServerTestService {
             mockMatchRule.setHeader(headerMatchRule);
         }
 
-        if (StringUtils.equalsIgnoreCase(bodyParamType, "www")) {
+        if (Strings.CI.equals(bodyParamType, "www")) {
             mockMatchRule.setBody(new BodyParamMatchRule() {{
                 this.setBodyType(Body.BodyType.WWW_FORM.name());
                 this.setWwwFormBody(new KeyValueMatchRule() {{
@@ -213,22 +213,22 @@ public class MockServerTestService {
                     }});
                 }});
             }});
-        } else if (StringUtils.equalsIgnoreCase(bodyParamType, "raw")) {
+        } else if (Strings.CI.equals(bodyParamType, "raw")) {
             mockMatchRule.setBody(new BodyParamMatchRule() {{
                 this.setBodyType(Body.BodyType.RAW.name());
                 this.getRawBody().setValue(valuePrefix + "_inputRawBody");
             }});
-        } else if (StringUtils.equalsIgnoreCase(bodyParamType, "json")) {
+        } else if (Strings.CI.equals(bodyParamType, "json")) {
             mockMatchRule.setBody(new BodyParamMatchRule() {{
                 this.setBodyType(Body.BodyType.JSON.name());
                 this.getJsonBody().setJsonValue("{\"inputAge\":123}");
             }});
-        } else if (StringUtils.equalsIgnoreCase(bodyParamType, "xml")) {
+        } else if (Strings.CI.equals(bodyParamType, "xml")) {
             mockMatchRule.setBody(new BodyParamMatchRule() {{
                 this.setBodyType(Body.BodyType.XML.name());
                 this.getXmlBody().setValue("<xml>input123</xml>");
             }});
-        } else if (StringUtils.equalsIgnoreCase(bodyParamType, "kv")) {
+        } else if (Strings.CI.equals(bodyParamType, "kv")) {
             mockMatchRule.setBody(new BodyParamMatchRule() {{
                 this.setBodyType(Body.BodyType.FORM_DATA.name());
                 this.setFormDataBody(new MockFormDataBody() {{
@@ -317,21 +317,21 @@ public class MockServerTestService {
 
     public MockHttpServletRequestBuilder getRequestBuilder(String method, String url) {
         MockHttpServletRequestBuilder requestBuilder = null;
-        if (StringUtils.equalsIgnoreCase(method, "get")) {
+        if (Strings.CI.equals(method, "get")) {
             requestBuilder = MockMvcRequestBuilders.get(url);
-        } else if (StringUtils.equalsIgnoreCase(method, "post")) {
+        } else if (Strings.CI.equals(method, "post")) {
             requestBuilder = MockMvcRequestBuilders.post(url);
-        } else if (StringUtils.equalsIgnoreCase(method, "put")) {
+        } else if (Strings.CI.equals(method, "put")) {
             requestBuilder = MockMvcRequestBuilders.put(url);
-        } else if (StringUtils.equalsIgnoreCase(method, "delete")) {
+        } else if (Strings.CI.equals(method, "delete")) {
             requestBuilder = MockMvcRequestBuilders.delete(url);
-        } else if (StringUtils.equalsIgnoreCase(method, "patch")) {
+        } else if (Strings.CI.equals(method, "patch")) {
             requestBuilder = MockMvcRequestBuilders.patch(url);
-        } else if (StringUtils.equalsIgnoreCase(method, "head")) {
+        } else if (Strings.CI.equals(method, "head")) {
             requestBuilder = MockMvcRequestBuilders.head(url);
-        } else if (StringUtils.equalsIgnoreCase(method, "options")) {
+        } else if (Strings.CI.equals(method, "options")) {
             requestBuilder = MockMvcRequestBuilders.options(url);
-        } else if (StringUtils.equalsIgnoreCase(method, "trace")) {
+        } else if (Strings.CI.equals(method, "trace")) {
             requestBuilder = MockMvcRequestBuilders.request(HttpMethod.TRACE, url);
         }
         return requestBuilder;
@@ -342,10 +342,10 @@ public class MockServerTestService {
 
     public void testNoMatchMockConfig(String method, String url, String apiDefinitionPath) throws Exception {
 
-        url = StringUtils.replace(url, "{param1}", "param1");
-        url = StringUtils.replace(url, "{param2}", "param2");
+        url = Strings.CS.replace(url, "{param1}", "param1");
+        url = Strings.CS.replace(url, "{param2}", "param2");
         MockHttpServletRequestBuilder requestBuilder;
-        if (StringUtils.equalsAnyIgnoreCase(method, "get", "delete")) {
+        if (Strings.CI.equalsAny(method, "get", "delete")) {
             requestBuilder = getRequestBuilder(method, url + IDGenerator.nextStr());
             Assertions.assertNotNull(requestBuilder);
         } else {

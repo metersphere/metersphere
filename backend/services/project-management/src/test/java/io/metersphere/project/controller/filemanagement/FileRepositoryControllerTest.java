@@ -27,6 +27,7 @@ import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -93,7 +94,7 @@ public class FileRepositoryControllerTest extends BaseTest {
         //不能有默认节点
         boolean hasNode = false;
         for (BaseTreeNode baseTreeNode : treeNodes) {
-            if (StringUtils.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
+            if (Strings.CS.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
                 hasNode = true;
             }
             Assertions.assertNotNull(baseTreeNode.getParentId());
@@ -170,7 +171,7 @@ public class FileRepositoryControllerTest extends BaseTest {
         ResultActions badRequestAction = this.requestPost(FileManagementRequestUtils.URL_FILE_REPOSITORY_CREATE, createRequest);
         badRequestAction.andExpect(status().isBadRequest());
         ResultHolder badRequestHolder = JSON.parseObject(badRequestAction.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8), ResultHolder.class);
-        Assertions.assertFalse(StringUtils.contains(badRequestHolder.getMessage(), "Exception"));
+        Assertions.assertFalse(Strings.CS.contains(badRequestHolder.getMessage(), "Exception"));
 
         StringBuilder repositoryTestUrl = new StringBuilder();
         while (repositoryTestUrl.length() < 256) {
@@ -180,7 +181,7 @@ public class FileRepositoryControllerTest extends BaseTest {
         createRequest.setUrl(repositoryTestUrl.toString());
         badRequestAction = this.requestPost(FileManagementRequestUtils.URL_FILE_REPOSITORY_CREATE, createRequest);
         badRequestHolder = JSON.parseObject(badRequestAction.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8), ResultHolder.class);
-        Assertions.assertFalse(StringUtils.contains(badRequestHolder.getMessage(), "Exception"));
+        Assertions.assertFalse(Strings.CS.contains(badRequestHolder.getMessage(), "Exception"));
 
         createRequest.setName("GITEA存储库");
         createRequest.setUrl(GITEA_URL);

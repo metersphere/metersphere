@@ -16,6 +16,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,11 +49,11 @@ public class ProjectRobotService {
     }
 
     private static void checkDingTalkAndSet(ProjectRobot projectRobot) {
-        if (StringUtils.equals(projectRobot.getPlatform(), NoticeConstants.Type.DING_TALK)) {
+        if (Strings.CS.equals(projectRobot.getPlatform(), NoticeConstants.Type.DING_TALK)) {
             if (StringUtils.isBlank(projectRobot.getType())) {
                 throw new MSException(Translator.get("ding_type_is_null"));
             }
-            if (StringUtils.equals(projectRobot.getType(), NoticeConstants.DingType.ENTERPRISE)) {
+            if (Strings.CS.equals(projectRobot.getType(), NoticeConstants.DingType.ENTERPRISE)) {
                 if (StringUtils.isBlank(projectRobot.getAppKey())) {
                     throw new MSException(Translator.get("ding_app_key_is_null"));
                 }
@@ -109,7 +110,7 @@ public class ProjectRobotService {
         List<ProjectRobot> projectRobots = robotMapper.selectByExample(projectExample);
         Map<String, String> userMap = getUserMap(projectRobots);
         for (ProjectRobot projectRobot : projectRobots) {
-            if ((StringUtils.equalsIgnoreCase(projectRobot.getPlatform(), NoticeConstants.Type.IN_SITE) || StringUtils.equalsIgnoreCase(projectRobot.getPlatform(), NoticeConstants.Type.MAIL)) && StringUtils.isNotBlank(projectRobot.getDescription())) {
+            if ((Strings.CI.equals(projectRobot.getPlatform(), NoticeConstants.Type.IN_SITE) || Strings.CI.equals(projectRobot.getPlatform(), NoticeConstants.Type.MAIL)) && StringUtils.isNotBlank(projectRobot.getDescription())) {
                 projectRobot.setDescription(Translator.get(projectRobot.getDescription()));
                 projectRobot.setName(Translator.get(projectRobot.getName()));
             }

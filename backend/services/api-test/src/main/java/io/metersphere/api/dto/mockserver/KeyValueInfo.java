@@ -4,6 +4,7 @@ import io.metersphere.api.constants.mockserver.ParamConditionEnums;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 @Data
 public class KeyValueInfo {
@@ -23,10 +24,10 @@ public class KeyValueInfo {
     public boolean matchValue(String value) {
         try {
             return switch (ParamConditionEnums.valueOf(this.condition)) {
-                case EQUALS -> StringUtils.equals(this.value, value);
-                case NOT_EQUALS -> !StringUtils.equals(this.value, value);
-                case CONTAINS -> StringUtils.contains(value, this.value);
-                case NOT_CONTAINS -> !StringUtils.contains(value, this.value);
+                case EQUALS -> Strings.CS.equals(this.value, value);
+                case NOT_EQUALS -> !Strings.CS.equals(this.value, value);
+                case CONTAINS -> Strings.CS.contains(value, this.value);
+                case NOT_CONTAINS -> !Strings.CS.contains(value, this.value);
                 case LENGTH_EQUALS -> value.length() == Integer.parseInt(this.value);
                 case LENGTH_NOT_EQUALS -> value.length() != Integer.parseInt(this.value);
                 case LENGTH_SHOT -> value.length() < Integer.parseInt(this.value);

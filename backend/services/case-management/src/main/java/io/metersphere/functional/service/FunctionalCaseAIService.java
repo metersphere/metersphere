@@ -42,6 +42,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -177,7 +178,7 @@ public class FunctionalCaseAIService {
                 .build();
 
         boolean isGenerateCase = Optional.ofNullable(aiChatBaseService.chat(aiChatOption).content())
-                .map(content -> StringUtils.containsIgnoreCase(content, "true"))
+                .map(content -> Strings.CI.contains(content, "true"))
                 .orElse(false);
 
         LogUtils.info("AI判断是否生成测试用例: {}", isGenerateCase);
@@ -207,7 +208,7 @@ public class FunctionalCaseAIService {
         FunctionalCaseAIConfigDTO userPrompt = getUserPrompt(userId);
         FunctionalCaseAITemplateConfigDTO templateConfig = userPrompt.getTemplateConfig();
         PromptTemplate promptTemplate;
-        if (StringUtils.equals(templateConfig.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.STEP.name())) {
+        if (Strings.CS.equals(templateConfig.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.STEP.name())) {
             promptTemplate = new PromptTemplate(stepPrompt);
         } else {
             promptTemplate = new PromptTemplate(textPrompt);
@@ -227,7 +228,7 @@ public class FunctionalCaseAIService {
         List<String> designs = new ArrayList<>();
         if (designConfig != null) {
             for (Field field : FunctionalCaseAIDesignConfigDTO.class.getDeclaredFields()) {
-                if (field.isAnnotationPresent(Schema.class) && !StringUtils.equalsAny(field.getName(), "normal", "abnormal")) {
+                if (field.isAnnotationPresent(Schema.class) && !Strings.CS.equalsAny(field.getName(), "normal", "abnormal")) {
                     field.setAccessible(true);
                     Schema annotation = field.getAnnotation(Schema.class);
                     try {
@@ -309,7 +310,7 @@ public class FunctionalCaseAIService {
             //附属表
             FunctionalCaseBlob functionalCaseBlob = new FunctionalCaseBlob();
             functionalCaseBlob.setId(id);
-            if (StringUtils.equals(FunctionalCaseTypeConstants.CaseEditType.TEXT.name(), aiCase.getCaseEditType())) {
+            if (Strings.CS.equals(FunctionalCaseTypeConstants.CaseEditType.TEXT.name(), aiCase.getCaseEditType())) {
                 functionalCaseBlob.setTextDescription(StringUtils.defaultIfBlank(aiCase.getTextDescription(), StringUtils.EMPTY).getBytes(StandardCharsets.UTF_8));
             } else {
                 functionalCaseBlob.setSteps(StringUtils.defaultIfBlank(aiCase.getSteps(), StringUtils.EMPTY).getBytes(StandardCharsets.UTF_8));
@@ -336,16 +337,16 @@ public class FunctionalCaseAIService {
     private static void saveCustomField(String userId, Map<String, TemplateCustomFieldDTO> customFieldsMap, String id, FunctionalCaseCustomFieldMapper customFieldMapper) {
         customFieldsMap.forEach((k, v) -> {
             //用例等级如果没有默认值，则为P0
-            if (StringUtils.equalsIgnoreCase(v.getInternalFieldKey(), "functional_priority") && (v.getDefaultValue() == null || StringUtils.isBlank(v.getDefaultValue().toString()))) {
+            if (Strings.CI.equals(v.getInternalFieldKey(), "functional_priority") && (v.getDefaultValue() == null || StringUtils.isBlank(v.getDefaultValue().toString()))) {
                 v.setDefaultValue("P0");
             }
             FunctionalCaseCustomField caseCustomField = new FunctionalCaseCustomField();
             caseCustomField.setCaseId(id);
             caseCustomField.setFieldId(v.getFieldId());
 
-            if (StringUtils.equalsIgnoreCase(v.getType(), CustomFieldType.MEMBER.name()) && v.getDefaultValue() != null && v.getDefaultValue().toString().contains("CREATE_USER")) {
+            if (Strings.CI.equals(v.getType(), CustomFieldType.MEMBER.name()) && v.getDefaultValue() != null && v.getDefaultValue().toString().contains("CREATE_USER")) {
                 caseCustomField.setValue(userId);
-            } else if (StringUtils.equalsIgnoreCase(v.getType(), CustomFieldType.MULTIPLE_MEMBER.name()) && v.getDefaultValue() != null && v.getDefaultValue().toString().contains("CREATE_USER")) {
+            } else if (Strings.CI.equals(v.getType(), CustomFieldType.MULTIPLE_MEMBER.name()) && v.getDefaultValue() != null && v.getDefaultValue().toString().contains("CREATE_USER")) {
                 caseCustomField.setValue(JSON.toJSONString(List.of(userId)));
             } else {
                 caseCustomField.setValue(v.getDefaultValue() == null ? StringUtils.EMPTY : v.getDefaultValue().toString());

@@ -2439,15 +2439,15 @@ public class TestPlanControllerTests extends BaseTest {
     //        //检查每个节点下的数据是否匹配的上（父节点的统计会一并添加上子节点的数据）
     //        moduleCountMap.forEach((k, v) -> {
     //            long value = Long.parseLong(String.valueOf(v));
-    //            if (StringUtils.equals(k, a1Node.getId())) {
+    //            if (Strings.CS.equals(k, a1Node.getId())) {
     //                Assertions.assertEquals(value, a1NodeCount + a1a1NodeCount + a1b1NodeCount);
-    //            } else if (StringUtils.equals(k, a2Node.getId())) {
+    //            } else if (Strings.CS.equals(k, a2Node.getId())) {
     //                Assertions.assertEquals(value, a2NodeCount);
-    //            } else if (StringUtils.equals(k, a3Node.getId())) {
+    //            } else if (Strings.CS.equals(k, a3Node.getId())) {
     //                Assertions.assertEquals(value, a3NodeCount);
-    //            } else if (StringUtils.equals(k, a1a1Node.getId())) {
+    //            } else if (Strings.CS.equals(k, a1a1Node.getId())) {
     //                Assertions.assertEquals(value, a1a1NodeCount);
-    //            } else if (StringUtils.equals(k, a1b1Node.getId())) {
+    //            } else if (Strings.CS.equals(k, a1b1Node.getId())) {
     //                Assertions.assertEquals(value, a1b1NodeCount);
     //            }
     //        });

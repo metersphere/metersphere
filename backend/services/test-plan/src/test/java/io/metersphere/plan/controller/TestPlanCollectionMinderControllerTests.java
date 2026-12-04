@@ -18,12 +18,12 @@ import io.metersphere.system.controller.handler.ResultHolder;
 import io.metersphere.system.dto.ModuleSelectDTO;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.jdbc.SqlConfig;
 import org.springframework.test.web.servlet.MvcResult;
-import org.testcontainers.shaded.org.apache.commons.lang3.StringUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -193,9 +193,9 @@ public class TestPlanCollectionMinderControllerTests extends BaseTest {
         List<TestPlanCollection> testPlanCollections1 = testPlanCollectionMapper.selectByExample(testPlanCollectionExample);
         Assertions.assertEquals(4, testPlanCollections1.size());
         TestPlanCollection testPlanCollection = testPlanCollectionMapper.selectByPrimaryKey("gyq_wxxx_4");
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(testPlanCollection.getName(), "更新名称"));
+        Assertions.assertTrue(Strings.CI.equals(testPlanCollection.getName(), "更新名称"));
 
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(testPlanCollection.getEnvironmentId(), "NONE"));
+        Assertions.assertTrue(Strings.CI.equals(testPlanCollection.getEnvironmentId(), "NONE"));
         editList = new ArrayList<>();
         editList.addAll(parentList);
         testPlanCollectionMinderEditDTO = new TestPlanCollectionMinderEditDTO();

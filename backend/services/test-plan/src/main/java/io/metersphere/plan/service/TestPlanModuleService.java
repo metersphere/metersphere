@@ -19,6 +19,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -88,7 +89,7 @@ public class TestPlanModuleService extends ModuleTreeService {
      */
     protected void checkDataValidity(TestPlanModule module) {
         TestPlanModuleExample example = new TestPlanModuleExample();
-        if (!StringUtils.equalsIgnoreCase(module.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (!Strings.CI.equals(module.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             //检查父ID是否存在
             example.createCriteria().andIdEqualTo(module.getParentId());
             if (testPlanModuleMapper.countByExample(example) == 0) {
@@ -234,7 +235,7 @@ public class TestPlanModuleService extends ModuleTreeService {
             List<BaseTreeNode> modules = extTestPlanModuleMapper.selectBaseByIds(finalModuleIds);
             totalList.addAll(modules);
             List<String> finalModuleIdList = finalModuleIds;
-            List<String> parentModuleIds = modules.stream().map(BaseTreeNode::getParentId).filter(parentId -> !StringUtils.equalsIgnoreCase(parentId, ModuleConstants.ROOT_NODE_PARENT_ID) && !finalModuleIdList.contains(parentId)).toList();
+            List<String> parentModuleIds = modules.stream().map(BaseTreeNode::getParentId).filter(parentId -> !Strings.CI.equals(parentId, ModuleConstants.ROOT_NODE_PARENT_ID) && !finalModuleIdList.contains(parentId)).toList();
             finalModuleIds.clear();
             finalModuleIds = new ArrayList<>(parentModuleIds);
         }

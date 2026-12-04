@@ -2,6 +2,7 @@ package io.metersphere.plugin.platform.utils;
 
 import io.metersphere.plugin.sdk.util.PluginLogUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.IOException;
 import java.net.*;
@@ -28,7 +29,7 @@ public class EnvProxySelector extends ProxySelector {
         String httpsProxy = System.getenv("https_proxy");
         URI proxy = null;
         try {
-            if (StringUtils.equalsIgnoreCase(uri.getScheme(), "https")
+            if (Strings.CI.equals(uri.getScheme(), "https")
                     && StringUtils.isNotBlank(httpsProxy)) {
                 proxy = new URI(httpsProxy);
             } else if (StringUtils.isNotBlank(httpProxy)) {

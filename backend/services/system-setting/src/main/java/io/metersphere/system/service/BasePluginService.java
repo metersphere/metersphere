@@ -8,7 +8,7 @@ import io.metersphere.system.domain.PluginOrganization;
 import io.metersphere.system.mapper.PluginMapper;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,7 +54,7 @@ public class BasePluginService {
         // 查询当前组织下的插件列表
         List<PluginOrganization> pluginOrganizations = basePluginOrganizationService.getByPluginIds(unGlobalIds);
         Set<String> orgPluginIdSet = pluginOrganizations.stream()
-                .filter(i -> StringUtils.equals(i.getOrganizationId(), orgId))
+                .filter(i -> Strings.CS.equals(i.getOrganizationId(), orgId))
                 .map(PluginOrganization::getPluginId)
                 .collect(Collectors.toSet());
         // 返回全局插件和当前组织下的插件

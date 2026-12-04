@@ -4,7 +4,7 @@ import io.metersphere.sdk.constants.TestPlanConstants;
 import lombok.Data;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections4.ListUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -107,20 +107,20 @@ public class TestPlanCalculationDTO {
         List<String> statusConditionInnerId = new ArrayList<>();
         if (CollectionUtils.isNotEmpty(passedConditionList)) {
             passedConditionList.forEach(condition -> {
-                if (StringUtils.equalsIgnoreCase(condition, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PASSED)) {
+                if (Strings.CI.equals(condition, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PASSED)) {
                     passedConditionInnerId.addAll(this.passedTestPlanIds);
-                } else if (StringUtils.equalsIgnoreCase(condition, TestPlanConstants.TEST_PLAN_SHOW_STATUS_NOT_PASSED)) {
+                } else if (Strings.CI.equals(condition, TestPlanConstants.TEST_PLAN_SHOW_STATUS_NOT_PASSED)) {
                     passedConditionInnerId.addAll(this.notPassedTestPlanIds);
                 }
             });
         }
         if (CollectionUtils.isNotEmpty(statusConditionList)) {
             statusConditionList.forEach(status -> {
-                if (StringUtils.equalsIgnoreCase(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
+                if (Strings.CI.equals(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
                     statusConditionInnerId.addAll(this.completedTestPlanIds);
-                } else if (StringUtils.equalsIgnoreCase(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
+                } else if (Strings.CI.equals(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
                     statusConditionInnerId.addAll(this.preparedTestPlanIds);
-                } else if (StringUtils.equalsIgnoreCase(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
+                } else if (Strings.CI.equals(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
                     statusConditionInnerId.addAll(this.underwayTestPlanIds);
                 }
             });
@@ -139,20 +139,20 @@ public class TestPlanCalculationDTO {
         List<String> statusConditionInnerId = new ArrayList<>();
         if (CollectionUtils.isNotEmpty(passedConditionList)) {
             passedConditionList.forEach(condition -> {
-                if (StringUtils.equalsIgnoreCase(condition, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PASSED)) {
+                if (Strings.CI.equals(condition, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PASSED)) {
                     passedConditionInnerId.addAll(this.passedItemTestPlanIds);
-                } else if (StringUtils.equalsIgnoreCase(condition, TestPlanConstants.TEST_PLAN_SHOW_STATUS_NOT_PASSED)) {
+                } else if (Strings.CI.equals(condition, TestPlanConstants.TEST_PLAN_SHOW_STATUS_NOT_PASSED)) {
                     passedConditionInnerId.addAll(this.notPassedItemTestPlanIds);
                 }
             });
         }
         if (CollectionUtils.isNotEmpty(statusConditionList)) {
             statusConditionList.forEach(status -> {
-                if (StringUtils.equalsIgnoreCase(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
+                if (Strings.CI.equals(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED)) {
                     statusConditionInnerId.addAll(this.completedItemTestPlanIds);
-                } else if (StringUtils.equalsIgnoreCase(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
+                } else if (Strings.CI.equals(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED)) {
                     statusConditionInnerId.addAll(this.preparedItemTestPlanIds);
-                } else if (StringUtils.equalsIgnoreCase(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
+                } else if (Strings.CI.equals(status, TestPlanConstants.TEST_PLAN_SHOW_STATUS_UNDERWAY)) {
                     statusConditionInnerId.addAll(this.underwayItemTestPlanIds);
                 }
             });

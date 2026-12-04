@@ -48,6 +48,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -155,7 +156,7 @@ public class BugAttachmentService {
         }
 
         // 同步至第三方(异步调用)
-        if (!StringUtils.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
+        if (!Strings.CS.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
             bugPlatformService.syncAttachmentToPlatform(platformAttachments, request.getProjectId());
         }
     }
@@ -178,7 +179,7 @@ public class BugAttachmentService {
             platformAttachments.addAll(syncLocalFiles);
         }
         // 同步至第三方(异步调用)
-        if (!StringUtils.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
+        if (!Strings.CS.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
             bugPlatformService.syncAttachmentToPlatform(platformAttachments, request.getProjectId());
         }
     }
@@ -244,7 +245,7 @@ public class BugAttachmentService {
         // 关联附件->同步
         List<SyncAttachmentToPlatformRequest> syncLinkFiles = uploadLinkFile(bug.getId(), bug.getPlatformBugId(), request.getProjectId(), List.of(upgradeFileId), currentUser, bug.getPlatform(), true);
         List<SyncAttachmentToPlatformRequest> platformAttachments = Stream.concat(syncUnlinkFiles.stream(), syncLinkFiles.stream()).toList();
-        if (!StringUtils.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
+        if (!Strings.CS.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
             bugPlatformService.syncAttachmentToPlatform(platformAttachments, request.getProjectId());
         }
         return upgradeFileId;
@@ -403,7 +404,7 @@ public class BugAttachmentService {
         }
         // 同步新关联的附件至平台
         List<SyncAttachmentToPlatformRequest> linkSyncFiles = new ArrayList<>();
-        if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+        if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
             Map<String, FileMetadata> fileMetadataMap = getLinkFileMetaMap(linkFileIds);
             linkFileIds.forEach(fileId -> {
                 // 平台同步附件集合
@@ -450,7 +451,7 @@ public class BugAttachmentService {
         FileRequest fileRequest = buildBugFileRequest(projectId, bugId, record.getFileId(), file.getOriginalFilename(), false);
         try {
             fileService.upload(file, fileRequest);
-            if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+            if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                 // 非本地平台，同步附件到平台
                 File uploadTmpFile = new File(FilenameUtils.normalize(LocalRepositoryDir.getBugTmpDir() + File.separator + file.getOriginalFilename()));
                 FileUtils.writeByteArrayToFile(uploadTmpFile, file.getBytes());
@@ -479,7 +480,7 @@ public class BugAttachmentService {
         example.createCriteria().andIdEqualTo(association.getFileId());
         FileMetadata fileMetadata = fileMetadataMapper.selectByExample(example).getFirst();
         // 取消关联的附件同步至平台
-        if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+        if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
             File deleteTmpFile = new File(FilenameUtils.normalize(LocalRepositoryDir.getBugTmpDir() + File.separator + fileMetadata.getName() + "." + fileMetadata.getType()));
             linkSyncFiles.add(new SyncAttachmentToPlatformRequest(platformBugKey, deleteTmpFile, SyncAttachmentType.DELETE.syncOperateType()));
         }
@@ -509,7 +510,7 @@ public class BugAttachmentService {
             // 删除MINIO附件
             fileService.deleteFile(fileRequest);
             // 删除的本地的附件同步至平台
-            if (!StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+            if (!Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
                 File deleteTmpFile = new File(FilenameUtils.normalize(LocalRepositoryDir.getBugTmpDir() + File.separator + localAttachment.getFileName()));
                 syncLocalFiles.add(new SyncAttachmentToPlatformRequest(platformBugKey, deleteTmpFile, SyncAttachmentType.DELETE.syncOperateType()));
             }

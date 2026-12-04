@@ -5,6 +5,7 @@ import io.metersphere.sdk.valid.EnumValue;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.validation.annotation.Validated;
 
 import java.lang.annotation.Annotation;
@@ -67,7 +68,7 @@ public class ParamGeneratorFactory {
                     paramList.add(invalidateParamInfo);
                 }
                 // 如果是嵌套的校验注解，需要递归处理
-                if (StringUtils.equalsAny(annotation.annotationType().getName(), Valid.class.getName(), Validated.class.getName())) {
+                if (Strings.CS.equalsAny(annotation.annotationType().getName(), Valid.class.getName(), Validated.class.getName())) {
                     Class<?> fieldClazz = Class.forName(field.getType().getName());
                     if (List.class.isAssignableFrom(fieldClazz)) {
                         // 如果是数组，解析数组里的泛型

@@ -12,6 +12,7 @@ import io.metersphere.system.dto.sdk.LicenseDTO;
 import io.metersphere.system.utils.TaskRunnerClient;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,7 +73,7 @@ public class NodeResourcePoolService {
         LicenseService licenseService = CommonBeanFactory.getBean(LicenseService.class);
         if (licenseService != null) {
             LicenseDTO licenseDTO = licenseService.validate();
-            return (licenseDTO != null && StringUtils.equals(licenseDTO.getStatus(), "valid"));
+            return (licenseDTO != null && Strings.CS.equals(licenseDTO.getStatus(), "valid"));
         } else {
             return false;
         }
@@ -84,7 +85,7 @@ public class NodeResourcePoolService {
             if (body == null) {
                 return false;
             }
-            if (body.getData() != null && StringUtils.equalsIgnoreCase("OK", body.getData().toString())) {
+            if (body.getData() != null && Strings.CI.equals("OK", body.getData().toString())) {
                 return true;
             }
         } catch (Exception e) {

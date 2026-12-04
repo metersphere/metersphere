@@ -9,7 +9,7 @@ import io.metersphere.plan.mapper.ExtTestPlanFunctionalCaseMapper;
 import io.metersphere.system.dto.sdk.BaseTreeNode;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,7 +63,7 @@ public class TestPlanFunctionalCaseMinderService {
             //模块
             if (CollectionUtils.isNotEmpty(request.getMinderModuleIds())) {
                 //处理未规划用例
-                List<String> rootIds = request.getMinderModuleIds().stream().filter(id -> StringUtils.endsWith(id, "_root")).map(id -> id.replace("_root", "")).toList();
+                List<String> rootIds = request.getMinderModuleIds().stream().filter(id -> Strings.CS.endsWith(id, "_root")).map(id -> id.replace("_root", "")).toList();
                 if (CollectionUtils.isNotEmpty(rootIds)) {
                     ids.addAll(extTestPlanFunctionalCaseMapper.selectIdsByRootIds(rootIds, request.getTestPlanId()));
                 }
