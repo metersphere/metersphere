@@ -1,13 +1,19 @@
 package io.metersphere.bug.service;
 
+import io.metersphere.bug.domain.Bug;
 import io.metersphere.bug.domain.BugRelationCase;
 import io.metersphere.bug.domain.BugRelationCaseExample;
 import io.metersphere.bug.dto.BugCaseCheckResult;
 import io.metersphere.bug.dto.request.BugRelatedCasePageRequest;
 import io.metersphere.bug.dto.response.BugRelateCaseDTO;
+import io.metersphere.bug.mapper.BugMapper;
 import io.metersphere.bug.mapper.BugRelationCaseMapper;
 import io.metersphere.bug.mapper.ExtBugRelateCaseMapper;
 import io.metersphere.context.AssociateCaseFactory;
+import io.metersphere.functional.domain.FunctionalCase;
+import io.metersphere.functional.mapper.FunctionalCaseMapper;
+import io.metersphere.plan.domain.TestPlan;
+import io.metersphere.plan.mapper.TestPlanMapper;
 import io.metersphere.project.domain.Project;
 import io.metersphere.project.domain.ProjectExample;
 import io.metersphere.project.domain.ProjectVersion;
@@ -20,17 +26,21 @@ import io.metersphere.provider.BaseAssociateCaseProvider;
 import io.metersphere.request.AssociateCaseModuleRequest;
 import io.metersphere.request.AssociateOtherCaseRequest;
 import io.metersphere.sdk.constants.CaseType;
+import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.constants.UserRoleType;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.dto.sdk.BaseTreeNode;
 import io.metersphere.system.service.PermissionCheckService;
 import io.metersphere.system.uid.IDGenerator;
+import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.shiro.authz.UnauthorizedException;
 import org.mybatis.spring.SqlSessionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +49,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -53,6 +64,12 @@ public class BugRelateCaseCommonService extends ModuleTreeService {
     private ProjectVersionMapper projectVersionMapper;
     @Resource
     private BugRelationCaseMapper bugRelationCaseMapper;
+    @Resource
+    private BugMapper bugMapper;
+    @Resource
+    private FunctionalCaseMapper functionalCaseMapper;
+    @Resource
+    private TestPlanMapper testPlanMapper;
     @Resource
     private ExtBugRelateCaseMapper extBugRelateCaseMapper;
     @Resource
@@ -158,9 +175,18 @@ public class BugRelateCaseCommonService extends ModuleTreeService {
     /**
      * 取消关联用例
      * @param id 关联ID
+     * @param permission 操作入口要求的权限
      */
-    public void unRelate(String id) {
-        checkRelate(id);
+    public void unRelate(String id, String permission) {
+        BugRelationCase relation = bugRelationCaseMapper.selectByPrimaryKey(id);
+        if (relation == null) {
+            throw new MSException(Translator.get("bug_relate_case_not_found"));
+        }
+        String projectId = getRelationProjectId(relation, permission);
+        Project project = projectId == null ? null : projectMapper.selectByPrimaryKey(projectId);
+        if (project == null || !SessionUtils.hasPermission(project.getOrganizationId(), project.getId(), permission)) {
+            throw new UnauthorizedException(Translator.get("check_owner_case"));
+        }
         bugRelationCaseMapper.deleteByPrimaryKey(id);
     }
 
@@ -181,15 +207,27 @@ public class BugRelateCaseCommonService extends ModuleTreeService {
         return BugCaseCheckResult.builder().pass(true).build();
     }
 
-    /**
-     * 校验关联用例
-     * @param relateId 关联ID
-     */
-    private void checkRelate(String relateId) {
-        BugRelationCase bugRelationCase = bugRelationCaseMapper.selectByPrimaryKey(relateId);
-        if (bugRelationCase == null) {
-            throw new MSException(Translator.get("bug_relate_case_not_found"));
-        }
+    private String getRelationProjectId(BugRelationCase relation, String permission) {
+        return switch (permission) {
+            case PermissionConstants.PROJECT_BUG_UPDATE -> Optional.ofNullable(bugMapper.selectByPrimaryKey(relation.getBugId()))
+                    .map(Bug::getProjectId).orElse(null);
+            case PermissionConstants.FUNCTIONAL_CASE_READ_ADD -> {
+                if (CaseType.getType(relation.getCaseType()) != CaseType.FUNCTIONAL_CASE
+                        || !StringUtils.isAllEmpty(relation.getTestPlanId(), relation.getTestPlanCaseId())) {
+                    yield null;
+                }
+                yield Optional.ofNullable(functionalCaseMapper.selectByPrimaryKey(relation.getCaseId()))
+                        .map(FunctionalCase::getProjectId).orElse(null);
+            }
+            case PermissionConstants.TEST_PLAN_READ_EXECUTE -> {
+                if (StringUtils.isAnyBlank(relation.getTestPlanId(), relation.getTestPlanCaseId())) {
+                    yield null;
+                }
+                yield Optional.ofNullable(testPlanMapper.selectByPrimaryKey(relation.getTestPlanId()))
+                        .map(TestPlan::getProjectId).orElse(null);
+            }
+            default -> null;
+        };
     }
 
     /**

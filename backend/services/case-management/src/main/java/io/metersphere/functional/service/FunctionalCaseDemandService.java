@@ -14,6 +14,8 @@ import io.metersphere.plugin.platform.dto.request.DemandPageRequest;
 import io.metersphere.plugin.platform.dto.response.PlatformDemandDTO;
 import io.metersphere.plugin.platform.spi.Platform;
 import io.metersphere.plugin.platform.utils.PluginPager;
+import io.metersphere.project.domain.Project;
+import io.metersphere.project.mapper.ProjectMapper;
 import io.metersphere.project.service.ProjectApplicationService;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.BeanUtils;
@@ -21,6 +23,7 @@ import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.domain.SystemParameter;
 import io.metersphere.system.mapper.SystemParameterMapper;
 import io.metersphere.system.uid.IDGenerator;
+import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -28,6 +31,7 @@ import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.shiro.authz.UnauthorizedException;
 import org.mybatis.spring.SqlSessionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +40,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import static io.metersphere.sdk.constants.PermissionConstants.FUNCTIONAL_CASE_READ_ADD;
+import static io.metersphere.sdk.constants.PermissionConstants.FUNCTIONAL_CASE_READ_DELETE;
+import static io.metersphere.sdk.constants.PermissionConstants.FUNCTIONAL_CASE_READ_UPDATE;
 
 /**
  * @author guoyuqi
@@ -58,6 +66,8 @@ public class FunctionalCaseDemandService {
     private ExtFunctionalCaseMapper extFunctionalCaseMapper;
     @Resource
     private FunctionalCaseMapper functionalCaseMapper;
+    @Resource
+    private ProjectMapper projectMapper;
 
     /**
      * 获取需求列表
@@ -215,18 +225,22 @@ public class FunctionalCaseDemandService {
         if (functionalCaseDemandInDb == null) {
             return;
         }
-        FunctionalCaseDemandExample functionalCaseDemandExample = new FunctionalCaseDemandExample();
-        functionalCaseDemandExample.createCriteria().andParentEqualTo(functionalCaseDemandInDb.getDemandId());
-        List<FunctionalCaseDemand> functionalCaseDemands = functionalCaseDemandMapper.selectByExample(functionalCaseDemandExample);
-        if (CollectionUtils.isNotEmpty(functionalCaseDemands)) {
-            SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);
-            FunctionalCaseDemandMapper updateMapper = sqlSession.getMapper(FunctionalCaseDemandMapper.class);
-            for (FunctionalCaseDemand functionalCaseDemand : functionalCaseDemands) {
-                functionalCaseDemand.setWithParent(false);
-                updateMapper.updateByPrimaryKey(functionalCaseDemand);
-            }
-            sqlSession.flushStatements();
-            SqlSessionUtils.closeSqlSession(sqlSession, sqlSessionFactory);
+        FunctionalCase functionalCase = functionalCaseMapper.selectByPrimaryKey(functionalCaseDemandInDb.getCaseId());
+        Project project = functionalCase == null ? null : projectMapper.selectByPrimaryKey(functionalCase.getProjectId());
+        if (project == null || !(SessionUtils.hasPermission(project.getOrganizationId(), project.getId(), FUNCTIONAL_CASE_READ_ADD)
+                || SessionUtils.hasPermission(project.getOrganizationId(), project.getId(), FUNCTIONAL_CASE_READ_UPDATE)
+                || SessionUtils.hasPermission(project.getOrganizationId(), project.getId(), FUNCTIONAL_CASE_READ_DELETE))) {
+            throw new UnauthorizedException(Translator.get("check_owner_case"));
+        }
+
+        if (StringUtils.isNotBlank(functionalCaseDemandInDb.getDemandId())) {
+            FunctionalCaseDemandExample example = new FunctionalCaseDemandExample();
+            example.createCriteria().andCaseIdEqualTo(functionalCaseDemandInDb.getCaseId())
+                    .andDemandPlatformEqualTo(functionalCaseDemandInDb.getDemandPlatform())
+                    .andParentEqualTo(functionalCaseDemandInDb.getDemandId());
+            FunctionalCaseDemand changes = new FunctionalCaseDemand();
+            changes.setWithParent(false);
+            functionalCaseDemandMapper.updateByExampleSelective(changes, example);
         }
         functionalCaseDemandMapper.deleteByPrimaryKey(id);
     }
