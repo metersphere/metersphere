@@ -3,6 +3,7 @@ package io.metersphere.project.utils;
 import io.metersphere.project.domain.FileMetadata;
 import io.metersphere.project.dto.filemanagement.request.FileMetadataTableRequest;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.List;
 
@@ -22,7 +23,7 @@ public class FileMetadataUtils {
      * @param request 请求
      */
     public static void transformRequestFileType(FileMetadataTableRequest request) {
-        if (StringUtils.equals(request.getFileType(), FILE_TYPE_EMPTY)) {
+        if (Strings.CS.equals(request.getFileType(), FILE_TYPE_EMPTY)) {
             request.setFileType("");
         }
     }
@@ -60,6 +61,6 @@ public class FileMetadataUtils {
      * @return
      */
     public static boolean isUnknownFile(String filePath) {
-        return StringUtils.endsWith(filePath, ".") || StringUtils.endsWithIgnoreCase(filePath, ".unknown") || filePath.indexOf(".") < 1;
+        return Strings.CS.endsWith(filePath, ".") || Strings.CI.endsWith(filePath, ".unknown") || filePath.indexOf(".") < 1;
     }
 }

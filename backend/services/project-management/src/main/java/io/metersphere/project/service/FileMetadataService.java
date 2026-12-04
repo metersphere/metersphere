@@ -33,6 +33,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -113,7 +114,7 @@ public class FileMetadataService {
         List<String> moduleIds = returnList.stream().map(FileInformationResponse::getModuleId).distinct().toList();
         Map<String, String> moduleNameMap = fileModuleService.getModuleNameMapByIds(moduleIds);
         for (FileInformationResponse dto : returnList) {
-            if (StringUtils.equals(dto.getModuleId(), ModuleConstants.DEFAULT_NODE_ID)) {
+            if (Strings.CS.equals(dto.getModuleId(), ModuleConstants.DEFAULT_NODE_ID)) {
                 dto.setModuleName(Translator.get("file.module.default.name"));
             } else {
                 dto.setModuleName(moduleNameMap.get(dto.getModuleId()));
@@ -122,7 +123,7 @@ public class FileMetadataService {
     }
 
     private void initModuleName(FileInformationResponse dto) {
-        if (StringUtils.equals(dto.getModuleId(), ModuleConstants.DEFAULT_NODE_ID)) {
+        if (Strings.CS.equals(dto.getModuleId(), ModuleConstants.DEFAULT_NODE_ID)) {
             dto.setModuleName(Translator.get("file.module.default.name"));
         } else {
             dto.setModuleName(fileModuleService.getModuleName(dto.getModuleId()));
@@ -130,7 +131,7 @@ public class FileMetadataService {
     }
 
     private void checkEnableFile(String fileType) {
-        if (!StringUtils.equalsIgnoreCase(fileType, JAR_FILE_PREFIX)) {
+        if (!Strings.CI.equals(fileType, JAR_FILE_PREFIX)) {
             throw new MSException(Translator.get("file.not.jar"));
         }
     }
@@ -161,7 +162,7 @@ public class FileMetadataService {
             fileMetadata.setName(fileSpecifyName);
         }
         //检查处理后的用户名合法性
-        if (StringUtils.equals(storage, StorageType.MINIO.name())) {
+        if (Strings.CS.equals(storage, StorageType.MINIO.name())) {
             this.checkMinIOFileName(null, fileMetadata.getName(), fileMetadata.getType(), projectId);
         }
 
@@ -392,7 +393,7 @@ public class FileMetadataService {
             throw new MSException(Translator.get("old.file.not.exist"));
         }
         //非minio类型文件不允许重新上传
-        if (!StringUtils.equals(oldFile.getStorage(), StorageType.MINIO.name())) {
+        if (!Strings.CS.equals(oldFile.getStorage(), StorageType.MINIO.name())) {
             throw new MSException(Translator.get("file.not.exist"));
         }
         //旧文件latest修改
@@ -450,7 +451,7 @@ public class FileMetadataService {
 
         MediaType contentType = MediaType.parseMediaType("application/octet-stream");
         if (TempFileUtils.isImage(fileMetadata.getType())) {
-            if (StringUtils.equalsIgnoreCase(fileMetadata.getType(), "svg")) {
+            if (Strings.CI.equals(fileMetadata.getType(), "svg")) {
                 //svg图片不压缩
                 contentType = MediaType.parseMediaType("image/svg+xml");
                 bytes = this.getFileByte(fileMetadata);
@@ -497,7 +498,7 @@ public class FileMetadataService {
         List<String> updateFileId = new ArrayList<>();
         List<FileMetadata> logList = new ArrayList<>();
         for (FileMetadata fileMetadata : fileMetadataList) {
-            if (!StringUtils.equals(fileMetadata.getModuleId(), request.getMoveModuleId())) {
+            if (!Strings.CS.equals(fileMetadata.getModuleId(), request.getMoveModuleId())) {
                 updateFileId.add(fileMetadata.getId());
                 logList.add(fileMetadata);
             }
@@ -547,7 +548,7 @@ public class FileMetadataService {
     public String pullFile(String paramFileId, String operator) {
         FileMetadata oldFile = extFileMetadataMapper.selectLatestById(paramFileId);
         String returnFileId = oldFile.getId();
-        if (StringUtils.equals(oldFile.getStorage(), StorageType.GIT.name())) {
+        if (Strings.CS.equals(oldFile.getStorage(), StorageType.GIT.name())) {
             FileMetadataRepository metadataRepository = fileMetadataRepositoryMapper.selectByPrimaryKey(oldFile.getId());
             FileModuleRepository moduleRepository = fileModuleRepositoryMapper.selectByPrimaryKey(oldFile.getModuleId());
             if (metadataRepository != null && moduleRepository != null) {
@@ -555,7 +556,7 @@ public class FileMetadataService {
                 GitRepositoryUtil repositoryUtils = new GitRepositoryUtil(moduleRepository.getUrl(), moduleRepository.getUserName(), moduleRepository.getToken());
                 RemoteFileAttachInfo gitFileAttachInfo = repositoryUtils.selectLastCommitIdByBranch(metadataRepository.getBranch(), oldFile.getPath());
 
-                if (!StringUtils.equals(gitFileAttachInfo.getCommitId(), metadataRepository.getCommitId())) {
+                if (!Strings.CS.equals(gitFileAttachInfo.getCommitId(), metadataRepository.getCommitId())) {
                     this.setFileVersionIsOld(oldFile, operator);
                     FileMetadata fileMetadata = new FileMetadata();
                     this.genNewFileVersionByOldFile(oldFile, fileMetadata, operator);

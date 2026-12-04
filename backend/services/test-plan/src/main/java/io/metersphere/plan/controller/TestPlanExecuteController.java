@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -75,7 +76,7 @@ public class TestPlanExecuteController {
                                                @RequestParam(value = "keyword", required = false) String keyword) {
         List<UserExtendDTO> memberOption = projectService.getMemberOption(projectId, keyword);
         // 空选项
-        if (StringUtils.isBlank(keyword) || StringUtils.equals(keyword, NULL_KEY)) {
+        if (StringUtils.isBlank(keyword) || Strings.CS.equals(keyword, NULL_KEY)) {
             UserExtendDTO userExtendDTO = new UserExtendDTO();
             userExtendDTO.setId(NULL_KEY);
             userExtendDTO.setName(NULL_KEY);

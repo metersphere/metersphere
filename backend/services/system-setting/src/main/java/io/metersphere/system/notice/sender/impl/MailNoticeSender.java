@@ -18,6 +18,7 @@ import jakarta.mail.internet.MimeMessage;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
@@ -55,7 +56,7 @@ public class MailNoticeSender extends AbstractNoticeSender {
         example.createCriteria().andParamKeyLike(ParamConstants.Classify.MAIL.getValue() + "%");
         List<SystemParameter> paramList = systemParameterMapper.selectByExample(example);
         Map<String, String> paramMap = paramList.stream().collect(Collectors.toMap(SystemParameter::getParamKey, p -> {
-            if (StringUtils.equals(p.getParamKey(), ParamConstants.MAIL.PASSWORD.getValue())) {
+            if (Strings.CS.equals(p.getParamKey(), ParamConstants.MAIL.PASSWORD.getValue())) {
                 return EncryptUtils.aesDecrypt(p.getParamValue());
             }
             if (StringUtils.isEmpty(p.getParamValue())) {

@@ -23,6 +23,7 @@ import io.metersphere.system.service.CommonNoticeSendService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -86,7 +87,7 @@ public class FunctionalCaseNoticeService {
     private void setNotifier(FunctionalCaseCommentRequest functionalCaseCommentRequest, FunctionalCaseDTO functionalCaseDTO) {
         String notifier = functionalCaseCommentRequest.getNotifier();
         String replyUser = functionalCaseCommentRequest.getReplyUser();
-        if (StringUtils.equals(functionalCaseCommentRequest.getEvent(), NoticeConstants.Event.REPLY)) {
+        if (Strings.CS.equals(functionalCaseCommentRequest.getEvent(), NoticeConstants.Event.REPLY)) {
             if (StringUtils.isNotBlank(notifier)) {
                 List<String> notifierList = Arrays.asList(notifier.split(";"));
                 if (!notifierList.contains(replyUser)) {
@@ -102,7 +103,7 @@ public class FunctionalCaseNoticeService {
                 if (notifierList.contains(replyUser)) {
                     notifierStr.append(replyUser).append(";");
                     for (String notifierId : notifierList) {
-                        if (!StringUtils.equals(notifierId, replyUser)) {
+                        if (!Strings.CS.equals(notifierId, replyUser)) {
                             notifierStr.append(notifierId).append(";");
                         }
                     }

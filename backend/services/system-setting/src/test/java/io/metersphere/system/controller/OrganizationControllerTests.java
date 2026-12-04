@@ -13,6 +13,7 @@ import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -517,9 +518,9 @@ public class OrganizationControllerTests extends BaseTest {
         // 返回值中取出第一条数据, 并判断是否包含关键字admin
         OrgUserExtend orgUserExtend = JSON.parseArray(JSON.toJSONString(pageData.getList()), OrgUserExtend.class).getFirst();
         if (StringUtils.isNotBlank(keyWord)) {
-            Assertions.assertTrue(StringUtils.contains(orgUserExtend.getName(), organizationRequest.getKeyword())
-                    || StringUtils.contains(orgUserExtend.getEmail(), organizationRequest.getKeyword())
-                    || StringUtils.contains(orgUserExtend.getPhone(), organizationRequest.getKeyword()));
+            Assertions.assertTrue(Strings.CS.contains(orgUserExtend.getName(), organizationRequest.getKeyword())
+                    || Strings.CS.contains(orgUserExtend.getEmail(), organizationRequest.getKeyword())
+                    || Strings.CS.contains(orgUserExtend.getPhone(), organizationRequest.getKeyword()));
         }
         if (compare) {
             Assertions.assertNotNull(orgUserExtend.getUserRoleIdNameMap());

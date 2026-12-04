@@ -30,6 +30,7 @@ import io.metersphere.sdk.util.BeanUtils;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.control.CriticalSectionController;
 import org.apache.jmeter.modifiers.UserParameters;
 import org.apache.jmeter.protocol.http.control.CookieManager;
@@ -101,7 +102,7 @@ public class MsScenarioConverter extends AbstractJmeterElementConverter<MsScenar
         }
         List<CsvVariable> csvVariables = scenarioConfig.getVariable().getCsvVariables()
                 .stream()
-                .filter(csvVariable -> StringUtils.equals(csvVariable.getScope(), CsvVariable.CsvVariableScope.SCENARIO.name()))
+                .filter(csvVariable -> Strings.CS.equals(csvVariable.getScope(), CsvVariable.CsvVariableScope.SCENARIO.name()))
                 .toList();
         MsCsvChildPreConverter.addCsvDataSet(tree, JmeterProperty.CSVDataSetProperty.SHARE_MODE_GROUP, csvVariables);
     }
@@ -361,15 +362,15 @@ public class MsScenarioConverter extends AbstractJmeterElementConverter<MsScenar
     }
 
     private boolean isRef(String refType) {
-        return StringUtils.equalsAny(refType, ApiScenarioStepRefType.REF.name(), ApiScenarioStepRefType.PARTIAL_REF.name());
+        return Strings.CS.equalsAny(refType, ApiScenarioStepRefType.REF.name(), ApiScenarioStepRefType.PARTIAL_REF.name());
     }
 
     private boolean isRootScenario(String refType) {
-        return StringUtils.equals(refType, ApiScenarioStepRefType.DIRECT.name());
+        return Strings.CS.equals(refType, ApiScenarioStepRefType.DIRECT.name());
     }
 
     private boolean isCopy(String refType) {
-        return StringUtils.equals(refType, ApiScenarioStepRefType.COPY.name());
+        return Strings.CS.equals(refType, ApiScenarioStepRefType.COPY.name());
     }
 
     /**

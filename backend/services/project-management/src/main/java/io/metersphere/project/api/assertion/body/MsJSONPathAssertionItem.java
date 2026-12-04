@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 /**
  * JSONPath断言
@@ -37,7 +38,7 @@ public class MsJSONPathAssertionItem extends MsBodyAssertionItem {
         return StringUtils.isNotBlank(expression)
                 && StringUtils.isNotBlank(condition)
                 && BooleanUtils.isTrue(this.getEnable()
-                && !StringUtils.equals(condition, MsAssertionCondition.UNCHECK.name()));
+                && !Strings.CS.equals(condition, MsAssertionCondition.UNCHECK.name()));
     }
 }
 

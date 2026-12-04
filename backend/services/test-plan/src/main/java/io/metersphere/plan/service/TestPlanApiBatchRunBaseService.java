@@ -10,6 +10,7 @@ import io.metersphere.sdk.util.BeanUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +39,7 @@ public class TestPlanApiBatchRunBaseService {
 
     public TestPlanCollection getExtendedRootCollection(TestPlanCollection collection) {
         if (BooleanUtils.isTrue(collection.getExtended())
-                && !StringUtils.equals(collection.getParentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
+                && !Strings.CS.equals(collection.getParentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
             TestPlanCollectionExample example = new TestPlanCollectionExample();
             example.createCriteria().andIdEqualTo(collection.getParentId());
             return testPlanCollectionMapper.selectByExample(example)

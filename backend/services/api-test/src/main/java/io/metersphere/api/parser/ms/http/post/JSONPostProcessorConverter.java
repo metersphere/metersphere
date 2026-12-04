@@ -5,7 +5,7 @@ import io.metersphere.plugin.api.spi.AbstractMsElementConverter;
 import io.metersphere.plugin.api.spi.AbstractMsTestElement;
 import io.metersphere.project.api.processor.extract.JSONPathExtract;
 import io.metersphere.project.api.processor.extract.ResultMatchingExtract;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.extractor.json.jsonpath.JSONPostProcessor;
 import org.apache.jorphan.collections.HashTree;
 
@@ -17,10 +17,10 @@ public class JSONPostProcessorConverter extends AbstractMsElementConverter<JSONP
         jsonPathExtract.setExpression(element.getJsonPathExpressions());
         jsonPathExtract.setEnable(element.isEnabled());
         jsonPathExtract.setVariableType("TEMPORARY");
-        if (StringUtils.equalsIgnoreCase(element.getMatchNumbers(), "-1")) {
+        if (Strings.CI.equals(element.getMatchNumbers(), "-1")) {
             jsonPathExtract.setResultMatchingRule(ResultMatchingExtract.ResultMatchingRuleType.ALL.name());
             jsonPathExtract.setResultMatchingRuleNum(-1);
-        } else if (StringUtils.equalsIgnoreCase(element.getMatchNumbers(), "0")) {
+        } else if (Strings.CI.equals(element.getMatchNumbers(), "0")) {
             jsonPathExtract.setResultMatchingRule(ResultMatchingExtract.ResultMatchingRuleType.RANDOM.name());
             jsonPathExtract.setResultMatchingRuleNum(0);
         } else {

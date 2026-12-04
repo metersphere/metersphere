@@ -12,7 +12,7 @@ import io.metersphere.system.dto.user.UserDTO;
 import io.metersphere.system.dto.user.UserRoleResourceDTO;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -85,8 +85,8 @@ public class PermissionCheckService {
         Map<String, UserRole> role = new HashMap<>();
         getUserAllPermissions(user, userRolePermissions, role);
         Set<String> currentProjectPermissions = user.getUserRoleRelations().stream()
-                .filter(ug -> role.get(ug.getId()) != null && StringUtils.equalsIgnoreCase(role.get(ug.getId()).getType(), permissionType))
-                .filter(ug -> StringUtils.equalsIgnoreCase(ug.getSourceId(), sourceId))
+                .filter(ug -> role.get(ug.getId()) != null && Strings.CI.equals(role.get(ug.getId()).getType(), permissionType))
+                .filter(ug -> Strings.CI.equals(ug.getSourceId(), sourceId))
                 .flatMap(ug -> userRolePermissions.get(ug.getId()).stream())
                 .map(UserRolePermission::getPermissionId)
                 .collect(Collectors.toSet());
@@ -100,14 +100,14 @@ public class PermissionCheckService {
     public boolean checkAdmin(UserDTO user) {
         long count = user.getUserRoles()
                 .stream()
-                .filter(g -> StringUtils.equalsIgnoreCase(g.getId(), InternalUserRole.ADMIN.getValue()))
+                .filter(g -> Strings.CI.equals(g.getId(), InternalUserRole.ADMIN.getValue()))
                 .count();
         return count > 0;
     }
 
     private static void getUserAllPermissions(UserDTO user, Map<String, List<UserRolePermission>> userRolePermissions, Map<String, UserRole> role) {
         user.getUserRoleRelations().forEach(ug -> user.getUserRolePermissions().forEach(gp -> {
-            if (StringUtils.equalsIgnoreCase(gp.getUserRole().getId(), ug.getRoleId())) {
+            if (Strings.CI.equals(gp.getUserRole().getId(), ug.getRoleId())) {
                 userRolePermissions.put(ug.getId(), gp.getUserRolePermissions());
                 role.put(ug.getId(), gp.getUserRole());
             }
@@ -129,7 +129,7 @@ public class PermissionCheckService {
         Map<String, Set<String>> permissionProjectIdMap = new LinkedHashMap<>();
         Map<String, List<UserRolePermission>> projectPermissionMap = new LinkedHashMap<>();
 
-        Map<String, List<UserRolePermission>>rolePermissionMap = user.getUserRolePermissions().stream().filter(t->StringUtils.equalsIgnoreCase(t.getUserRole().getType(), UserRoleType.PROJECT.name())).collect(Collectors.toMap(f->f.getUserRole().getId(), UserRoleResourceDTO::getUserRolePermissions));
+        Map<String, List<UserRolePermission>>rolePermissionMap = user.getUserRolePermissions().stream().filter(t->Strings.CI.equals(t.getUserRole().getType(), UserRoleType.PROJECT.name())).collect(Collectors.toMap(f->f.getUserRole().getId(), UserRoleResourceDTO::getUserRolePermissions));
 
         user.getUserRoleRelations().forEach(ug -> {
             List<UserRolePermission> userRolePermissions = rolePermissionMap.get(ug.getRoleId());

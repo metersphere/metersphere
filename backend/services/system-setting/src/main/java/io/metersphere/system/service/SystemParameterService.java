@@ -25,6 +25,7 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -54,14 +55,14 @@ public class SystemParameterService {
     public void saveBaseInfo(List<SystemParameter> parameters) {
         SystemParameterExample example = new SystemParameterExample();
         parameters.forEach(param -> {
-            param.setParamValue(StringUtils.removeEnd(param.getParamValue(), "/"));
-            if (StringUtils.equals(param.getParamKey(), "base.url")) {
+            param.setParamValue(Strings.CS.removeEnd(param.getParamValue(), "/"));
+            if (Strings.CS.equals(param.getParamKey(), "base.url")) {
                 example.createCriteria().andParamKeyEqualTo(param.getParamKey());
                 List<SystemParameter> baseUrlParameterList = systemParameterMapper.selectByExample(example);
                 String oldBaseUrl = null;
                 if (CollectionUtils.isNotEmpty(baseUrlParameterList)) {
                     SystemParameter parameter = baseUrlParameterList.getFirst();
-                    if (!StringUtils.equals(parameter.getParamValue(), param.getParamValue())) {
+                    if (!Strings.CS.equals(parameter.getParamValue(), param.getParamValue())) {
                         oldBaseUrl = parameter.getParamValue();
                         systemParameterMapper.updateByPrimaryKey(param);
                     }
@@ -96,10 +97,10 @@ public class SystemParameterService {
         BaseSystemConfigDTO baseSystemConfigDTO = new BaseSystemConfigDTO();
         if (!CollectionUtils.isEmpty(paramList)) {
             for (SystemParameter param : paramList) {
-                if (StringUtils.equals(param.getParamKey(), ParamConstants.BASE.URL.getValue())) {
+                if (Strings.CS.equals(param.getParamKey(), ParamConstants.BASE.URL.getValue())) {
                     baseSystemConfigDTO.setUrl(param.getParamValue());
                 }
-                if (StringUtils.equals(param.getParamKey(), ParamConstants.BASE.PROMETHEUS_HOST.getValue())) {
+                if (Strings.CS.equals(param.getParamKey(), ParamConstants.BASE.PROMETHEUS_HOST.getValue())) {
                     baseSystemConfigDTO.setPrometheusHost(param.getParamValue());
                 }
             }
@@ -123,22 +124,22 @@ public class SystemParameterService {
         EMailInfoDto mailInfo = new EMailInfoDto();
         if (!CollectionUtils.isEmpty(paramList)) {
             for (SystemParameter param : paramList) {
-                if (StringUtils.equals(param.getParamKey(), ParamConstants.MAIL.SERVER.getValue())) {
+                if (Strings.CS.equals(param.getParamKey(), ParamConstants.MAIL.SERVER.getValue())) {
                     mailInfo.setHost(param.getParamValue());
-                } else if (StringUtils.equals(param.getParamKey(), ParamConstants.MAIL.PORT.getValue())) {
+                } else if (Strings.CS.equals(param.getParamKey(), ParamConstants.MAIL.PORT.getValue())) {
                     mailInfo.setPort(param.getParamValue());
-                } else if (StringUtils.equals(param.getParamKey(), ParamConstants.MAIL.ACCOUNT.getValue())) {
+                } else if (Strings.CS.equals(param.getParamKey(), ParamConstants.MAIL.ACCOUNT.getValue())) {
                     mailInfo.setAccount(param.getParamValue());
-                } else if (StringUtils.equals(param.getParamKey(), ParamConstants.MAIL.FROM.getValue())) {
+                } else if (Strings.CS.equals(param.getParamKey(), ParamConstants.MAIL.FROM.getValue())) {
                     mailInfo.setFrom(param.getParamValue());
-                } else if (StringUtils.equals(param.getParamKey(), ParamConstants.MAIL.PASSWORD.getValue())) {
+                } else if (Strings.CS.equals(param.getParamKey(), ParamConstants.MAIL.PASSWORD.getValue())) {
                     String password = EncryptUtils.aesDecrypt(param.getParamValue());
                     mailInfo.setPassword(password);
-                } else if (StringUtils.equals(param.getParamKey(), ParamConstants.MAIL.SSL.getValue())) {
+                } else if (Strings.CS.equals(param.getParamKey(), ParamConstants.MAIL.SSL.getValue())) {
                     mailInfo.setSsl(param.getParamValue());
-                } else if (StringUtils.equals(param.getParamKey(), ParamConstants.MAIL.TSL.getValue())) {
+                } else if (Strings.CS.equals(param.getParamKey(), ParamConstants.MAIL.TSL.getValue())) {
                     mailInfo.setTsl(param.getParamValue());
-                } else if (StringUtils.equals(param.getParamKey(), ParamConstants.MAIL.RECIPIENTS.getValue())) {
+                } else if (Strings.CS.equals(param.getParamKey(), ParamConstants.MAIL.RECIPIENTS.getValue())) {
                     mailInfo.setRecipient(param.getParamValue());
                 }
             }
@@ -151,7 +152,7 @@ public class SystemParameterService {
         parameters.forEach(parameter -> {
             if (parameter.getParamKey().equals(ParamConstants.MAIL.PASSWORD.getValue())) {
                 if (!StringUtils.isBlank(parameter.getParamValue())) {
-                    String string = EncryptUtils.aesEncrypt(parameter.getParamValue()).toString();
+                    String string = EncryptUtils.aesEncrypt(parameter.getParamValue());
                     parameter.setParamValue(string);
                 }
             }
@@ -168,7 +169,7 @@ public class SystemParameterService {
     public void editUploadConfigInfo(List<SystemParameter> parameters) {
         SystemParameterExample example = new SystemParameterExample();
         SystemParameter uploadConfig = parameters.getFirst();
-        if (StringUtils.equals(uploadConfig.getParamKey(), ParamConstants.UploadConfig.UPLOAD_FILE_SIZE.getValue())) {
+        if (Strings.CS.equals(uploadConfig.getParamKey(), ParamConstants.UploadConfig.UPLOAD_FILE_SIZE.getValue())) {
             example.createCriteria().andParamKeyEqualTo(uploadConfig.getParamKey());
             if (systemParameterMapper.countByExample(example) > 0) {
                 systemParameterMapper.updateByPrimaryKey(uploadConfig);
@@ -341,9 +342,9 @@ public class SystemParameterService {
         BaseCleanConfigDTO configDTO = new BaseCleanConfigDTO();
         if (CollectionUtils.isNotEmpty(paramList)) {
             paramList.forEach(param -> {
-                if (StringUtils.equals(param.getParamKey(), ParamConstants.CleanConfig.OPERATION_LOG.getValue())) {
+                if (Strings.CS.equals(param.getParamKey(), ParamConstants.CleanConfig.OPERATION_LOG.getValue())) {
                     configDTO.setOperationLog(StringUtils.defaultIfBlank(param.getParamValue(), DEFAULT_LOG_TIME));
-                } else if (StringUtils.equals(param.getParamKey(), ParamConstants.CleanConfig.OPERATION_HISTORY.getValue())) {
+                } else if (Strings.CS.equals(param.getParamKey(), ParamConstants.CleanConfig.OPERATION_HISTORY.getValue())) {
                     configDTO.setOperationHistory(StringUtils.defaultIfBlank(param.getParamValue(), DEFAULT_HISTORY_TIME));
                 }
             });
@@ -355,7 +356,7 @@ public class SystemParameterService {
         UploadInfoDTO configDTO = new UploadInfoDTO();
         if (CollectionUtils.isNotEmpty(paramList)) {
             paramList.forEach(param -> {
-                if (StringUtils.equals(param.getParamKey(), ParamConstants.UploadConfig.UPLOAD_FILE_SIZE.getValue())) {
+                if (Strings.CS.equals(param.getParamKey(), ParamConstants.UploadConfig.UPLOAD_FILE_SIZE.getValue())) {
                     configDTO.setFileSize(param.getParamValue());
                 }
             });

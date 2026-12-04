@@ -55,6 +55,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -292,8 +293,8 @@ public class TestPlanApiScenarioService extends TestPlanResourceService {
 
     @Override
     public void initResourceDefaultCollection(String planId, List<TestPlanCollectionDTO> defaultCollections) {
-        TestPlanCollectionDTO defaultCollection = defaultCollections.stream().filter(collection -> StringUtils.equals(collection.getType(), CaseType.SCENARIO_CASE.getKey())
-                && !StringUtils.equals(collection.getParentId(), "NONE")).toList().getFirst();
+        TestPlanCollectionDTO defaultCollection = defaultCollections.stream().filter(collection -> Strings.CS.equals(collection.getType(), CaseType.SCENARIO_CASE.getKey())
+                && !Strings.CS.equals(collection.getParentId(), "NONE")).toList().getFirst();
         SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);
         TestPlanApiScenarioMapper scenarioBatchMapper = sqlSession.getMapper(TestPlanApiScenarioMapper.class);
         TestPlanApiScenario record = new TestPlanApiScenario();
@@ -538,7 +539,7 @@ public class TestPlanApiScenarioService extends TestPlanResourceService {
     }
 
     private void getRunEnv(TestPlanCollectionEnvDTO collectEnv, Map<String, String> caseEnvMap, TestPlanApiScenarioPageResponse item) {
-        if (StringUtils.equalsIgnoreCase(collectEnv.getEnvironmentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (Strings.CI.equals(collectEnv.getEnvironmentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             //计划集 == 默认环境   处理默认环境
             doHandleDefaultEnv(item, caseEnvMap);
         } else {
@@ -623,7 +624,7 @@ public class TestPlanApiScenarioService extends TestPlanResourceService {
         List<FunctionalCaseModuleCountDTO> projectModuleCountDTOList = extTestPlanApiScenarioMapper.countModuleIdByRequest(request, false);
         Map<String, List<FunctionalCaseModuleCountDTO>> projectCountMap = projectModuleCountDTOList.stream().collect(Collectors.groupingBy(FunctionalCaseModuleCountDTO::getProjectId));
         Map<String, Long> projectModuleCountMap = projectModuleCountDTOList.stream()
-                .filter(item -> StringUtils.equals(item.getModuleId(), item.getProjectId() + "_" + ModuleConstants.DEFAULT_NODE_ID))
+                .filter(item -> Strings.CS.equals(item.getModuleId(), item.getProjectId() + "_" + ModuleConstants.DEFAULT_NODE_ID))
                 .collect(Collectors.groupingBy(FunctionalCaseModuleCountDTO::getModuleId, Collectors.summingLong(FunctionalCaseModuleCountDTO::getDataCount)));
         projectCountMap.forEach((projectId, moduleCountDTOList) -> {
             List<ModuleCountDTO> moduleCountDTOS = new ArrayList<>();
@@ -704,7 +705,7 @@ public class TestPlanApiScenarioService extends TestPlanResourceService {
         // 获取所有的项目id
         List<String> projectIds = moduleLists.stream().map(ProjectOptionDTO::getName).distinct().toList();
         // moduleLists中id=root的数据
-        List<ProjectOptionDTO> rootModuleList = moduleLists.stream().filter(item -> StringUtils.equals(item.getId(), ModuleConstants.DEFAULT_NODE_ID)).toList();
+        List<ProjectOptionDTO> rootModuleList = moduleLists.stream().filter(item -> Strings.CS.equals(item.getId(), ModuleConstants.DEFAULT_NODE_ID)).toList();
         Map<String, List<ProjectOptionDTO>> projectRootMap = rootModuleList.stream().collect(Collectors.groupingBy(ProjectOptionDTO::getName));
         List<ApiScenarioModuleDTO> apiCaseModuleIds = extTestPlanApiScenarioMapper.selectBaseByProjectIdAndTestPlanId(testPlanId);
         Map<String, List<ApiScenarioModuleDTO>> projectModuleMap = apiCaseModuleIds.stream().collect(Collectors.groupingBy(ApiScenarioModuleDTO::getProjectId));
@@ -723,7 +724,7 @@ public class TestPlanApiScenarioService extends TestPlanResourceService {
             }
             List<BaseTreeNode> baseTreeNodes = apiScenarioModuleService.buildTreeAndCountResource(nodeByNodeIds, needCreateRoot, Translator.get("api_unplanned_scenario"));
             for (BaseTreeNode baseTreeNode : baseTreeNodes) {
-                if (StringUtils.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
+                if (Strings.CS.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
                     // 默认拼项目id
                     baseTreeNode.setId(projectId + "_" + ModuleConstants.DEFAULT_NODE_ID);
                 }

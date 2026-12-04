@@ -10,6 +10,7 @@ import io.metersphere.plugin.api.spi.AbstractMsTestElement;
 import io.metersphere.sdk.constants.LocalRepositoryDir;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.config.CSVDataSet;
 import org.apache.jmeter.save.SaveService;
 import org.apache.jmeter.testelement.TestElement;
@@ -39,7 +40,7 @@ public class MsCsvChildPreConverter extends AbstractJmeterElementConverter<Abstr
             CsvVariable csvVariable = apiParamConfig.getCsvVariable(csvId);
             if (csvVariable != null) {
                 // 场景级的线程共享，步骤级的私有
-                String shareMode = StringUtils.equals(csvVariable.getScope(), CsvVariable.CsvVariableScope.SCENARIO.name()) ?
+                String shareMode = Strings.CS.equals(csvVariable.getScope(), CsvVariable.CsvVariableScope.SCENARIO.name()) ?
                         JmeterProperty.CSVDataSetProperty.SHARE_MODE_THREAD : UUID.randomUUID().toString();
                 addCsvDataSet(tree, shareMode, csvVariable);
             }
@@ -56,7 +57,7 @@ public class MsCsvChildPreConverter extends AbstractJmeterElementConverter<Abstr
         }
         // 执行机执行文件存放的缓存目录
         String path = LocalRepositoryDir.getSystemCacheDir() + "/" + csvVariable.getFile().getFileId() + "/" + csvVariable.getFile().getFileName();
-        if (!StringUtils.equals(File.separator, "/")) {
+        if (!Strings.CS.equals(File.separator, "/")) {
             // windows 系统下运行，将 / 转换为 \，否则jmeter报错
             path = path.replace("/", File.separator);
         }

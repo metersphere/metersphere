@@ -34,6 +34,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -333,7 +334,7 @@ public class CommonProjectService {
             userRoleRelationMapper.selectByExample(deleteExample).forEach(userRoleRelation -> {
                 User user = userMapper.selectByPrimaryKey(userRoleRelation.getUserId());
                 String logProjectId = OperationLogConstants.SYSTEM;
-                if (StringUtils.equals(module, OperationLogModule.SETTING_ORGANIZATION_PROJECT)) {
+                if (Strings.CS.equals(module, OperationLogModule.SETTING_ORGANIZATION_PROJECT)) {
                     logProjectId = OperationLogConstants.ORGANIZATION;
                 }
                 LogDTO logDTO = new LogDTO(logProjectId, project.getOrganizationId(), userRoleRelation.getId(), updateUser, OperationLogType.DELETE.name(), module, Translator.get("delete") + Translator.get("project_admin") + ": " + user.getName());
@@ -417,7 +418,7 @@ public class CommonProjectService {
                     adminRole.setOrganizationId(project.getOrganizationId());
                     userRoleRelations.add(adminRole);
                     String logProjectId = OperationLogConstants.SYSTEM;
-                    if (StringUtils.equals(module, OperationLogModule.SETTING_ORGANIZATION_PROJECT)) {
+                    if (Strings.CS.equals(module, OperationLogModule.SETTING_ORGANIZATION_PROJECT)) {
                         logProjectId = OperationLogConstants.ORGANIZATION;
                     }
                     LogDTO logDTO = new LogDTO(logProjectId, project.getOrganizationId(), adminRole.getId(), createUser, type, module, content + Translator.get("project_admin") + ": " + nameMap.get(userId));
@@ -477,7 +478,7 @@ public class CommonProjectService {
                     memberRole.setOrganizationId(project.getOrganizationId());
                     userRoleRelations.add(memberRole);
                     String logProjectId = OperationLogConstants.SYSTEM;
-                    if (StringUtils.equals(module, OperationLogModule.SETTING_ORGANIZATION_PROJECT)) {
+                    if (Strings.CS.equals(module, OperationLogModule.SETTING_ORGANIZATION_PROJECT)) {
                         logProjectId = OperationLogConstants.ORGANIZATION;
                     }
                     LogDTO logDTO = new LogDTO(logProjectId, OperationLogConstants.SYSTEM, memberRole.getId(), createUser, type, module, content + Translator.get("project_member") + ": " + userMap.get(userId));
@@ -511,14 +512,14 @@ public class CommonProjectService {
         userRoleRelationExample = new UserRoleRelationExample();
         userRoleRelationExample.createCriteria().andUserIdEqualTo(userId)
                 .andSourceIdEqualTo(projectId);
-        if (StringUtils.equals(projectId, user.getLastProjectId())) {
+        if (Strings.CS.equals(projectId, user.getLastProjectId())) {
             user.setLastProjectId(StringUtils.EMPTY);
             userMapper.updateByPrimaryKeySelective(user);
         }
         List<LogDTO> logDTOList = new ArrayList<>();
         userRoleRelationMapper.selectByExample(userRoleRelationExample).forEach(userRoleRelation -> {
             String logProjectId = OperationLogConstants.SYSTEM;
-            if (StringUtils.equals(module, OperationLogModule.SETTING_ORGANIZATION_PROJECT)) {
+            if (Strings.CS.equals(module, OperationLogModule.SETTING_ORGANIZATION_PROJECT)) {
                 logProjectId = OperationLogConstants.ORGANIZATION;
             }
             LogDTO logDTO = new LogDTO(logProjectId, OperationLogConstants.SYSTEM, userRoleRelation.getId(), createUser, OperationLogType.DELETE.name(), module, Translator.get("delete") + Translator.get("project_member") + ": " + user.getName());
@@ -727,7 +728,7 @@ public class CommonProjectService {
                 userRoleRelation.setOrganizationId(project.getOrganizationId());
                 userRoleRelations.add(userRoleRelation);
                 String logProjectId = OperationLogConstants.SYSTEM;
-                if (StringUtils.equals(module, OperationLogModule.SETTING_ORGANIZATION_PROJECT)) {
+                if (Strings.CS.equals(module, OperationLogModule.SETTING_ORGANIZATION_PROJECT)) {
                     logProjectId = OperationLogConstants.ORGANIZATION;
                 }
                 LogDTO logDTO = new LogDTO(logProjectId, OperationLogConstants.SYSTEM, userRoleRelation.getId(), createUser, type, module, content + Translator.get("project_member") + ": " + userMap.get(userId));

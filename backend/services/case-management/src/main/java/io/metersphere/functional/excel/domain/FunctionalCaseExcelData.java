@@ -7,7 +7,7 @@ import io.metersphere.system.dto.sdk.TemplateCustomFieldDTO;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.*;
 
@@ -65,7 +65,7 @@ public class FunctionalCaseExcelData {
         List<List<String>> heads = new ArrayList<>();
         FunctionalCaseImportFiled[] fields = FunctionalCaseImportFiled.values();
         for (FunctionalCaseImportFiled field : fields) {
-            if (!StringUtils.equalsIgnoreCase(field.name(), "ID")) {
+            if (!Strings.CI.equals(field.name(), "ID")) {
                 heads.add(Arrays.asList(field.getFiledLangMap().get(lang)));
             }
         }

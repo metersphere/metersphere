@@ -25,6 +25,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -98,7 +99,7 @@ public class FakeErrorService {
             FakeErrorExample example = new FakeErrorExample();
             FakeErrorExample.Criteria criteria = example.createCriteria();
             criteria.andProjectIdEqualTo(item.getProjectId()).andNameEqualTo(item.getName());
-            if (StringUtils.isNotBlank(item.getId()) && StringUtils.equalsIgnoreCase(type, UPDATE_TYPE)) {
+            if (StringUtils.isNotBlank(item.getId()) && Strings.CI.equals(type, UPDATE_TYPE)) {
                 criteria.andIdNotEqualTo(item.getId());
             }
             if (fakeErrorMapper.countByExample(example) > 0) {

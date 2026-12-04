@@ -8,7 +8,7 @@ import io.metersphere.system.mapper.UserRoleMapper;
 import io.metersphere.system.mapper.UserRoleRelationMapper;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,7 +52,7 @@ public class UserRoleService {
                 UserExtendDTO userExtendDTO = new UserExtendDTO();
                 userExtendDTO.setId(k);
                 v.forEach(roleItem -> {
-                    if (StringUtils.equals(roleItem, roleId)) {
+                    if (Strings.CS.equals(roleItem, roleId)) {
                         // 该用户已存在用户组关系, 设置为选中状态
                         userExtendDTO.setCheckRoleFlag(true);
                     }

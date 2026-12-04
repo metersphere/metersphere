@@ -50,6 +50,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -195,10 +196,10 @@ public class BaseTaskHubService {
      */
     private void setTaskReportId(List<TaskHubDTO> tasks) {
         // 集成报告, 独立报告(非批量任务&&非测试计划批量任务)
-        List<TaskHubDTO> reportTasks = tasks.stream().filter(task -> task.getIntegrated() || (!StringUtils.equals(task.getTaskType(), ExecTaskType.API_SCENARIO_BATCH.name()) && !StringUtils.equals(task.getTaskType(), ExecTaskType.API_CASE_BATCH.name())
-                && !StringUtils.equals(task.getTaskType(), ExecTaskType.TEST_PLAN_API_CASE_BATCH.name()) && !StringUtils.equals(task.getTaskType(), ExecTaskType.TEST_PLAN_API_SCENARIO_BATCH.name()))).toList();
+        List<TaskHubDTO> reportTasks = tasks.stream().filter(task -> task.getIntegrated() || (!Strings.CS.equals(task.getTaskType(), ExecTaskType.API_SCENARIO_BATCH.name()) && !Strings.CS.equals(task.getTaskType(), ExecTaskType.API_CASE_BATCH.name())
+                && !Strings.CS.equals(task.getTaskType(), ExecTaskType.TEST_PLAN_API_CASE_BATCH.name()) && !Strings.CS.equals(task.getTaskType(), ExecTaskType.TEST_PLAN_API_SCENARIO_BATCH.name()))).toList();
         List<String> integratedTaskIds = reportTasks.stream().filter(task ->
-                StringUtils.equalsAny(task.getTaskType(), ExecTaskType.TEST_PLAN.name(), ExecTaskType.TEST_PLAN_GROUP.name()) || task.getIntegrated()).map(ExecTask::getId).toList();
+                Strings.CS.equalsAny(task.getTaskType(), ExecTaskType.TEST_PLAN.name(), ExecTaskType.TEST_PLAN_GROUP.name()) || task.getIntegrated()).map(ExecTask::getId).toList();
         List<String> noIntegratedTasks = reportTasks.stream().map(ExecTask::getId).filter(id -> !integratedTaskIds.contains(id)).toList();
         List<ExecTaskItem> taskItems = new ArrayList<>();
         if (CollectionUtils.isNotEmpty(noIntegratedTasks)) {
@@ -436,13 +437,13 @@ public class BaseTaskHubService {
         Map<String, List<ExecTaskItem>> taskItems = taskItemList.stream().collect(Collectors.groupingBy(ExecTaskItem::getTaskId));
         taskItems.forEach((taskId, items) -> {
             //成功数量
-            long successCount = items.stream().filter(item -> StringUtils.equalsIgnoreCase(ResultStatus.SUCCESS.name(), item.getResult())).count();
+            long successCount = items.stream().filter(item -> Strings.CI.equals(ResultStatus.SUCCESS.name(), item.getResult())).count();
             //失败数量
-            long errorCount = items.stream().filter(item -> StringUtils.equalsIgnoreCase(ResultStatus.ERROR.name(), item.getResult())).count();
+            long errorCount = items.stream().filter(item -> Strings.CI.equals(ResultStatus.ERROR.name(), item.getResult())).count();
             //误报数量
-            long fakeErrorCount = items.stream().filter(item -> StringUtils.equalsIgnoreCase(ResultStatus.FAKE_ERROR.name(), item.getResult())).count();
+            long fakeErrorCount = items.stream().filter(item -> Strings.CI.equals(ResultStatus.FAKE_ERROR.name(), item.getResult())).count();
             //未执行数量
-            long pendingCount = items.stream().filter(item -> StringUtils.equalsIgnoreCase(ExecStatus.PENDING.name(), item.getResult())).count();
+            long pendingCount = items.stream().filter(item -> Strings.CI.equals(ExecStatus.PENDING.name(), item.getResult())).count();
 
             TaskStatisticsResponse response = new TaskStatisticsResponse();
             response.setId(taskId);
@@ -600,10 +601,10 @@ public class BaseTaskHubService {
 
     public void rerunTask(String id, String userId, String orgId, String projectId) {
         ExecTask execTask = execTaskMapper.selectByPrimaryKey(id);
-        if (projectId != null && !StringUtils.equals(projectId, execTask.getProjectId())) {
+        if (projectId != null && !Strings.CS.equals(projectId, execTask.getProjectId())) {
             throw new MSException(Translator.get("no_permission_to_resource"));
         }
-        if (orgId != null && !StringUtils.equals(orgId, execTask.getOrganizationId())) {
+        if (orgId != null && !Strings.CS.equals(orgId, execTask.getOrganizationId())) {
             throw new MSException(Translator.get("no_permission_to_resource"));
         }
 
@@ -624,7 +625,7 @@ public class BaseTaskHubService {
             try {
                 //判断资源池类型
                 TestResourcePoolReturnDTO testResourcePoolDTO = testResourcePoolService.getTestResourcePoolDetail(k);
-                boolean isK8SResourcePool = StringUtils.equals(testResourcePoolDTO.getType(), ResourcePoolTypeEnum.K8S.getName());
+                boolean isK8SResourcePool = Strings.CS.equals(testResourcePoolDTO.getType(), ResourcePoolTypeEnum.K8S.getName());
                 if (isK8SResourcePool) {
                     List<String> taskIds = list.stream().map(ExecTaskItem::getTaskId).distinct().toList();
                     //K8S
@@ -750,7 +751,7 @@ public class BaseTaskHubService {
             try {
                 //判断资源池类型
                 TestResourcePoolReturnDTO testResourcePoolDTO = testResourcePoolService.getTestResourcePoolDetail(k);
-                boolean isK8SResourcePool = StringUtils.equals(testResourcePoolDTO.getType(), ResourcePoolTypeEnum.K8S.getName());
+                boolean isK8SResourcePool = Strings.CS.equals(testResourcePoolDTO.getType(), ResourcePoolTypeEnum.K8S.getName());
                 if (isK8SResourcePool) {
                     List<String> itemIds = v.stream().map(ExecTaskItem::getId).toList();
                     //K8S 通过任务项id停止任务项
@@ -803,7 +804,7 @@ public class BaseTaskHubService {
     public Map<String, Integer> getTaskItemOrder(List<String> taskIdItemIds) {
         List<ExecTaskItem> taskItemIds = getTaskItemByIds(taskIdItemIds);
         Map<String, List<ExecTaskItem>> nodeResourceMap = taskItemIds.stream()
-                .filter(item -> StringUtils.contains(item.getResourcePoolNode(), ":")) // 根据条件过滤
+                .filter(item -> Strings.CS.contains(item.getResourcePoolNode(), ":")) // 根据条件过滤
                 .collect(Collectors.groupingBy(ExecTaskItem::getResourcePoolNode));
 
         List<CompletableFuture<Map<String, Integer>>> futures = nodeResourceMap.keySet().stream()
@@ -836,8 +837,8 @@ public class BaseTaskHubService {
 
     public void deleteScheduleTask(String id, String userId, String path, String module) {
         Schedule schedule = checkScheduleExit(id);
-        if (!StringUtils.equalsAnyIgnoreCase(schedule.getResourceType(), ScheduleResourceType.BUG_SYNC.name(), ScheduleResourceType.DEMAND_SYNC.name())) {
-            if (StringUtils.equals(schedule.getResourceType(), ScheduleTagType.API_IMPORT.name())) {
+        if (!Strings.CI.equalsAny(schedule.getResourceType(), ScheduleResourceType.BUG_SYNC.name(), ScheduleResourceType.DEMAND_SYNC.name())) {
+            if (Strings.CS.equals(schedule.getResourceType(), ScheduleTagType.API_IMPORT.name())) {
                 extSwaggerMapper.deleteByPrimaryKey(schedule.getResourceId());
             }
             scheduleService.deleteByResourceId(schedule.getResourceId(), schedule.getJob());
@@ -959,14 +960,14 @@ public class BaseTaskHubService {
      * @param schedule
      */
     private void handleThirdSchedule(Schedule schedule, String cron) {
-        if (StringUtils.equalsAnyIgnoreCase(schedule.getResourceType(), ScheduleResourceType.BUG_SYNC.name(), ScheduleResourceType.DEMAND_SYNC.name())) {
+        if (Strings.CI.equalsAny(schedule.getResourceType(), ScheduleResourceType.BUG_SYNC.name(), ScheduleResourceType.DEMAND_SYNC.name())) {
             ProjectApplicationExample example = new ProjectApplicationExample();
             ProjectApplicationExample.Criteria criteria = example.createCriteria();
             criteria.andProjectIdEqualTo(schedule.getProjectId());
-            if (StringUtils.equalsIgnoreCase(schedule.getResourceType(), ScheduleResourceType.BUG_SYNC.name())) {
+            if (Strings.CI.equals(schedule.getResourceType(), ScheduleResourceType.BUG_SYNC.name())) {
                 criteria.andTypeEqualTo(ProjectApplicationType.BUG.BUG_SYNC.name() + "_" + ProjectApplicationType.BUG_SYNC_CONFIG.CRON_EXPRESSION.name());
             }
-            if (StringUtils.equalsIgnoreCase(schedule.getResourceType(), ScheduleResourceType.DEMAND_SYNC.name())) {
+            if (Strings.CI.equals(schedule.getResourceType(), ScheduleResourceType.DEMAND_SYNC.name())) {
                 criteria.andTypeEqualTo(ProjectApplicationType.CASE_RELATED_CONFIG.CASE_RELATED.name() + "_" + ProjectApplicationType.CASE_RELATED_CONFIG.CRON_EXPRESSION.name());
             }
             ProjectApplication projectApplication = new ProjectApplication();
@@ -983,7 +984,7 @@ public class BaseTaskHubService {
      */
     public List<BatchExecTaskReportDTO> listBatchTaskReport(BatchExecTaskPageRequest request) {
         List<BatchExecTaskReportDTO> batchReportList;
-        if (StringUtils.equalsAny(request.getBatchType(), ExecTaskType.API_CASE_BATCH.name(), ExecTaskType.TEST_PLAN_API_CASE_BATCH.name())) {
+        if (Strings.CS.equalsAny(request.getBatchType(), ExecTaskType.API_CASE_BATCH.name(), ExecTaskType.TEST_PLAN_API_CASE_BATCH.name())) {
             batchReportList = extExecTaskItemMapper.list(request, "api_report");
         } else {
             batchReportList = extExecTaskItemMapper.list(request, "api_scenario_report");

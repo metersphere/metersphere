@@ -15,6 +15,7 @@ import io.metersphere.sdk.util.LogUtils;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -103,7 +104,7 @@ public class MetersphereParserApiScenario implements ApiScenarioImportParser {
             List<ApiScenarioStepDTO> sort1ScenarioList = stepList.stream().filter(step -> step.getSort() == 1).toList();
             if (CollectionUtils.isNotEmpty(sort1ScenarioList)) {
                 ApiScenarioStepDTO firstScenario = sort1ScenarioList.getFirst();
-                firstStepList = stepList.stream().filter(step -> StringUtils.equals(step.getParentId(), firstScenario.getParentId())).toList();
+                firstStepList = stepList.stream().filter(step -> Strings.CS.equals(step.getParentId(), firstScenario.getParentId())).toList();
             }
         }
         for (ApiScenarioStepDTO stepDTO : firstStepList) {
@@ -153,19 +154,19 @@ public class MetersphereParserApiScenario implements ApiScenarioImportParser {
         List<ApiScenarioStepDTO> allScenarioStepList = apiScenarioStepMap.get(scenarioId);
         if (CollectionUtils.isNotEmpty(allScenarioStepList)) {
             allScenarioStepList.forEach(stepDTO -> {
-                if (StringUtils.equals(stepDTO.getParentId(), parentId)) {
+                if (Strings.CS.equals(stepDTO.getParentId(), parentId)) {
                     childStepList.add(stepDTO);
                 }
             });
         }
-        if (CollectionUtils.isEmpty(childStepList) && StringUtils.equalsIgnoreCase(parentStepType, ApiScenarioStepType.API_SCENARIO.name()) && !hasRelatedData) {
+        if (CollectionUtils.isEmpty(childStepList) && Strings.CI.equals(parentStepType, ApiScenarioStepType.API_SCENARIO.name()) && !hasRelatedData) {
             //如果没有找到场景步骤，并且文件是不导出关联关系的配置，则可能这是一个引用的场景，我们要去所有场景步骤中找
             apiScenarioStepMap.forEach((otherScenarioId, v) -> {
-                if (StringUtils.equals(otherScenarioId, scenarioId)) {
+                if (Strings.CS.equals(otherScenarioId, scenarioId)) {
                     return;
                 }
                 v.forEach(stepDTO -> {
-                    if (StringUtils.equals(stepDTO.getParentId(), parentId)) {
+                    if (Strings.CS.equals(stepDTO.getParentId(), parentId)) {
                         childStepList.add(stepDTO);
                     }
                 });

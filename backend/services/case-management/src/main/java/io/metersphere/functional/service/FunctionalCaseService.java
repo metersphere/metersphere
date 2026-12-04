@@ -55,6 +55,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -521,7 +522,7 @@ public class FunctionalCaseService {
             Map<String, FunctionalCaseCustomField> customFieldMap = functionalCaseCustomFields.stream().collect(Collectors.toMap(FunctionalCaseCustomField::getFieldId, t -> t));
             List<CustomFieldOption> memberCustomOption = projectTemplateService.getMemberOptions(functionalCase.getProjectId());
             customFields.forEach(item -> {
-                if (StringUtils.equalsAnyIgnoreCase(item.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
+                if (Strings.CI.equalsAny(item.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
                     item.setOptions(memberCustomOption);
                 }
                 FunctionalCaseCustomField caseCustomField = customFieldMap.get(item.getFieldId());
@@ -553,7 +554,7 @@ public class FunctionalCaseService {
         FunctionalCaseBlob functionalCaseBlob = functionalCaseBlobMapper.selectByPrimaryKey(request.getId());
 
         //对于用例模块的变更，同一用例的其他版本用例也需要变更
-        if (!StringUtils.equals(checked.getModuleId(), request.getModuleId())) {
+        if (!Strings.CS.equals(checked.getModuleId(), request.getModuleId())) {
             updateFunctionalCaseModule(checked.getRefId(), request.getModuleId());
         }
 
@@ -777,7 +778,7 @@ public class FunctionalCaseService {
         Map<String, List<CustomFieldOption>> customOptions = fieldOptions.stream().collect(Collectors.groupingBy(CustomFieldOption::getFieldId));
         customFields.forEach(customField -> {
             customField.setOptions(customOptions.get(customField.getFieldId()));
-            if (StringUtils.equalsAnyIgnoreCase(customField.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
+            if (Strings.CI.equalsAny(customField.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
                 customField.setOptions(memberCustomOption);
             }
         });
@@ -943,13 +944,13 @@ public class FunctionalCaseService {
     }
 
     private String getCopyName(String name, long oldNum, long newNum) {
-        if (!StringUtils.startsWith(name, "copy_")) {
+        if (!Strings.CS.startsWith(name, "copy_")) {
             name = "copy_" + name;
         }
         if (name.length() > 250) {
             name = name.substring(0, 200) + "...";
         }
-        if (StringUtils.endsWith(name, "_" + oldNum)) {
+        if (Strings.CS.endsWith(name, "_" + oldNum)) {
             name = StringUtils.substringBeforeLast(name, "_" + oldNum);
         }
         name = name + "_" + newNum;
@@ -1269,7 +1270,7 @@ public class FunctionalCaseService {
         Map<String, Object> customData = functionalCaseExcelData.getCustomData();
         customFieldsMap.forEach((k, v) -> {
             //用例等级如果没有默认值，则为P0
-            if (StringUtils.equalsIgnoreCase(v.getInternalFieldKey(), "functional_priority") && (v.getDefaultValue() == null || StringUtils.isBlank(v.getDefaultValue().toString()))) {
+            if (Strings.CI.equals(v.getInternalFieldKey(), "functional_priority") && (v.getDefaultValue() == null || StringUtils.isBlank(v.getDefaultValue().toString()))) {
                 v.setDefaultValue("P0");
             }
             Object value = customData.get(k);
@@ -1277,7 +1278,7 @@ public class FunctionalCaseService {
             caseCustomField.setCaseId(caseId);
             caseCustomField.setFieldId(v.getFieldId());
             Optional.ofNullable(value).ifPresentOrElse(v1 -> {
-                if ((v1.toString().length() == 2 && StringUtils.equals(v1.toString(), "[]")) || !StringUtils.isNotBlank(v1.toString())) {
+                if ((v1.toString().length() == 2 && Strings.CS.equals(v1.toString(), "[]")) || !StringUtils.isNotBlank(v1.toString())) {
                     setCustomFieldValue(v.getDefaultValue(), caseCustomField);
                 } else {
                     setCustomFieldValue(v1, caseCustomField);
@@ -1286,10 +1287,10 @@ public class FunctionalCaseService {
                 setCustomFieldValue(v.getDefaultValue(), caseCustomField);
             });
 
-            if (StringUtils.equalsIgnoreCase(v.getType(), CustomFieldType.MEMBER.name()) && caseCustomField.getValue().contains("CREATE_USER")) {
+            if (Strings.CI.equals(v.getType(), CustomFieldType.MEMBER.name()) && caseCustomField.getValue().contains("CREATE_USER")) {
                 caseCustomField.setValue(userId);
             }
-            if (StringUtils.equalsIgnoreCase(v.getType(), CustomFieldType.MULTIPLE_MEMBER.name()) && caseCustomField.getValue().contains("CREATE_USER")) {
+            if (Strings.CI.equals(v.getType(), CustomFieldType.MULTIPLE_MEMBER.name()) && caseCustomField.getValue().contains("CREATE_USER")) {
                 caseCustomField.setValue(caseCustomField.getValue().replace("CREATE_USER", userId));
             }
             customFields.add(caseCustomField);
@@ -1299,7 +1300,7 @@ public class FunctionalCaseService {
     }
 
     private void setCustomFieldValue(Object value, FunctionalCaseCustomField caseCustomField) {
-        if (value != null && (StringUtils.equalsIgnoreCase(value.toString(), "[]") || value instanceof List)) {
+        if (value != null && (Strings.CI.equals(value.toString(), "[]") || value instanceof List)) {
             //数组类型
             caseCustomField.setValue(JSON.toJSONString(value));
         } else {
@@ -1443,10 +1444,10 @@ public class FunctionalCaseService {
         FunctionalCase functionalCase = collect.get(functionalCaseExcelData.getNum()).getFirst();
         if (CollectionUtils.isNotEmpty(projectApplications) && Boolean.valueOf(projectApplications.getFirst().getTypeValue())) {
             FunctionalCaseBlob blob = blobsCollect.get(functionalCaseExcelData.getNum()).getFirst();
-            if (!StringUtils.equals(functionalCase.getName(), functionalCaseExcelData.getName().toString())
-                    || !StringUtils.equals(new String(blob.getSteps(), StandardCharsets.UTF_8), StringUtils.defaultIfBlank(functionalCaseExcelData.getSteps(), StringUtils.EMPTY))
-                    || !StringUtils.equals(new String(blob.getTextDescription(), StandardCharsets.UTF_8), StringUtils.defaultIfBlank(functionalCaseExcelData.getTextDescription(), StringUtils.EMPTY))
-                    || !StringUtils.equals(new String(blob.getExpectedResult(), StandardCharsets.UTF_8), StringUtils.defaultIfBlank(functionalCaseExcelData.getExpectedResult(), StringUtils.EMPTY))) {
+            if (!Strings.CS.equals(functionalCase.getName(), functionalCaseExcelData.getName().toString())
+                    || !Strings.CS.equals(new String(blob.getSteps(), StandardCharsets.UTF_8), StringUtils.defaultIfBlank(functionalCaseExcelData.getSteps(), StringUtils.EMPTY))
+                    || !Strings.CS.equals(new String(blob.getTextDescription(), StandardCharsets.UTF_8), StringUtils.defaultIfBlank(functionalCaseExcelData.getTextDescription(), StringUtils.EMPTY))
+                    || !Strings.CS.equals(new String(blob.getExpectedResult(), StandardCharsets.UTF_8), StringUtils.defaultIfBlank(functionalCaseExcelData.getExpectedResult(), StringUtils.EMPTY))) {
                 caseIds.add(functionalCase.getId());
             }
         }

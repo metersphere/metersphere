@@ -24,6 +24,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -82,7 +83,7 @@ public class FunctionalCaseDemandService {
                 if (functionalCaseDemandMap.containsKey(demand.getParent())) {
                     FunctionalDemandDTO functionalDemandDTO = new FunctionalDemandDTO();
                     BeanUtils.copyBean(functionalDemandDTO, demand);
-                    functionalCaseDemandMap.get(demand.getParent()).stream().filter(t -> StringUtils.equalsIgnoreCase(t.getDemandPlatform(), demand.getDemandPlatform())).toList().getFirst().addChild(functionalDemandDTO);
+                    functionalCaseDemandMap.get(demand.getParent()).stream().filter(t -> Strings.CI.equals(t.getDemandPlatform(), demand.getDemandPlatform())).toList().getFirst().addChild(functionalDemandDTO);
                     resetMap(demand, functionalCaseDemandMap, functionalDemandDTO);
                 } else {
                     notMatchedList.add(demand);
@@ -156,7 +157,7 @@ public class FunctionalCaseDemandService {
         } else {
             paramValue = systemParameter.getParamValue();
         }
-        if (StringUtils.equalsIgnoreCase(functionalCaseDemand.getDemandPlatform(), paramValue)) {
+        if (Strings.CI.equals(functionalCaseDemand.getDemandPlatform(), paramValue)) {
             functionalCaseDemand.setDemandId(demandDTO.getDemandId());
             functionalCaseDemand.setParent("NONE");
         } else {
@@ -355,7 +356,7 @@ public class FunctionalCaseDemandService {
             demandIds = extFunctionalCaseDemandMapper.selectDemandIdsByCaseId(request.getCaseId(), platformId);
         }
         DemandPageRequest demandPageRequest = new DemandPageRequest();
-        demandPageRequest.setQuery(StringUtils.replace(request.getKeyword(), "\\", ""));
+        demandPageRequest.setQuery(Strings.CS.replace(request.getKeyword(), "\\", ""));
         demandPageRequest.setFilter(request.getFilter());
         demandPageRequest.setStartPage(request.getCurrent());
         demandPageRequest.setPageSize(request.getPageSize());

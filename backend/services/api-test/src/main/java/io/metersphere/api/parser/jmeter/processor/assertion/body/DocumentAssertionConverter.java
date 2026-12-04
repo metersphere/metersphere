@@ -11,6 +11,7 @@ import io.metersphere.project.constants.PropertyConstant;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.testelement.TestElement;
 import org.apache.jorphan.collections.HashTree;
 
@@ -33,7 +34,7 @@ public class DocumentAssertionConverter extends ResponseBodyTypeAssertionConvert
         }
         if (needParse(msAssertion, config)) {
             String documentType = msAssertion.getDocumentType();
-            if (StringUtils.equals(documentType, MsDocumentAssertion.DocumentType.XML.name())) {
+            if (Strings.CS.equals(documentType, MsDocumentAssertion.DocumentType.XML.name())) {
                 hashTree.add(parseAssertion(msAssertion.getXmlAssertion(), globalEnable, new XMLAssertion()));
             } else {
                 hashTree.add(parseAssertion(msAssertion.getJsonAssertion(), globalEnable, new JSONPathAssertion()));
@@ -97,7 +98,7 @@ public class DocumentAssertionConverter extends ResponseBodyTypeAssertionConvert
                 } else {
                     item.setJsonPath("$." + item.getParamName());
                 }
-                if (!StringUtils.equalsAny(item.getCondition(), PropertyConstant.NONE, null) || item.getInclude() || item.getArrayVerification() || item.getTypeVerification()) {
+                if (!Strings.CS.equalsAny(item.getCondition(), PropertyConstant.NONE, null) || item.getInclude() || item.getArrayVerification() || item.getTypeVerification()) {
                     list.add(newAssertion(item, conditionMap.get(item.getId()), globalEnable, t));
                 }
                 if (CollectionUtils.isNotEmpty(item.getChildren())) {
@@ -122,7 +123,7 @@ public class DocumentAssertionConverter extends ResponseBodyTypeAssertionConvert
                 conditionStr.append(" and ");
             }
             elementCondition.getConditions().forEach(condition -> {
-                if (!StringUtils.equals(PropertyConstant.NONE, condition.getKey())) {
+                if (!Strings.CS.equals(PropertyConstant.NONE, condition.getKey())) {
                     conditionStr.append(getLabel(condition.getKey()).replace("'%'", (condition.getValue() != null ? condition.getValue().toString() : "")));
                     conditionStr.append(" and ");
                 }

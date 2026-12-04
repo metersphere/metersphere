@@ -2,7 +2,7 @@ package io.metersphere.api.parser.jmeter.processor.extract;
 
 import io.metersphere.plugin.api.dto.ParameterConfig;
 import io.metersphere.project.api.processor.extract.JSONPathExtract;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.extractor.json.jsonpath.JSONPostProcessor;
 import org.apache.jmeter.save.SaveService;
 import org.apache.jmeter.testelement.TestElement;
@@ -26,7 +26,7 @@ public class JSONPathExtractConverter extends ExtractConverter<JSONPathExtract> 
         extractor.setJsonPathExpressions(msExtract.getExpression());
         // 处理匹配多条等匹配规则
         extractor.setMatchNumbers(parseResultMatchingRule(msExtract).toString());
-        if (StringUtils.equals(extractor.getMatchNumbers(), "-1")) {
+        if (Strings.CS.equals(extractor.getMatchNumbers(), "-1")) {
             extractor.setComputeConcatenation(true);
         }
         extractor.setEnabled(msExtract.getEnable());

@@ -29,6 +29,7 @@ import io.metersphere.system.service.UserPlatformAccountService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -84,7 +85,7 @@ public class BugCommonService {
 		String platformName = projectApplicationService.getPlatformName(projectId);
 		// 需要校验服务集成是否开启
 		ServiceIntegration serviceIntegration = projectApplicationService.getPlatformServiceIntegrationWithSyncOrDemand(projectId, true);
-		if (StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+		if (Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
 			// Local处理人
 			return getLocalHandlerOption(projectId);
 		} else {
@@ -95,7 +96,7 @@ public class BugCommonService {
 			List<SelectOption> platformHandlerOption = new ArrayList<>();
 			List<BugTemplateInjectField> platformInjectFields = getPlatformInjectFields(projectId);
 			for (BugTemplateInjectField injectField : platformInjectFields) {
-				if (StringUtils.equals(injectField.getKey(), BugTemplateCustomField.HANDLE_USER.getId())) {
+				if (Strings.CS.equals(injectField.getKey(), BugTemplateCustomField.HANDLE_USER.getId())) {
 					GetOptionRequest request = new GetOptionRequest();
 					request.setOptionMethod(injectField.getOptionMethod());
 					request.setProjectConfig(projectApplicationService.getProjectBugThirdPartConfig(projectId));
@@ -234,7 +235,7 @@ public class BugCommonService {
 		String platformUserName = userPlatformAccountService.getPlatformUserName(currentUserId, currentOrgId, serviceIntegration.getPluginId());
 		List<SelectOption> headerHandlerOption = getHeaderHandlerOption(projectId);
 		if (StringUtils.isNotBlank(platformUserName)) {
-			Optional<SelectOption> handleOption = headerHandlerOption.stream().filter(option -> StringUtils.containsAnyIgnoreCase(option.getText(), platformUserName))
+			Optional<SelectOption> handleOption = headerHandlerOption.stream().filter(option -> Strings.CI.containsAny(option.getText(), platformUserName))
 					.findFirst();
 			if (handleOption.isPresent()) {
 				return handleOption.get().getValue();

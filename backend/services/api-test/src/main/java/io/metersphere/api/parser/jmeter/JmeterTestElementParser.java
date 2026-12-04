@@ -14,7 +14,7 @@ import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.LogUtils;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.config.Arguments;
 import org.apache.jmeter.control.LoopController;
 import org.apache.jmeter.modifiers.UserParameters;
@@ -132,7 +132,7 @@ public class JmeterTestElementParser implements TestElementParser {
         // 设置失败停止
         if (msTestElement instanceof MsScenario msScenario && msScenario.getScenarioConfig() != null) {
             ScenarioOtherConfig otherConfig = msScenario.getScenarioConfig().getOtherConfig();
-            if (StringUtils.equals(otherConfig.getFailureStrategy(), ScenarioOtherConfig.FailureStrategy.STOP.name())) {
+            if (Strings.CS.equals(otherConfig.getFailureStrategy(), ScenarioOtherConfig.FailureStrategy.STOP.name())) {
                 threadGroup.setProperty("ThreadGroup.on_sample_error", "stopthread");
             }
         }

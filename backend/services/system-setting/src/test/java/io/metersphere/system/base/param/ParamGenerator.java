@@ -1,6 +1,6 @@
 package io.metersphere.system.base.param;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
@@ -29,7 +29,7 @@ public abstract class ParamGenerator {
     public boolean isGroupMatch(Class group, Annotation annotation) {
         Method[] methods = annotation.getClass().getDeclaredMethods();
         for (Method method : methods) {
-            if (StringUtils.equals(method.getName(), "groups")) {
+            if (Strings.CS.equals(method.getName(), "groups")) {
                 try {
                     Class[] groups = (Class[]) method.invoke(annotation);
                     if (groups.length == 0) {

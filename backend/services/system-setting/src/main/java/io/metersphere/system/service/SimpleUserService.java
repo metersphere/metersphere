@@ -46,6 +46,7 @@ import jakarta.validation.constraints.NotNull;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -341,9 +342,9 @@ public class SimpleUserService {
     private void checkProcessUserAndThrowException(List<String> userIdList, String operatorId, String operatorName, String exceptionMessage) {
         for (String userId : userIdList) {
             //当前用户或admin不能被操作
-            if (StringUtils.equals(userId, operatorId)) {
+            if (Strings.CS.equals(userId, operatorId)) {
                 throw new MSException(exceptionMessage + ":" + operatorName);
-            } else if (StringUtils.equals(userId, "admin")) {
+            } else if (Strings.CS.equals(userId, "admin")) {
                 throw new MSException(exceptionMessage + ": admin");
             }
         }
@@ -375,7 +376,7 @@ public class SimpleUserService {
         for (User user : userList) {
             User updateModel = new User();
             updateModel.setId(user.getId());
-            if (StringUtils.equalsIgnoreCase("admin", user.getId())) {
+            if (Strings.CI.equals("admin", user.getId())) {
                 updateModel.setPassword(CodingUtils.md5("metersphere"));
             } else {
                 updateModel.setPassword(CodingUtils.md5(user.getEmail()));
@@ -431,14 +432,14 @@ public class SimpleUserService {
             throw new MSException(SystemResultCode.INVITE_EMAIL_EXIST, JSON.toJSONString(errorMap.keySet()));
         }
         String logProjectId = "", logOrgId = "";
-        if (StringUtils.equals(inviteSource, EmailInviteSource.SYSTEM.name())) {
+        if (Strings.CS.equals(inviteSource, EmailInviteSource.SYSTEM.name())) {
             logProjectId = OperationLogConstants.SYSTEM;
             logOrgId = OperationLogConstants.SYSTEM;
             //校验角色的合法性
             globalUserRoleService.checkRoleIsGlobalAndHaveMember(request.getUserRoleIds(), true);
             request.setOrganizationId(EmailInviteSource.SYSTEM.name());
             request.setProjectId(EmailInviteSource.SYSTEM.name());
-        } else if (StringUtils.equals(inviteSource, EmailInviteSource.ORGANIZATION.name())) {
+        } else if (Strings.CS.equals(inviteSource, EmailInviteSource.ORGANIZATION.name())) {
             logProjectId = OperationLogConstants.ORGANIZATION;
             logOrgId = request.getOrganizationId();
 
@@ -446,7 +447,7 @@ public class SimpleUserService {
             organizationService.checkOrgExistById(request.getOrganizationId());
             organizationService.checkUseRoleExist(request.getUserRoleIds(), request.getOrganizationId());
             request.setProjectId(EmailInviteSource.SYSTEM.name());
-        } else if (StringUtils.equals(inviteSource, EmailInviteSource.PROJECT.name())) {
+        } else if (Strings.CS.equals(inviteSource, EmailInviteSource.PROJECT.name())) {
             // 项目不存在, 则不添加
             Project project = projectMapper.selectByPrimaryKey(request.getProjectId());
             if (project == null) {

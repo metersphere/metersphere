@@ -22,7 +22,7 @@ import io.metersphere.system.uid.IDGenerator;
 import io.metersphere.system.utils.RelationshipEdgeUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -194,7 +194,7 @@ public class FunctionalCaseRelationshipEdgeService {
         FunctionalCaseRelationshipEdgeExample example = new FunctionalCaseRelationshipEdgeExample();
         FunctionalCaseRelationshipEdgeExample.Criteria criteria = example.createCriteria();
         criteria.andIdEqualTo(request.getId());
-        if(StringUtils.equalsIgnoreCase(request.getType(), "PRE")){
+        if(Strings.CI.equals(request.getType(), "PRE")){
             criteria.andTargetIdEqualTo(request.getCaseId());
         }else {
             criteria.andSourceIdEqualTo(request.getCaseId());

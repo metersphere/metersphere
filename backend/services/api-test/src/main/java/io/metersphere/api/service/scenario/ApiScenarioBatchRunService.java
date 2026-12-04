@@ -29,6 +29,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -235,7 +236,7 @@ public class ApiScenarioBatchRunService {
             execTask.setTaskName(Translator.get("api_scenario_batch_task_name"));
         }
         execTask.setPoolId(runModeConfig.getPoolId());
-        execTask.setParallel(StringUtils.equals(runModeConfig.getRunMode(), ApiBatchRunMode.PARALLEL.name()));
+        execTask.setParallel(Strings.CS.equals(runModeConfig.getRunMode(), ApiBatchRunMode.PARALLEL.name()));
         execTask.setEnvGrouped(runModeConfig.getGrouped());
         execTask.setEnvironmentId(runModeConfig.getEnvironmentId());
         execTask.setOrganizationId(project.getOrganizationId());

@@ -13,7 +13,7 @@ import io.metersphere.system.base.BaseTest;
 import io.metersphere.system.controller.handler.ResultHolder;
 import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -168,7 +168,7 @@ public class FakeErrorControllerTests extends BaseTest {
         Assertions.assertNotNull(resultHolder);
         //名字重复不更新
         fakeErrors = fakeErrorMapper.selectByExample(new FakeErrorExample());
-        Assertions.assertFalse(StringUtils.equalsIgnoreCase(fakeErrors.getFirst().getName(),fakeErrors.get(1).getName()));
+        Assertions.assertFalse(Strings.CI.equals(fakeErrors.getFirst().getName(),fakeErrors.get(1).getName()));
     }
 
     @Test

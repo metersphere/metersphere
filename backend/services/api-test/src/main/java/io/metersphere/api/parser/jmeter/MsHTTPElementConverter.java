@@ -28,6 +28,7 @@ import io.metersphere.sdk.util.LogUtils;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.protocol.http.control.AuthManager;
 import org.apache.jmeter.protocol.http.control.Authorization;
 import org.apache.jmeter.protocol.http.control.DNSCacheManager;
@@ -188,14 +189,14 @@ public class MsHTTPElementConverter extends AbstractJmeterElementConverter<MsHTT
             // 接口调试没有环境，不取环境的配置
             String protocol = httpConfig.getProtocol().toLowerCase();
             String hostName = httpConfig.getHostname();
-            if (StringUtils.endsWith(hostName, "/")) {
+            if (Strings.CS.endsWith(hostName, "/")) {
                 hostName = hostName.substring(0, hostName.length() - 1);
             }
             // 如果是 mock 返回的url格式是 /mock-server/projectNum/apiNum
             if (BooleanUtils.isTrue(envConfig.getMock()) && msHTTPElement.getNum() != null) {
                 hostName = StringUtils.join(hostName, "/", msHTTPElement.getNum());
             }
-            if (StringUtils.startsWith(url, "/")) {
+            if (Strings.CS.startsWith(url, "/")) {
                 url = url.substring(1);
             }
             url = protocol + "://" + (hostName + "/" + url);
@@ -282,7 +283,7 @@ public class MsHTTPElementConverter extends AbstractJmeterElementConverter<MsHTT
             if (BooleanUtils.isFalse(enableGlobalCookie)) {
                 // 如果不启用全局 cookie，则过滤 cookie
                 envHeaders = envHeaders.stream()
-                        .filter(header -> !StringUtils.equalsIgnoreCase(header.getKey(), COOKIE))
+                        .filter(header -> !Strings.CI.equals(header.getKey(), COOKIE))
                         .toList();
             }
             setHeaderMap(headerMap, envHeaders);
@@ -315,7 +316,7 @@ public class MsHTTPElementConverter extends AbstractJmeterElementConverter<MsHTT
                 .filter(KeyValueEnableParam::getEnable)
                 .filter(KeyValueParam::isValid)
                 .forEach(header -> {
-                    if (StringUtils.equalsIgnoreCase(header.getKey(), COOKIE)) {
+                    if (Strings.CI.equals(header.getKey(), COOKIE)) {
                         String cookieValue = header.getValue();
                         if (headerMap.get(COOKIE) != null && header.getValue() != null) {
                             // 合并 cookie
@@ -384,7 +385,7 @@ public class MsHTTPElementConverter extends AbstractJmeterElementConverter<MsHTT
 
             // 这里get请求，不处理 form-date 和 www-form-urlencoded 类型的参数
             // 否则会被 jmeter 作为 query 参数
-            if (StringUtils.equalsIgnoreCase(msHTTPElement.getMethod(), HttpMethod.GET.name())
+            if (Strings.CI.equals(msHTTPElement.getMethod(), HttpMethod.GET.name())
                     && (converter instanceof MsWWWFormBodyConverter || converter instanceof MsFormDataBodyConverter)) {
                 return;
             }
@@ -403,8 +404,8 @@ public class MsHTTPElementConverter extends AbstractJmeterElementConverter<MsHTT
                     .filter(KeyValueEnableParam::getEnable)
                     .filter(KeyValueParam::isValid)
                     .filter(header ->
-                            StringUtils.equalsIgnoreCase(header.getKey().trim(), ApiConstants.CONTENT_TYPE)
-                                    && StringUtils.contains(header.getValue(), contentType)
+                            Strings.CI.equals(header.getKey().trim(), ApiConstants.CONTENT_TYPE)
+                                    && Strings.CS.contains(header.getValue(), contentType)
                     )
                     .toList();
             // 不包含则添加一个
@@ -476,7 +477,7 @@ public class MsHTTPElementConverter extends AbstractJmeterElementConverter<MsHTT
         for (Host host : envConfig.getConfig().getHostConfig().getHosts()) {
             if (StringUtils.isNotBlank(host.getDomain())) {
                 String hostDomain = host.getDomain().trim().replace(HTTP, StringUtils.EMPTY).replace(HTTPS, StringUtils.EMPTY);
-                if (StringUtils.equals(hostDomain, domain)) {
+                if (Strings.CS.equals(hostDomain, domain)) {
                     host.setDomain(hostDomain); // 域名去掉协议
                     hosts.add(host);
                 }

@@ -23,7 +23,7 @@ import io.metersphere.system.dto.sdk.OptionDTO;
 import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -411,7 +411,7 @@ public class CaseReviewFunctionalCaseControllerTests extends BaseTest {
         request.setContent("测试批量评审通过");
         caseReviewFunctionalCaseService.batchReview(request, "multiple_review_admin");
         CaseReviewFunctionalCase caseReviewFunctionalCase1 = caseReviewFunctionalCaseMapper.selectByPrimaryKey("gyq_test_5");
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(caseReviewFunctionalCase.getStatus(), caseReviewFunctionalCase1.getStatus()));
+        Assertions.assertTrue(Strings.CI.equals(caseReviewFunctionalCase.getStatus(), caseReviewFunctionalCase1.getStatus()));
 
 
         request = new BatchReviewFunctionalCaseRequest();
@@ -511,7 +511,7 @@ public class CaseReviewFunctionalCaseControllerTests extends BaseTest {
         request.setContent("测试批量评审通过");
         caseReviewFunctionalCaseService.mindReview(request, "multiple_review_admin");
         CaseReviewFunctionalCase caseReviewFunctionalCase1 = caseReviewFunctionalCaseMapper.selectByPrimaryKey("gyq_test_5");
-        Assertions.assertFalse(StringUtils.equalsIgnoreCase(caseReviewFunctionalCase.getStatus(), caseReviewFunctionalCase1.getStatus()));
+        Assertions.assertFalse(Strings.CI.equals(caseReviewFunctionalCase.getStatus(), caseReviewFunctionalCase1.getStatus()));
 
 
         request = new MindReviewFunctionalCaseRequest();

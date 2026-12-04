@@ -17,6 +17,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,11 +57,11 @@ public class TestPlanScheduleService {
                             .name(testPlan.getName())
                             .enable(request.isEnable())
                             .cron(request.getCron())
-                            .resourceType(StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN) ? ScheduleResourceType.TEST_PLAN.name() : ScheduleResourceType.TEST_PLAN_GROUP.name())
+                            .resourceType(Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN) ? ScheduleResourceType.TEST_PLAN.name() : ScheduleResourceType.TEST_PLAN_GROUP.name())
                             .config(JSON.toJSONString(request.getRunConfig()))
                             .build();
 
-                    if (request.isEnable() && StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+                    if (request.isEnable() && Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
                         //配置开启的测试计划组定时任务，要将组下的所有测试计划定时任务都关闭掉
                         TestPlanExample childExample = new TestPlanExample();
                         childExample.createCriteria().andGroupIdEqualTo(testPlan.getId()).andStatusNotEqualTo(TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED);
@@ -97,11 +98,11 @@ public class TestPlanScheduleService {
                 .name(testPlan.getName())
                 .enable(request.isEnable())
                 .cron(request.getCron())
-                .resourceType(StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN) ? ScheduleResourceType.TEST_PLAN.name() : ScheduleResourceType.TEST_PLAN_GROUP.name())
+                .resourceType(Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN) ? ScheduleResourceType.TEST_PLAN.name() : ScheduleResourceType.TEST_PLAN_GROUP.name())
                 .config(JSON.toJSONString(request.getRunConfig()))
                 .build();
 
-        if (request.isEnable() && StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+        if (request.isEnable() && Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
             //配置开启的测试计划组定时任务，要将组下的所有测试计划定时任务都关闭掉
             TestPlanExample example = new TestPlanExample();
             example.createCriteria().andGroupIdEqualTo(testPlan.getId()).andStatusNotEqualTo(TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED);

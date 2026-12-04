@@ -34,7 +34,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -353,7 +353,7 @@ public class ProjectTemplateControllerTests extends BaseTest {
         resultList = getResultDataArray(mvcResult, ProjectTemplateDTO.class);
         // 没有配置项目信息，校验是否有jira模板
         Assertions.assertTrue(resultList.size() == dbTemplates.size());
-        Assertions.assertTrue(resultList.stream().filter(item -> StringUtils.equals(item.getId(), "jira")).count() == 0);
+        Assertions.assertTrue(resultList.stream().filter(item -> Strings.CS.equals(item.getId(), "jira")).count() == 0);
 
         // 校验获取模板选项方法
         projectTemplateOptions = projectTemplateService.getOption(DEFAULT_PROJECT_ID, scene);
@@ -365,7 +365,7 @@ public class ProjectTemplateControllerTests extends BaseTest {
         mvcResult = this.requestGetWithOk(LIST, DEFAULT_PROJECT_ID, scene)
                 .andReturn();
         Template jiraTemplate = getResultDataArray(mvcResult, Template.class).stream()
-                .filter(item -> StringUtils.equals(item.getId(), "jira"))
+                .filter(item -> Strings.CS.equals(item.getId(), "jira"))
                 .findFirst()
                 .get();
         Assertions.assertNotNull(jiraTemplate);

@@ -24,6 +24,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -78,7 +79,7 @@ public class BaseCustomFieldService {
             if (CustomFieldType.getHasOptionValueSet().contains(customFieldDTO.getType()) && customFieldDTO.getOptions() == null) {
                 customFieldDTO.setOptions(List.of());
             }
-            if (StringUtils.equalsAny(item.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
+            if (Strings.CS.equalsAny(item.getType(), CustomFieldType.MEMBER.name(), CustomFieldType.MULTIPLE_MEMBER.name())) {
                 // 成员选项添加默认的选项
                 CustomFieldOption createUserOption = new CustomFieldOption();
                 createUserOption.setFieldId(item.getId());
@@ -265,7 +266,7 @@ public class BaseCustomFieldService {
         String key = baseOrganizationParameterService.getOrgTemplateEnableKeyByScene(scene);
         String value = baseOrganizationParameterService.getValue(orgId, key);
         // 没有配置默认为 true
-        return !StringUtils.equals(BooleanUtils.toStringTrueFalse(false), value);
+        return !Strings.CS.equals(BooleanUtils.toStringTrueFalse(false), value);
     }
 
     public void deleteByScopeId(String copeId) {

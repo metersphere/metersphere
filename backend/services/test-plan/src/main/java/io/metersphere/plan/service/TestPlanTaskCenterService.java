@@ -43,6 +43,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -337,7 +338,7 @@ public class TestPlanTaskCenterService {
         poolIdMap.forEach((poolId, reportList) -> {
             TestResourcePoolReturnDTO testResourcePoolDTO = testResourcePoolService.getTestResourcePoolDetail(poolId);
             // 判断是否为 K8S 资源池
-            boolean isK8SResourcePool = StringUtils.equals(testResourcePoolDTO.getType(), ResourcePoolTypeEnum.K8S.getName());
+            boolean isK8SResourcePool = Strings.CS.equals(testResourcePoolDTO.getType(), ResourcePoolTypeEnum.K8S.getName());
             if (isK8SResourcePool) {
                 SubListUtils.dealForSubList(reportList, 100, (subList) -> {
                     try {

@@ -21,7 +21,7 @@ import io.metersphere.system.uid.IDGenerator;
 import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -273,8 +273,8 @@ public class OrganizationUserRoleControllerTests extends BaseTest {
         List<User> userList = JSON.parseArray(JSON.toJSONString(pageData.getList()), User.class);
         if(CollectionUtils.isNotEmpty(userList)) {
             User user = userList.getFirst();
-            Assertions.assertTrue(StringUtils.contains(user.getName(), request.getKeyword())
-                    || StringUtils.contains(user.getId(), request.getKeyword()));
+            Assertions.assertTrue(Strings.CS.contains(user.getName(), request.getKeyword())
+                    || Strings.CS.contains(user.getId(), request.getKeyword()));
         }
         // email搜索
         request.setKeyword("admin@");

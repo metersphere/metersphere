@@ -7,6 +7,7 @@ import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.domain.CustomFieldOption;
 import io.metersphere.system.dto.sdk.TemplateCustomFieldDTO;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +54,7 @@ public class CustomFieldMultipleSelectValidator extends CustomFieldSelectValidat
 
     @Override
     public Object parse2Value(String keyOrValuesStr, TemplateCustomFieldDTO customField) {
-        if (StringUtils.isBlank(keyOrValuesStr) || StringUtils.equals(keyOrValuesStr, "[]")) {
+        if (StringUtils.isBlank(keyOrValuesStr) || Strings.CS.equals(keyOrValuesStr, "[]")) {
             return StringUtils.EMPTY;
         }
         List list = JSON.parseArray(keyOrValuesStr);

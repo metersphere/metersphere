@@ -13,6 +13,7 @@ import io.metersphere.sdk.util.XMLUtils;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.dom4j.Element;
 import org.dom4j.io.XMLWriter;
 
@@ -57,7 +58,7 @@ public class HttpRequestParamDiffUtils {
         if (body1 == null || body2 == null) {
             return true;
         }
-        if (!StringUtils.equals(body1.getBodyType(), body2.getBodyType())) {
+        if (!Strings.CS.equals(body1.getBodyType(), body2.getBodyType())) {
             // 类型不一样，则发生变更
             return true;
         }
@@ -160,7 +161,7 @@ public class HttpRequestParamDiffUtils {
             Set<String> keySet2 = elementToMap(XMLUtils.stringToDocument(value2).getRootElement()).keySet();
             return !keySet1.equals(keySet2);
         } catch (Exception e) {
-            return !StringUtils.equals(value1, value2);
+            return !Strings.CS.equals(value1, value2);
         }
     }
 
@@ -190,7 +191,7 @@ public class HttpRequestParamDiffUtils {
         if (body == null) {
             return httpElement;
         }
-        if (StringUtils.equals(body.getBodyType(), Body.BodyType.JSON.name())) {
+        if (Strings.CS.equals(body.getBodyType(), Body.BodyType.JSON.name())) {
             try {
                 String jsonValue = body.getJsonBody().getJsonValue();
                 jsonValue = replaceIllegalJsonWithMock(jsonValue);
@@ -200,7 +201,7 @@ public class HttpRequestParamDiffUtils {
                 LogUtils.info("json 解析异常，json: {}", body.getJsonBody().getJsonValue());
             }
         }
-        if (StringUtils.equals(body.getBodyType(), Body.BodyType.XML.name())) {
+        if (Strings.CS.equals(body.getBodyType(), Body.BodyType.XML.name())) {
             String xml = Optional.ofNullable(body.getXmlBody().getValue()).orElse(StringUtils.EMPTY);
             try {
                 Element element = XMLUtils.stringToDocument(xml).getRootElement();
@@ -293,7 +294,7 @@ public class HttpRequestParamDiffUtils {
      * @return
      */
     public static Body syncBodyDiff(boolean isDeleteRedundantParam, Body sourceBody, Body targetBody) {
-        if (sourceBody == null || targetBody == null || !StringUtils.equals(sourceBody.getBodyType(), targetBody.getBodyType())) {
+        if (sourceBody == null || targetBody == null || !Strings.CS.equals(sourceBody.getBodyType(), targetBody.getBodyType())) {
             return sourceBody;
         }
         Body.BodyType bodyType = EnumValidator.validateEnum(Body.BodyType.class, sourceBody.getBodyType());

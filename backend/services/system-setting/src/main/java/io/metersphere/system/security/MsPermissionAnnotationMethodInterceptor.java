@@ -4,6 +4,7 @@ import io.metersphere.project.domain.Project;
 import io.metersphere.system.utils.SessionUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.reflect.MethodUtils;
 import org.apache.shiro.aop.AnnotationResolver;
@@ -31,10 +32,10 @@ public class MsPermissionAnnotationMethodInterceptor extends PermissionAnnotatio
             for (int i = 0; i < arguments.length; i++) {
                 Object argument = arguments[i];
                 if (argument instanceof String) {
-                    if (StringUtils.equals(parameters[i].getName(), "projectId")) {
+                    if (Strings.CS.equals(parameters[i].getName(), "projectId")) {
                         projectId = (String) argument;
                     }
-                    if (StringUtils.equals(parameters[i].getName(), "organizationId")) {
+                    if (Strings.CS.equals(parameters[i].getName(), "organizationId")) {
                         organizationId = (String) argument;
                     }
                 } else {
@@ -42,7 +43,7 @@ public class MsPermissionAnnotationMethodInterceptor extends PermissionAnnotatio
                         if (StringUtils.isEmpty(projectId) && isExistField(argument, "projectId")) {
                             projectId = (String) MethodUtils.invokeMethod(argument, "getProjectId");
                         }
-                        if (StringUtils.equals(parameters[i].getName(), "project") && argument instanceof Project) {
+                        if (Strings.CS.equals(parameters[i].getName(), "project") && argument instanceof Project) {
                             projectId = ((Project) argument).getId();
                         }
                         if (StringUtils.isEmpty(organizationId) && isExistField(argument, "organizationId")) {

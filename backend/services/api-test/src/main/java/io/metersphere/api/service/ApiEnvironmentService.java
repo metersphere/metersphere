@@ -11,6 +11,7 @@ import io.metersphere.sdk.util.LogUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -47,7 +48,7 @@ public class ApiEnvironmentService {
         String[] envStringArr = envStr.split(StringUtils.LF);
         Map<String, Map<String, String>> envVarsMap = new HashMap<>();
         for (String env : envStringArr) {
-            if (StringUtils.contains(env, "=")) {
+            if (Strings.CS.contains(env, "=")) {
                 String[] envItem = env.split("=");
                 if (envItem.length == 0) {
                     continue;

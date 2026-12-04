@@ -42,6 +42,7 @@ import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -182,15 +183,15 @@ public class TestPlanService extends TestPlanBaseUtilsService {
     private TestPlan savePlanDTO(TestPlanCreateRequest createOrCopyRequest, String operator) {
         //检查模块的合法性
         checkModule(createOrCopyRequest.getModuleId());
-        if (StringUtils.equalsIgnoreCase(createOrCopyRequest.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)
-                && !StringUtils.equalsIgnoreCase(createOrCopyRequest.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+        if (Strings.CI.equals(createOrCopyRequest.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)
+                && !Strings.CI.equals(createOrCopyRequest.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
             throw new MSException(Translator.get("test_plan.group.error"));
         }
 
         TestPlan createTestPlan = new TestPlan();
         BeanUtils.copyBean(createTestPlan, createOrCopyRequest);
         createTestPlan.setTags(ServiceUtils.parseTags(createTestPlan.getTags()));
-        if (!StringUtils.equals(createTestPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+        if (!Strings.CS.equals(createTestPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
             TestPlan groupPlan = testPlanGroupService.validateGroupCapacity(createTestPlan.getGroupId(), 1);
             // 判断测试计划组是否存在
             createTestPlan.setModuleId(groupPlan.getModuleId());
@@ -221,7 +222,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
 
     //校验测试计划
     private void initTestPlanPos(TestPlan createTestPlan) {
-        if (StringUtils.equals(createTestPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+        if (Strings.CS.equals(createTestPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
             createTestPlan.setPos(this.getNextOrder(createTestPlan.getProjectId(), createTestPlan.getGroupId()));
         } else {
             createTestPlan.setPos(testPlanGroupService.getNextOrder(createTestPlan.getGroupId()));
@@ -238,7 +239,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
      */
     public void delete(String id, String operator, String requestUrl, String requestMethod) {
         TestPlan testPlan = testPlanMapper.selectByPrimaryKey(id);
-        if (StringUtils.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+        if (Strings.CS.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
             this.deleteGroupByList(Collections.singletonList(testPlan.getId()));
         } else {
             testPlanMapper.deleteByPrimaryKey(id);
@@ -312,7 +313,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
                 List<String> testPlanGroupList = new ArrayList<>();
                 List<String> testPlanIdList = new ArrayList<>();
                 for (TestPlan testPlan : deleteTestPlanList) {
-                    if (StringUtils.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+                    if (Strings.CS.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
                         testPlanGroupList.add(testPlan.getId());
                     } else {
                         testPlanIdList.add(testPlan.getId());
@@ -375,8 +376,8 @@ public class TestPlanService extends TestPlanBaseUtilsService {
         updateTestPlan.setPlannedEndTime(request.getPlannedEndTime());
         updateTestPlan.setDescription(request.getDescription());
         //判断有没有用户组的变化
-        if (StringUtils.isNotBlank(request.getGroupId()) && !StringUtils.equalsIgnoreCase(request.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
-            if (!StringUtils.equalsIgnoreCase(originalTestPlan.getGroupId(), request.getGroupId())) {
+        if (StringUtils.isNotBlank(request.getGroupId()) && !Strings.CI.equals(request.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+            if (!Strings.CI.equals(originalTestPlan.getGroupId(), request.getGroupId())) {
                 //用户更换了测试计划组
                 TestPlan testPlanGroup = testPlanGroupService.validateGroupCapacity(request.getGroupId(), 1);
                 updateTestPlan.setGroupId(testPlanGroup.getId());
@@ -386,7 +387,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
             }
         } else {
             updateTestPlan.setGroupId(TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID);
-            if (!StringUtils.equalsIgnoreCase(originalTestPlan.getGroupId(), request.getGroupId())) {
+            if (!Strings.CI.equals(originalTestPlan.getGroupId(), request.getGroupId())) {
                 //移出了测试计划组
                 this.deleteScheduleConfig(request.getId());
                 updateTestPlan.setPos(testPlanGroupService.getNextOrder(updateTestPlan.getGroupId()));
@@ -394,7 +395,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
         }
         //判断有没有模块的变化
         if (StringUtils.isNotBlank(request.getModuleId())) {
-            if (!StringUtils.equalsIgnoreCase(request.getModuleId(), originalTestPlan.getModuleId())) {
+            if (!Strings.CI.equals(request.getModuleId(), originalTestPlan.getModuleId())) {
                 //检查模块的合法性
                 checkModule(request.getModuleId());
                 updateTestPlan.setModuleId(request.getModuleId());
@@ -451,7 +452,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
     public void archived(String id, String userId) {
         TestPlan testPlan = testPlanMapper.selectByPrimaryKey(id);
 
-        if (StringUtils.equalsAnyIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+        if (Strings.CI.equalsAny(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
             //判断当前计划组下是否都已完成 (由于算法原因，只需要校验当前测试计划组即可）
             if (!this.isTestPlanCompleted(id)) {
                 throw new MSException(Translator.get("test_plan.group.not_plan"));
@@ -460,7 +461,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
             updateCompletedGroupStatus(testPlan.getId(), userId);
             //关闭定时任务
             this.deleteScheduleConfig(testPlan.getId());
-        } else if (this.isTestPlanCompleted(id) && StringUtils.equalsIgnoreCase(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+        } else if (this.isTestPlanCompleted(id) && Strings.CI.equals(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
             //测试计划
             testPlan.setStatus(TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED);
             testPlan.setUpdateUser(userId);
@@ -480,13 +481,13 @@ public class TestPlanService extends TestPlanBaseUtilsService {
         if (!this.isTestPlanCompleted(testPlan.getId())) {
             return false;
         }
-        if (StringUtils.equalsAnyIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+        if (Strings.CI.equalsAny(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
             //测试计划组归档
             updateCompletedGroupStatus(testPlan.getId(), userId);
             //关闭定时任务
             this.deleteScheduleConfig(testPlan.getId());
             return true;
-        } else if (StringUtils.equalsIgnoreCase(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+        } else if (Strings.CI.equals(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
             //测试计划
             testPlan.setStatus(TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED);
             testPlan.setUpdateUser(userId);
@@ -501,7 +502,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
 
     public boolean isTestPlanCompleted(String testPlanId) {
         TestPlanStatisticsResponse statisticsResponse = testPlanStatisticsService.calculateRate(Collections.singletonList(testPlanId)).getFirst();
-        return StringUtils.equalsIgnoreCase(statisticsResponse.getStatus(), TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED);
+        return Strings.CI.equals(statisticsResponse.getStatus(), TestPlanConstants.TEST_PLAN_SHOW_STATUS_COMPLETED);
     }
 
     /**
@@ -516,8 +517,8 @@ public class TestPlanService extends TestPlanBaseUtilsService {
             TestPlanExample example = new TestPlanExample();
             example.createCriteria().andIdIn(batchArchivedIds).andStatusNotEqualTo(TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED);
             List<TestPlan> testPlanList = testPlanMapper.selectByExample(example).stream().filter(
-                    testPlan -> StringUtils.equalsAnyIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)
-                            || (StringUtils.equalsIgnoreCase(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID))
+                    testPlan -> Strings.CI.equalsAny(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)
+                            || (Strings.CI.equals(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID))
             ).toList();
             List<TestPlan> archivedPlanGroupList = new ArrayList<>();
             testPlanList.forEach(item -> {
@@ -555,7 +556,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
     public String copy(String testPlanId, String userId) {
         TestPlan testPlan = testPlanMapper.selectByPrimaryKey(testPlanId);
         TestPlan copyPlan = null;
-        if (StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+        if (Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
             copyPlan = testPlanBatchOperationService.copyPlanGroup(testPlan, testPlan.getModuleId(), ModuleConstants.NODE_TYPE_DEFAULT, System.currentTimeMillis(), userId);
         } else {
             copyPlan = testPlanBatchOperationService.copyPlan(testPlan, testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_TYPE_GROUP, System.currentTimeMillis(), userId);
@@ -592,7 +593,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
         response.setModuleName(moduleName);
         response.setDescription(testPlan.getDescription());
         response.setType(testPlan.getType());
-        if (StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN)) {
+        if (Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN)) {
             //计划的 其他参数
             getGroupName(response, testPlan);
             response.setPlannedStartTime(testPlan.getPlannedStartTime());
@@ -651,7 +652,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
     }
 
     private void getGroupName(TestPlanDetailResponse response, TestPlan testPlan) {
-        if (!StringUtils.equalsIgnoreCase(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+        if (!Strings.CI.equals(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
             TestPlan group = testPlanMapper.selectByPrimaryKey(testPlan.getGroupId());
             response.setGroupId(testPlan.getGroupId());
             response.setGroupName(group.getName());
@@ -678,7 +679,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
             List<TestPlan> originalTestPlanList = testPlanMapper.selectByExample(example);
 
             //批量复制时，不允许存在测试计划组下的测试计划。
-            originalTestPlanList = originalTestPlanList.stream().filter(item -> StringUtils.equalsIgnoreCase(item.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID))
+            originalTestPlanList = originalTestPlanList.stream().filter(item -> Strings.CI.equals(item.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID))
                     .collect(Collectors.toList());
             //日志
             if (CollectionUtils.isNotEmpty(originalTestPlanList)) {
@@ -710,11 +711,11 @@ public class TestPlanService extends TestPlanBaseUtilsService {
             List<TestPlan> moveTestPlanList = testPlanMapper.selectByExample(example);
 
             //判断移动的是测试计划组还是模块
-            if (StringUtils.equalsIgnoreCase(request.getMoveType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+            if (Strings.CI.equals(request.getMoveType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
                 moveTestPlanList = moveTestPlanList.stream().filter(
-                        item -> StringUtils.equalsIgnoreCase(item.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN) && !StringUtils.equalsIgnoreCase(item.getGroupId(), request.getTargetId())
+                        item -> Strings.CI.equals(item.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN) && !Strings.CI.equals(item.getGroupId(), request.getTargetId())
                 ).collect(Collectors.toList());
-                if (!StringUtils.equalsIgnoreCase(request.getTargetId(), TestPlanConstants.DEFAULT_PARENT_ID)) {
+                if (!Strings.CI.equals(request.getTargetId(), TestPlanConstants.DEFAULT_PARENT_ID)) {
                     testPlanGroupService.validateGroupCapacity(request.getTargetId(), moveTestPlanList.size());
                 }
                 moveCount = testPlanBatchOperationService.batchMoveGroup(moveTestPlanList, request.getTargetId(), userId);
@@ -839,7 +840,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
         TestPlan testPlan = testPlanMapper.selectByPrimaryKey(testPlanId);
         if (testPlan != null) {
             extTestPlanMapper.setActualStartTime(testPlan.getId(), actualStartTime);
-            if (!StringUtils.equalsIgnoreCase(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
+            if (!Strings.CI.equals(testPlan.getGroupId(), TestPlanConstants.TEST_PLAN_DEFAULT_GROUP_ID)) {
                 extTestPlanMapper.setActualStartTime(testPlan.getGroupId(), actualStartTime);
             }
         }
@@ -886,8 +887,8 @@ public class TestPlanService extends TestPlanBaseUtilsService {
         for (String executeId : executeIds) {
             TestPlan testPlan = testPlanIdMap.get(executeId);
             if (testPlan != null &&
-                    (StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)
-                            || StringUtils.equalsIgnoreCase(testPlan.getGroupId(), TestPlanConstants.DEFAULT_PARENT_ID))) {
+                    (Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)
+                            || Strings.CI.equals(testPlan.getGroupId(), TestPlanConstants.DEFAULT_PARENT_ID))) {
                 returnIds.add(executeId);
             }
         }
@@ -971,9 +972,9 @@ public class TestPlanService extends TestPlanBaseUtilsService {
         TestPlanCollectionExample example = new TestPlanCollectionExample();
         example.createCriteria().andIdIn(collectionIds);
         List<TestPlanCollection> collections = testPlanCollectionMapper.selectByExample(example);
-        List<TestPlanCollection> functionalCollections = collections.stream().filter(collection -> StringUtils.equals(collection.getType(), CaseType.FUNCTIONAL_CASE.getKey())).toList();
-        List<TestPlanCollection> apiCollections = collections.stream().filter(collection -> StringUtils.equals(collection.getType(), CaseType.API_CASE.getKey())).toList();
-        List<TestPlanCollection> scenarioCollections = collections.stream().filter(collection -> StringUtils.equals(collection.getType(), CaseType.SCENARIO_CASE.getKey())).toList();
+        List<TestPlanCollection> functionalCollections = collections.stream().filter(collection -> Strings.CS.equals(collection.getType(), CaseType.FUNCTIONAL_CASE.getKey())).toList();
+        List<TestPlanCollection> apiCollections = collections.stream().filter(collection -> Strings.CS.equals(collection.getType(), CaseType.API_CASE.getKey())).toList();
+        List<TestPlanCollection> scenarioCollections = collections.stream().filter(collection -> Strings.CS.equals(collection.getType(), CaseType.SCENARIO_CASE.getKey())).toList();
         if (CollectionUtils.isNotEmpty(functionalCollections)) {
             // 删除{计划集-功能用例}关系
             TestPlanFunctionalCaseExample functionalCaseExample = new TestPlanFunctionalCaseExample();
@@ -1033,7 +1034,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
                     Collectors.groupingBy(TestPlanResourceExecResultDTO::getTestPlanId, Collectors.mapping(TestPlanResourceExecResultDTO::getExecResult, Collectors.toList())));
 
             for (String testPlanId : dealList) {
-                boolean isArchived = StringUtils.equalsIgnoreCase(testPlanStatusMap.get(testPlanId), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED);
+                boolean isArchived = Strings.CI.equals(testPlanStatusMap.get(testPlanId), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED);
                 List<String> executeResultList = testPlanExecResultMap.get(testPlanId);
                 TestPlanConfig testPlanConfig = testPlanConfigMap.get(testPlanId);
                 double executeRage = testPlanConfig == null ? 100
@@ -1043,7 +1044,7 @@ public class TestPlanService extends TestPlanBaseUtilsService {
                     returnDTO.notStartedAutoIncrement(isArchived);
                 } else {
                     double passphrase = CalculateUtils.percentage(
-                            executeResultList.stream().filter(result -> StringUtils.equalsIgnoreCase(result, ResultStatus.SUCCESS.name())).toList().size(),
+                            executeResultList.stream().filter(result -> Strings.CI.equals(result, ResultStatus.SUCCESS.name())).toList().size(),
                             executeResultList.size()
                     );
 

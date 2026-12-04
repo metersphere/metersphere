@@ -24,6 +24,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -115,7 +116,7 @@ public class ProjectRobotControllerTests extends BaseTest {
         projectRobotDTO.setProjectId("test_project");
         projectRobotDTO.setWebhook("https://open.feishu.cn/open-apis/bot/v2/hook/a6024229-9d9d-41c2-8662-7bc3da1092cb");
         ProjectRobot postResult = getPostResult(projectRobotDTO, ROBOT_ADD, status().isOk());
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(postResult.getPlatform(),NoticeConstants.Type.LARK));
+        Assertions.assertTrue(Strings.CI.equals(postResult.getPlatform(),NoticeConstants.Type.LARK));
         checkName("test_project", "飞书机器人");
         ProjectRobot robot = getRobot("test_project", "飞书机器人");
         checkContentLog(robot.getName(),OperationLogType.ADD);
@@ -159,7 +160,7 @@ public class ProjectRobotControllerTests extends BaseTest {
         projectRobotDTO.setType(NoticeConstants.DingType.CUSTOM);
         projectRobotDTO.setWebhook("https://oapi.dingtalk.com/robot/send?access_token=fd963136a4d7eebaaa68de261223089148e62d7519fbaf426626fe3157725b8a");
         ProjectRobot postResult = getPostResult(projectRobotDTO, ROBOT_ADD, status().isOk());
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(postResult.getPlatform(),NoticeConstants.Type.DING_TALK));
+        Assertions.assertTrue(Strings.CI.equals(postResult.getPlatform(),NoticeConstants.Type.DING_TALK));
 
     }
 
@@ -180,7 +181,7 @@ public class ProjectRobotControllerTests extends BaseTest {
         projectRobotDTO.setAppSecret("szmOD9bjGgKtfYk09-Xx2rPdX-xkW4R8Iic0eig_k1D3k95nG4TLKRSpUKUD_f0G");
         projectRobotDTO.setWebhook("https://oapi.dingtalk.com/robot/send?access_token=e971f376669334cd44c585d419f0fdfa1600f97f906109b377999d8a0986b11e");
         ProjectRobot postResult = getPostResult(projectRobotDTO, ROBOT_ADD, status().isOk());
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(postResult.getPlatform(),NoticeConstants.Type.DING_TALK));
+        Assertions.assertTrue(Strings.CI.equals(postResult.getPlatform(),NoticeConstants.Type.DING_TALK));
     }
 
     @Test
@@ -340,8 +341,8 @@ public class ProjectRobotControllerTests extends BaseTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON)).andReturn();
         ProjectRobot result = getResult(mvcResult);
-        Assertions.assertTrue(StringUtils.equals(result.getName(), "测试获取详情"));
-        Assertions.assertTrue(StringUtils.equals(result.getWebhook(), "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=2b67ccf4-e0da-4cd6-ae74-8d42657865f8"));
+        Assertions.assertTrue(Strings.CS.equals(result.getName(), "测试获取详情"));
+        Assertions.assertTrue(Strings.CS.equals(result.getWebhook(), "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=2b67ccf4-e0da-4cd6-ae74-8d42657865f8"));
     }
 
     @Test
@@ -393,7 +394,7 @@ public class ProjectRobotControllerTests extends BaseTest {
         List<MessageTaskDTO> messageTaskDetailDTOList = JSON.parseArray(JSON.toJSONString(resultHolder.getData()), MessageTaskDTO.class);
         for (MessageTaskDTO messageTaskDTO : messageTaskDetailDTOList) {
             for (MessageTaskTypeDTO messageTaskTypeDTO : messageTaskDTO.getMessageTaskTypeDTOList()) {
-                if (StringUtils.equalsIgnoreCase(messageTaskTypeDTO.getTaskType(),NoticeConstants.TaskType.API_DEFINITION_TASK)) {
+                if (Strings.CI.equals(messageTaskTypeDTO.getTaskType(),NoticeConstants.TaskType.API_DEFINITION_TASK)) {
                     Boolean testRobotMessageRobot1 = messageTaskTypeDTO.getMessageTaskDetailDTOList().getFirst().getProjectRobotConfigMap().get(projectRobotId).getEnable();
                     Assertions.assertTrue(testRobotMessageRobot1);
                 }
@@ -472,7 +473,7 @@ public class ProjectRobotControllerTests extends BaseTest {
         getPostResult(projectRobotDTO, ROBOT_UPDATE, resultMatcher);
         if (resultMatcher.equals(status().isOk())) {
             ProjectRobot projectRobotUpdate = getRobot(projectRobot.getProjectId(), name);
-            Assertions.assertTrue(StringUtils.equals(projectRobotUpdate.getName(), name));
+            Assertions.assertTrue(Strings.CS.equals(projectRobotUpdate.getName(), name));
         }
     }
 
@@ -546,7 +547,7 @@ public class ProjectRobotControllerTests extends BaseTest {
                 for (MessageTaskDetailDTO messageTaskDetailDTO : messageTaskDetailDTOList) {
                     String event = messageTaskDetailDTO.getEvent();
                     List<OptionDTO> receivers = messageTaskDetailDTO.getReceivers();
-                    if (StringUtils.equalsIgnoreCase(event, NoticeConstants.Event.CREATE) || StringUtils.equalsIgnoreCase(event, NoticeConstants.Event.CASE_CREATE) || StringUtils.equalsIgnoreCase(event, NoticeConstants.Event.MOCK_CREATE) || CollectionUtils.isEmpty(receivers)) {
+                    if (Strings.CI.equals(event, NoticeConstants.Event.CREATE) || Strings.CI.equals(event, NoticeConstants.Event.CASE_CREATE) || Strings.CI.equals(event, NoticeConstants.Event.MOCK_CREATE) || CollectionUtils.isEmpty(receivers)) {
                         continue;
                     }
                     List<String> receiverIds = receivers.stream().map(OptionDTO::getId).toList();

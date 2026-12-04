@@ -82,6 +82,7 @@ import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -678,7 +679,7 @@ public class ApiScenarioService extends MoveNodeService {
      */
     public void checkCircularRef(String scenarioId, List<ApiScenarioStepRequest> steps) {
         traversalStepTree(steps, step -> {
-            if (isRefOrPartialRef(step.getRefType()) && StringUtils.equals(step.getResourceId(), scenarioId)) {
+            if (isRefOrPartialRef(step.getRefType()) && Strings.CS.equals(step.getResourceId(), scenarioId)) {
                 throw new MSException(API_SCENARIO_CIRCULAR_REFERENCE);
             }
             return true;
@@ -738,15 +739,15 @@ public class ApiScenarioService extends MoveNodeService {
     }
 
     private boolean isPartialRef(String refType) {
-        return StringUtils.equals(refType, ApiScenarioStepRefType.PARTIAL_REF.name());
+        return Strings.CS.equals(refType, ApiScenarioStepRefType.PARTIAL_REF.name());
     }
 
     public boolean isRefOrPartialRef(String refType) {
-        return StringUtils.equalsAny(refType, ApiScenarioStepRefType.REF.name(), ApiScenarioStepRefType.PARTIAL_REF.name());
+        return Strings.CS.equalsAny(refType, ApiScenarioStepRefType.REF.name(), ApiScenarioStepRefType.PARTIAL_REF.name());
     }
 
     private boolean isRef(String refType) {
-        return StringUtils.equals(refType, ApiScenarioStepRefType.REF.name());
+        return Strings.CS.equals(refType, ApiScenarioStepRefType.REF.name());
     }
 
     /**
@@ -788,8 +789,8 @@ public class ApiScenarioService extends MoveNodeService {
             }
             apiScenarioSteps.add(apiScenarioStep);
 
-            if (StringUtils.equals(step.getStepType(), ApiScenarioStepType.API_SCENARIO.name())
-                    && StringUtils.equalsAny(step.getRefType(), ApiScenarioStepRefType.REF.name(), ApiScenarioStepRefType.PARTIAL_REF.name())) {
+            if (Strings.CS.equals(step.getStepType(), ApiScenarioStepType.API_SCENARIO.name())
+                    && Strings.CS.equalsAny(step.getRefType(), ApiScenarioStepRefType.REF.name(), ApiScenarioStepRefType.PARTIAL_REF.name())) {
                 // 引用的步骤不解析子步骤
                 continue;
             }
@@ -1148,7 +1149,7 @@ public class ApiScenarioService extends MoveNodeService {
     }
 
     public static boolean isScenarioStep(String stepType) {
-        return StringUtils.equals(stepType, ApiScenarioStepType.API_SCENARIO.name());
+        return Strings.CS.equals(stepType, ApiScenarioStepType.API_SCENARIO.name());
     }
 
     /**
@@ -1170,7 +1171,7 @@ public class ApiScenarioService extends MoveNodeService {
             return;
         }
         for (ApiScenarioStepCommonDTO step : steps) {
-            if (StringUtils.equals(step.getRefType(), ApiScenarioStepRefType.REF.name())) {
+            if (Strings.CS.equals(step.getRefType(), ApiScenarioStepRefType.REF.name())) {
                 // 引用的启用不修改
                 continue;
             }
@@ -1196,7 +1197,7 @@ public class ApiScenarioService extends MoveNodeService {
 
     private boolean isPartialRef(ApiScenarioStepCommonDTO step) {
         return isScenarioStep(step.getStepType()) &&
-                StringUtils.equals(step.getRefType(), ApiScenarioStepRefType.PARTIAL_REF.name());
+                Strings.CS.equals(step.getRefType(), ApiScenarioStepRefType.PARTIAL_REF.name());
     }
 
     /**
@@ -1322,7 +1323,7 @@ public class ApiScenarioService extends MoveNodeService {
         Map<String, List<ApiScenarioStepDTO>> currentScenarioParentStepMap = scenarioStepMap.get(scenarioId)
                 .stream()
                 .collect(Collectors.groupingBy(step -> {
-                    if (StringUtils.equals(step.getParentId(), "NONE")) {
+                    if (Strings.CS.equals(step.getParentId(), "NONE")) {
                         step.setParentId(StringUtils.EMPTY);
                     }
                     return Optional.ofNullable(step.getParentId()).orElse(StringUtils.EMPTY);
@@ -1390,7 +1391,7 @@ public class ApiScenarioService extends MoveNodeService {
             Map<String, List<ApiScenarioStepDTO>> currentScenarioParentStepMap = scenarioStepMap.get(apiScenario.getId())
                     .stream()
                     .collect(Collectors.groupingBy(step -> {
-                        if (StringUtils.equals(step.getParentId(), "NONE")) {
+                        if (Strings.CS.equals(step.getParentId(), "NONE")) {
                             step.setParentId(StringUtils.EMPTY);
                         }
                         return Optional.ofNullable(step.getParentId()).orElse(StringUtils.EMPTY);
@@ -1452,7 +1453,7 @@ public class ApiScenarioService extends MoveNodeService {
      * 引用的接口定义允许修改参数值，需要特殊处理
      */
     public boolean isRefApi(String stepType, String refType) {
-        return isApi(stepType) && StringUtils.equals(refType, ApiScenarioStepRefType.REF.name());
+        return isApi(stepType) && Strings.CS.equals(refType, ApiScenarioStepRefType.REF.name());
     }
 
     /**
@@ -1464,15 +1465,15 @@ public class ApiScenarioService extends MoveNodeService {
     }
 
     public boolean isApi(String stepType) {
-        return StringUtils.equals(stepType, ApiScenarioStepType.API.name());
+        return Strings.CS.equals(stepType, ApiScenarioStepType.API.name());
     }
 
     public boolean isCopy(String refType) {
-        return StringUtils.equals(refType, ApiScenarioStepRefType.COPY.name());
+        return Strings.CS.equals(refType, ApiScenarioStepRefType.COPY.name());
     }
 
     public boolean isApiCase(String stepType) {
-        return StringUtils.equals(stepType, ApiScenarioStepType.API_CASE.name());
+        return Strings.CS.equals(stepType, ApiScenarioStepType.API_CASE.name());
     }
 
     /**
@@ -1582,7 +1583,7 @@ public class ApiScenarioService extends MoveNodeService {
         steps.forEach(dto -> {
             ApiScenarioStepDTO returnDTO = new ApiScenarioStepDTO();
             BeanUtils.copyBean(returnDTO, dto);
-            if (StringUtils.isNotBlank(parentId) && !StringUtils.equalsIgnoreCase(parentId, dto.getId())) {
+            if (StringUtils.isNotBlank(parentId) && !Strings.CI.equals(parentId, dto.getId())) {
                 if (StringUtils.isBlank(returnDTO.getParentId())) {
                     returnDTO.setParentId(parentId);
                 }
@@ -1661,9 +1662,9 @@ public class ApiScenarioService extends MoveNodeService {
     }
 
     private void checkTargetModule(String targetModuleId, String projectId) {
-        if (!StringUtils.equals(targetModuleId, ModuleConstants.DEFAULT_NODE_ID)) {
+        if (!Strings.CS.equals(targetModuleId, ModuleConstants.DEFAULT_NODE_ID)) {
             ApiScenarioModule module = apiScenarioModuleMapper.selectByPrimaryKey(targetModuleId);
-            if (module == null || !StringUtils.equals(module.getProjectId(), projectId)) {
+            if (module == null || !Strings.CS.equals(module.getProjectId(), projectId)) {
                 throw new MSException(Translator.get("module.not.exist"));
             }
         }
@@ -1701,14 +1702,14 @@ public class ApiScenarioService extends MoveNodeService {
 
     private String getScenarioCopyName(String oldName, long oldNum, long newNum, String moduleId) {
         String newScenarioName = oldName;
-        if (!StringUtils.startsWith(newScenarioName, "copy_")) {
+        if (!Strings.CS.startsWith(newScenarioName, "copy_")) {
             newScenarioName = "copy_" + newScenarioName;
         }
         // 限制名称长度 （数据库里最大的长度是255，这里判断超过250时截取到200附近）
         if (newScenarioName.length() > 250) {
             newScenarioName = newScenarioName.substring(0, 200) + "...";
         }
-        if (StringUtils.endsWith(newScenarioName, "_" + oldNum)) {
+        if (Strings.CS.endsWith(newScenarioName, "_" + oldNum)) {
             newScenarioName = StringUtils.substringBeforeLast(newScenarioName, "_" + oldNum);
         }
         newScenarioName = newScenarioName + "_" + newNum;
@@ -1735,7 +1736,7 @@ public class ApiScenarioService extends MoveNodeService {
         List<String> updateScenarioIds = new ArrayList<>();
         operationList.forEach(apiScenario -> {
 
-            if (StringUtils.equals(apiScenario.getModuleId(), request.getTargetModuleId())) {
+            if (Strings.CS.equals(apiScenario.getModuleId(), request.getTargetModuleId())) {
                 response.addErrorData(Translator.get("api_scenario_exist"), apiScenario.getId(), apiScenario.getNum(), apiScenario.getName());
             } else {
                 ApiScenarioExample checkExample = new ApiScenarioExample();
@@ -2171,7 +2172,7 @@ public class ApiScenarioService extends MoveNodeService {
         List<ApiFile> updateFiles = new ArrayList<>(csvVariables.size());
         for (CsvVariable csvVariable : csvVariables) {
             ApiFile apiFile = csvVariable.getFile();
-            if (apiFile != null && StringUtils.equals(originFileAssociation.getFileId(), apiFile.getFileId())) {
+            if (apiFile != null && Strings.CS.equals(originFileAssociation.getFileId(), apiFile.getFileId())) {
                 updateFiles.add(apiFile);
             }
         }
@@ -2372,7 +2373,7 @@ public class ApiScenarioService extends MoveNodeService {
                     int all = execResultDTOs.size();
                     int passCount = 0;
                     for (ApiExecResultDTO execResultDTO : execResultDTOs) {
-                        if (StringUtils.equals(execResultDTO.getExecResult(), ResultStatus.SUCCESS.name())) {
+                        if (Strings.CS.equals(execResultDTO.getExecResult(), ResultStatus.SUCCESS.name())) {
                             passCount++;
                         }
                     }
@@ -2464,12 +2465,12 @@ public class ApiScenarioService extends MoveNodeService {
                 ApiScenarioStep copyFromStep = apiScenarioStepMapper.selectByPrimaryKey(request.getCopyFromStepId());
                 sourceDir = DefaultRepositoryDir.getApiScenarioStepDir(copyFromStep.getProjectId(),
                         copyFromStep.getScenarioId(), copyFromStep.getId());
-            } else if (StringUtils.equals(stepType, ApiScenarioStepType.API.name())) {
+            } else if (Strings.CS.equals(stepType, ApiScenarioStepType.API.name())) {
                 // 从接口定义复制
                 ApiDefinition apiDefinition = apiDefinitionMapper.selectByPrimaryKey(resourceId);
                 sourceDir = DefaultRepositoryDir.getApiDefinitionDir(apiDefinition.getProjectId(),
                         apiDefinition.getId());
-            } else if (StringUtils.equals(stepType, ApiScenarioStepType.API_CASE.name())) {
+            } else if (Strings.CS.equals(stepType, ApiScenarioStepType.API_CASE.name())) {
                 // 从接口用例复制
                 ApiTestCase apiTestCase = apiTestCaseMapper.selectByPrimaryKey(resourceId);
                 sourceDir = DefaultRepositoryDir.getApiCaseDir(apiTestCase.getProjectId(),

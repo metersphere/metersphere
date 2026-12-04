@@ -23,6 +23,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.shiro.SecurityUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -78,7 +79,7 @@ public class LoginController {
     public ResultHolder login(@Validated @RequestBody LoginRequest request) {
         SessionUser sessionUser = SessionUtils.getUser();
         if (sessionUser != null) {
-            if (!StringUtils.equals(sessionUser.getId(), request.getUsername())) {
+            if (!Strings.CS.equals(sessionUser.getId(), request.getUsername())) {
                 throw new MSException(Translator.get("please_logout_current_user"));
             }
         }

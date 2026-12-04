@@ -34,6 +34,7 @@ import io.metersphere.system.service.UserLoginService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -253,10 +254,10 @@ public class ApiScenarioReportService {
         scenarioReportDTO.setRequestTotal(getRequestTotal(scenarioReportDTO));
         scenarioReportDTO.setChildren(steps);
 
-        scenarioReportDTO.setStepErrorCount(steps.stream().filter(step -> StringUtils.equals(ResultStatus.ERROR.name(), step.getStatus())).count());
-        scenarioReportDTO.setStepSuccessCount(steps.stream().filter(step -> StringUtils.equals(ResultStatus.SUCCESS.name(), step.getStatus())).count());
-        scenarioReportDTO.setStepPendingCount(steps.stream().filter(step -> StringUtils.equals(ExecStatus.PENDING.name(), step.getStatus()) || StringUtils.isBlank(step.getStatus())).count());
-        scenarioReportDTO.setStepFakeErrorCount(steps.stream().filter(step -> StringUtils.equals(ResultStatus.FAKE_ERROR.name(), step.getStatus())).count());
+        scenarioReportDTO.setStepErrorCount(steps.stream().filter(step -> Strings.CS.equals(ResultStatus.ERROR.name(), step.getStatus())).count());
+        scenarioReportDTO.setStepSuccessCount(steps.stream().filter(step -> Strings.CS.equals(ResultStatus.SUCCESS.name(), step.getStatus())).count());
+        scenarioReportDTO.setStepPendingCount(steps.stream().filter(step -> Strings.CS.equals(ExecStatus.PENDING.name(), step.getStatus()) || StringUtils.isBlank(step.getStatus())).count());
+        scenarioReportDTO.setStepFakeErrorCount(steps.stream().filter(step -> Strings.CS.equals(ResultStatus.FAKE_ERROR.name(), step.getStatus())).count());
         //控制台信息 console
         ApiScenarioReportLogExample example = new ApiScenarioReportLogExample();
         example.createCriteria().andReportIdEqualTo(id);
@@ -292,7 +293,7 @@ public class ApiScenarioReportService {
                 ApiScenarioStepType.CUSTOM_REQUEST.name(),
                 ApiScenarioStepType.SCRIPT.name());
         scenarioReportSteps.parallelStream().forEach(step -> {
-            if (StringUtils.equals(ApiScenarioStepType.CONSTANT_TIMER.name(), step.getStepType())) {
+            if (Strings.CS.equals(ApiScenarioStepType.CONSTANT_TIMER.name(), step.getStepType())) {
                 if (CollectionUtils.isNotEmpty(detailMap.get(step.getStepId()))) {
                     step.setStatus(ResultStatus.SUCCESS.name());
                 } else {
@@ -316,7 +317,7 @@ public class ApiScenarioReportService {
                         step.setRequestTime(details.stream().mapToLong(ApiScenarioReportStepDTO::getRequestTime).sum());
                         step.setResponseSize(details.stream().mapToLong(ApiScenarioReportStepDTO::getResponseSize).sum());
                         List<String> requestStatus = details.stream().map(ApiScenarioReportStepDTO::getStatus).toList();
-                        List<String> successStatus = requestStatus.stream().filter(status -> StringUtils.equals(ResultStatus.SUCCESS.name(), status)).toList();
+                        List<String> successStatus = requestStatus.stream().filter(status -> Strings.CS.equals(ResultStatus.SUCCESS.name(), status)).toList();
                         if (requestStatus.contains(ResultStatus.ERROR.name())) {
                             step.setStatus(ResultStatus.ERROR.name());
                         } else if (requestStatus.contains(ResultStatus.FAKE_ERROR.name())) {
@@ -371,9 +372,9 @@ public class ApiScenarioReportService {
                     //获取所有的子请求的状态
                     List<String> requestStatus = children.stream().map(ApiScenarioReportStepDTO::getStatus).toList();
                     //获取为执行的状态
-                    List<String> pendingStatus = requestStatus.stream().filter(status -> StringUtils.equals(ExecStatus.PENDING.name(), status) || StringUtils.isBlank(status)).toList();
+                    List<String> pendingStatus = requestStatus.stream().filter(status -> Strings.CS.equals(ExecStatus.PENDING.name(), status) || StringUtils.isBlank(status)).toList();
                     //过滤出来SUCCESS的状态
-                    List<String> successStatus = requestStatus.stream().filter(status -> StringUtils.equals(ResultStatus.SUCCESS.name(), status)).toList();
+                    List<String> successStatus = requestStatus.stream().filter(status -> Strings.CS.equals(ResultStatus.SUCCESS.name(), status)).toList();
                     //只要包含ERROR 就是ERROR
                     if (requestStatus.contains(ResultStatus.ERROR.name())) {
                         step.setStatus(ResultStatus.ERROR.name());
@@ -392,7 +393,7 @@ public class ApiScenarioReportService {
     public List<ApiScenarioReportDetailDTO> getDetail(String reportId, String stepId) {
         //如果是循环控制器下的步骤id 会带着第几条  需要分割处理
         String index = null;
-        if (StringUtils.isNotBlank(stepId) && StringUtils.contains(stepId, SPLITTER)) {
+        if (StringUtils.isNotBlank(stepId) && Strings.CS.contains(stepId, SPLITTER)) {
             index = StringUtils.substringAfter(stepId, SPLITTER);
             stepId = StringUtils.substringBefore(stepId, SPLITTER);
         }
@@ -471,7 +472,7 @@ public class ApiScenarioReportService {
         ApiScenarioReportDTO apiScenarioReportDTO = scenarioReportDetail(taskId);
         if (CollectionUtils.isNotEmpty(apiScenarioReportDTO.getChildren())) {
             List<ApiScenarioReportStepDTO> list = apiScenarioReportDTO.getChildren().stream()
-                    .filter(step -> StringUtils.equals(step.getStepId(), taskItem.getResourceId())).toList();
+                    .filter(step -> Strings.CS.equals(step.getStepId(), taskItem.getResourceId())).toList();
             apiScenarioReportDTO.setChildren(list);
         }
         return apiScenarioReportDTO;

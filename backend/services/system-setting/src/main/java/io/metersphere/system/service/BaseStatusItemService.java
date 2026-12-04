@@ -13,6 +13,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -150,7 +151,7 @@ public class BaseStatusItemService {
     public void handleInternalNameUpdate(StatusItemUpdateRequest request, StatusItem originStatusItem) {
         if (StringUtils.isNotBlank(request.getName())
                 && BooleanUtils.isTrue(originStatusItem.getInternal())
-                && StringUtils.equals(translateInternalStatusItem(originStatusItem.getName()), request.getName())) {
+                && Strings.CS.equals(translateInternalStatusItem(originStatusItem.getName()), request.getName())) {
             request.setName(null);
         }
     }

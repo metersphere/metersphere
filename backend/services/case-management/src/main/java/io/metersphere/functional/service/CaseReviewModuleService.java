@@ -26,7 +26,7 @@ import io.metersphere.system.dto.sdk.request.NodeMoveRequest;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -177,7 +177,7 @@ public class CaseReviewModuleService extends ModuleTreeService {
      */
     private void checkDataValidity(CaseReviewModule caseReviewModule) {
         CaseReviewModuleExample example = new CaseReviewModuleExample();
-        if (!StringUtils.equals(caseReviewModule.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (!Strings.CS.equals(caseReviewModule.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             //检查父ID是否存在
             example.createCriteria().andIdEqualTo(caseReviewModule.getParentId());
             if (caseReviewModuleMapper.countByExample(example) == 0) {

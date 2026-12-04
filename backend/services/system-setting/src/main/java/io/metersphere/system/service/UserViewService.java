@@ -24,6 +24,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,7 +60,7 @@ public class UserViewService {
         // 先尝试获取系统内置视图
         InternalUserView[] values = InternalUserView.values();
         for (InternalUserView value : values) {
-            if (StringUtils.equalsIgnoreCase(id, value.name())) {
+            if (Strings.CI.equals(id, value.name())) {
                 UserViewDTO userView = value.getUserView();
                 UserViewDTO userViewDTO = BeanUtils.copyBean(new UserViewDTO(), userView);
                 userViewDTO.setName(translateInternalView(userView.getName()));
@@ -259,7 +260,7 @@ public class UserViewService {
      * @param originView
      */
     private void checkOwner(String userId, UserView originView) {
-        if (!StringUtils.equals(userId, originView.getUserId())) {
+        if (!Strings.CS.equals(userId, originView.getUserId())) {
             throw new MSException(Translator.get("check_owner_case"));
         }
     }

@@ -16,6 +16,7 @@ import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,7 +85,7 @@ public class SystemAIConfigService {
     }
 
     private static void setOwner(AiModelSourceDTO aiModelSourceDTO, String userId) {
-        if (StringUtils.equalsIgnoreCase(aiModelSourceDTO.getPermissionType(), AIConfigConstants.AiPermissionType.PRIVATE.toString())) {
+        if (Strings.CI.equals(aiModelSourceDTO.getPermissionType(), AIConfigConstants.AiPermissionType.PRIVATE.toString())) {
             aiModelSourceDTO.setOwner(userId);
         } else {
             aiModelSourceDTO.setOwner(DEFAULT_OWNER);
@@ -95,14 +96,14 @@ public class SystemAIConfigService {
     private boolean isModelNameDuplicated(String name, String id, boolean isAddOperation, String owner) {
         var example = new AiModelSourceExample();
         if (isAddOperation) {
-            if (StringUtils.equalsIgnoreCase(owner, DEFAULT_OWNER)) {
+            if (Strings.CI.equals(owner, DEFAULT_OWNER)) {
                 example.createCriteria().andNameEqualTo(name); // 如果是系统模型，判断所有数据
             } else {
                 example.createCriteria().andNameEqualTo(name).andOwnerIn(List.of(owner,DEFAULT_OWNER)); // 如果是个人模型，则需要判断当前用户和系统中是否有同名模型
             }
         } else {
             // 更新操作时，排除当前ID
-            if (StringUtils.equalsIgnoreCase(owner, DEFAULT_OWNER)) {
+            if (Strings.CI.equals(owner, DEFAULT_OWNER)) {
                 example.createCriteria().andNameEqualTo(name).andIdNotEqualTo(id); // 系统模型
             } else {
                 // 个人模型需要owner条件
@@ -125,7 +126,7 @@ public class SystemAIConfigService {
             return; // 新增模型源时不需要验证AppKey
         }
         String oldKey = maskSkString(oldSource.getAppKey());
-        if (StringUtils.equalsIgnoreCase(oldKey, aiModelSourceDTO.getAppKey())) {
+        if (Strings.CI.equals(oldKey, aiModelSourceDTO.getAppKey())) {
             aiModelSourceDTO.setAppKey(oldSource.getAppKey());
         }
     }
@@ -233,25 +234,25 @@ public class SystemAIConfigService {
      */
     private static void checkParamDefault(AdvSettingDTO advSetting) {
         //如果是温度，则默认值为0.7
-        if (StringUtils.equalsIgnoreCase(advSetting.getName(), AIModelParamType.TEMPERATURE)
+        if (Strings.CI.equals(advSetting.getName(), AIModelParamType.TEMPERATURE)
                 && advSetting.getValue() == null) {
             advSetting.setValue(0.7);
             advSetting.setEnable(false);
         }
         //如果是topP，则默认值为1.0
-        if (StringUtils.equalsIgnoreCase(advSetting.getName(), AIModelParamType.TOP_P)
+        if (Strings.CI.equals(advSetting.getName(), AIModelParamType.TOP_P)
                 && advSetting.getValue() == null) {
             advSetting.setValue(1.0);
             advSetting.setEnable(false);
         }
         //如果是最大token，则默认值为1024
-        if (StringUtils.equalsIgnoreCase(advSetting.getName(), AIModelParamType.MAX_TOKENS)
+        if (Strings.CI.equals(advSetting.getName(), AIModelParamType.MAX_TOKENS)
                 && advSetting.getValue() == null) {
             advSetting.setValue(1024.0);
             advSetting.setEnable(false);
         }
         //如果是频率惩罚，则默认值为0.0
-        if (StringUtils.equalsIgnoreCase(advSetting.getName(), AIModelParamType.FREQUENCY_PENALTY)
+        if (Strings.CI.equals(advSetting.getName(), AIModelParamType.FREQUENCY_PENALTY)
                 && advSetting.getValue() == null) {
             advSetting.setValue(0.0);
             advSetting.setEnable(false);
@@ -354,7 +355,7 @@ public class SystemAIConfigService {
             throw new MSException(Translator.get("system_model_not_exist"));
         }
         //检查个人模型查看权限
-        if (StringUtils.isNotBlank(userId) && !StringUtils.equalsIgnoreCase(aiModelSource.getOwner(), userId)) {
+        if (StringUtils.isNotBlank(userId) && !Strings.CI.equals(aiModelSource.getOwner(), userId)) {
             throw new MSException(Translator.get("system_model_not_exist"));
         }
         return getModelSourceDTO(aiModelSource);
@@ -381,7 +382,7 @@ public class SystemAIConfigService {
             throw new MSException(Translator.get("system_model_not_enable"));
         }
         // 校验权限，全局的和自己的
-        if (!StringUtils.equalsAny(aiModelSource.getOwner(), userId, DEFAULT_OWNER)) {
+        if (!Strings.CS.equalsAny(aiModelSource.getOwner(), userId, DEFAULT_OWNER)) {
             throw new MSException(Translator.get("system_model_not_exist"));
         }
         return getModelSourceDTOWithKey(aiModelSource);
@@ -393,7 +394,7 @@ public class SystemAIConfigService {
             throw new MSException(Translator.get("system_model_not_exist"));
         }
         //检查个人模型查看权限
-        if (StringUtils.isNotBlank(userId) && !StringUtils.equalsIgnoreCase(aiModelSource.getOwner(), userId)) {
+        if (StringUtils.isNotBlank(userId) && !Strings.CI.equals(aiModelSource.getOwner(), userId)) {
             throw new MSException(Translator.get("system_model_not_exist"));
         }
         aiModelSourceMapper.deleteByPrimaryKey(id);

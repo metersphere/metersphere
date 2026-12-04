@@ -5,7 +5,7 @@ import io.metersphere.plugin.platform.utils.PluginCodingUtils;
 import io.metersphere.plugin.sdk.util.MSPluginException;
 import io.metersphere.plugin.sdk.util.PluginLogUtils;
 import io.metersphere.plugin.sdk.util.PluginUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
@@ -96,7 +96,7 @@ public abstract class BaseClient {
 
     public void validateProxyUrl(String url, String... path) {
         try {
-            if (!StringUtils.containsAny(new URI(url).getPath(), path)) {
+            if (!Strings.CS.containsAny(new URI(url).getPath(), path)) {
                 // 只允许访问图片
                 throw new MSPluginException("illegal path");
             }

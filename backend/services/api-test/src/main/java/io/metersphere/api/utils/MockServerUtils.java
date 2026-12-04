@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.Part;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.shiro.web.servlet.ShiroHttpServletRequest;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.support.StandardMultipartHttpServletRequest;
@@ -52,7 +53,7 @@ public class MockServerUtils {
             if (request instanceof ShiroHttpServletRequest shiroHttpServletRequest) {
                 String contentType = StringUtils.isBlank(request.getContentType()) ? StringUtils.EMPTY : request.getContentType();
                 List<String> contentTypeLists = List.of(MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE, MediaType.TEXT_XML_VALUE, MediaType.TEXT_PLAIN_VALUE);
-                if (StringUtils.equals(contentType, MediaType.APPLICATION_OCTET_STREAM_VALUE)) {
+                if (Strings.CS.equals(contentType, MediaType.APPLICATION_OCTET_STREAM_VALUE)) {
                     InputStream inputStream = shiroHttpServletRequest.getRequest().getInputStream();
                     byte[] binaryParams = inputStream.readAllBytes();
                     requestParam.setBinaryParamsObj(binaryParams);
@@ -66,7 +67,7 @@ public class MockServerUtils {
                         }
                     }
                     requestPostString = receiveData.toString();
-                } else if (StringUtils.equals(contentType, MediaType.APPLICATION_FORM_URLENCODED_VALUE)) {
+                } else if (Strings.CS.equals(contentType, MediaType.APPLICATION_FORM_URLENCODED_VALUE)) {
                     Map<String, String[]> parameterMap = request.getParameterMap();
                     LinkedHashMap<String, String> bodyParams = new LinkedHashMap<>();
                     if (parameterMap != null && !parameterMap.isEmpty()) {
@@ -130,13 +131,13 @@ public class MockServerUtils {
         requestParam.setRaw(requestPostString);
 
         //解析paramType
-        if (StringUtils.startsWithIgnoreCase(request.getContentType(), MediaType.APPLICATION_JSON_VALUE)) {
+        if (Strings.CI.startsWith(request.getContentType(), MediaType.APPLICATION_JSON_VALUE)) {
             requestParam.setJsonParam(requestPostString);
-        } else if (StringUtils.endsWith(request.getContentType(), "/xml")) {
+        } else if (Strings.CS.endsWith(request.getContentType(), "/xml")) {
             requestParam.setXmlParam(requestPostString);
-        } else if (StringUtils.startsWithIgnoreCase(request.getContentType(), MediaType.APPLICATION_FORM_URLENCODED_VALUE)) {
+        } else if (Strings.CI.startsWith(request.getContentType(), MediaType.APPLICATION_FORM_URLENCODED_VALUE)) {
             requestParam.setParamType(Body.BodyType.FORM_DATA.name());
-        } else if (StringUtils.startsWithIgnoreCase(request.getContentType(), MediaType.TEXT_PLAIN_VALUE)) {
+        } else if (Strings.CI.startsWith(request.getContentType(), MediaType.TEXT_PLAIN_VALUE)) {
             requestParam.setParamType(Body.BodyType.RAW.name());
         } else if (isPost) {
             requestParam.setParamType(Body.BodyType.RAW.name());
@@ -179,7 +180,7 @@ public class MockServerUtils {
     }
 
     public static boolean checkUrlMatch(String apiDefinitionPath, String requestUrlSuffix) {
-        if (StringUtils.equalsAny(apiDefinitionPath, requestUrlSuffix, "/" + requestUrlSuffix)) {
+        if (Strings.CS.equalsAny(apiDefinitionPath, requestUrlSuffix, "/" + requestUrlSuffix)) {
             return true;
         } else {
             if (StringUtils.isNotEmpty(apiDefinitionPath)) {
@@ -218,7 +219,7 @@ public class MockServerUtils {
                     for (int i = 0; i < requestUrlDomainArr.length; i++) {
                         String pathItem = apiPathDomainArr[i];
                         if (!(pathItem.startsWith("{") && pathItem.endsWith("}"))) {
-                            if (!StringUtils.equals(apiPathDomainArr[i], requestUrlDomainArr[i])) {
+                            if (!Strings.CS.equals(apiPathDomainArr[i], requestUrlDomainArr[i])) {
                                 return false;
                             }
                         }

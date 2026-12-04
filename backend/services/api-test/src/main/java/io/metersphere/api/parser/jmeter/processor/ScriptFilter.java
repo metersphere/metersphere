@@ -6,6 +6,7 @@ import io.metersphere.sdk.util.LogUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.InputStream;
 import java.nio.charset.Charset;
@@ -57,7 +58,7 @@ public class ScriptFilter {
     public static void verify(String language, String label, String script) {
         // 默认 groovy
         ScriptLanguageType scriptLanguageType = Arrays.stream(ScriptLanguageType.values())
-                .filter(item -> StringUtils.equals(item.name(), language))
+                .filter(item -> Strings.CS.equals(item.name(), language))
                 .findFirst()
                 .orElse(ScriptLanguageType.GROOVY);
 

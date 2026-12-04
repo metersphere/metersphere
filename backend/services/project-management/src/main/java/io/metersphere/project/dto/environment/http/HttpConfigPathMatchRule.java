@@ -3,7 +3,7 @@ package io.metersphere.project.dto.environment.http;
 import io.metersphere.sdk.valid.EnumValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -32,11 +32,11 @@ public class HttpConfigPathMatchRule  implements Serializable {
         /**
          * 包含
          */
-        CONTAINS((envPath, path) -> StringUtils.contains(path, envPath)),
+        CONTAINS((envPath, path) -> Strings.CS.contains(path, envPath)),
         /**
          * 等于
          */
-        EQUALS((envPath, path) -> StringUtils.equals(path, envPath));
+        EQUALS((envPath, path) -> Strings.CS.equals(path, envPath));
 
         MatchRuleCondition(BiFunction<String, String, Boolean> matchFunc) {
             this.matchFunc = matchFunc;

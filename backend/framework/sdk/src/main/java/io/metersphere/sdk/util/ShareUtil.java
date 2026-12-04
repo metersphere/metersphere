@@ -1,6 +1,7 @@
 package io.metersphere.sdk.util;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -36,13 +37,13 @@ public class ShareUtil {
         LocalDateTime date = null;
         String unit = expr.substring(expr.length() - 1);
         int quantity = Integer.parseInt(expr.substring(0, expr.length() - 1));
-        if (StringUtils.equals(unit, UNIT_HOUR)) {
+        if (Strings.CS.equals(unit, UNIT_HOUR)) {
             date = localDateTime.plusHours(quantity);
-        } else if (StringUtils.equals(unit, UNIT_DAY)) {
+        } else if (Strings.CS.equals(unit, UNIT_DAY)) {
             date = localDateTime.plusDays(quantity);
-        } else if (StringUtils.equals(unit, UNIT_MONTH)) {
+        } else if (Strings.CS.equals(unit, UNIT_MONTH)) {
             date = localDateTime.plusMonths(quantity);
-        } else if (StringUtils.equals(unit, UNIT_YEAR)) {
+        } else if (Strings.CS.equals(unit, UNIT_YEAR)) {
             date = localDateTime.plusYears(quantity);
         }
         return date;
@@ -56,13 +57,13 @@ public class ShareUtil {
             try {
                 String unit = expr.substring(expr.length() - 1);
                 int quantity = Integer.parseInt(expr.substring(0, expr.length() - 1));
-                if (StringUtils.equals(unit, UNIT_DAY)) {
+                if (Strings.CS.equals(unit, UNIT_DAY)) {
                     date = localDate.minusDays(quantity);
-                } else if (StringUtils.equals(unit, UNIT_MONTH)) {
+                } else if (Strings.CS.equals(unit, UNIT_MONTH)) {
                     date = localDate.minusMonths(quantity);
-                } else if (StringUtils.equals(unit, UNIT_YEAR)) {
+                } else if (Strings.CS.equals(unit, UNIT_YEAR)) {
                     date = localDate.minusYears(quantity);
-                } else if (StringUtils.equals(unit, UNIT_HOUR)) {
+                } else if (Strings.CS.equals(unit, UNIT_HOUR)) {
                     date = localDate.minusHours(quantity);
                 } else {
                     LogUtils.error("clean up expr parse error. expr : " + expr);

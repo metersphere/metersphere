@@ -37,6 +37,7 @@ import io.metersphere.system.utils.ServiceUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -225,7 +226,7 @@ public class ApiDebugService extends MoveNodeService {
     }
 
     public void checkModuleExist(String moduleId) {
-        if (StringUtils.equals(moduleId, "root")) {
+        if (Strings.CS.equals(moduleId, "root")) {
             return;
         }
         ApiDebugModule apiDebugModule = apiDebugModuleMapper.selectByPrimaryKey(moduleId);
@@ -236,7 +237,7 @@ public class ApiDebugService extends MoveNodeService {
 
     public void editPos(ApiEditPosRequest request, String userId) {
         ApiDebug apiDebug = checkResourceExist(request.getMoveId());
-        if (!StringUtils.equals(request.getModuleId(), apiDebug.getModuleId())) {
+        if (!Strings.CS.equals(request.getModuleId(), apiDebug.getModuleId())) {
             checkModuleExist(request.getModuleId());
             apiDebug.setModuleId(request.getModuleId());
             checkUpdateExist(apiDebug, apiDebug, userId);
@@ -244,7 +245,7 @@ public class ApiDebugService extends MoveNodeService {
             apiDebug.setUpdateTime(System.currentTimeMillis());
             apiDebugMapper.updateByPrimaryKeySelective(apiDebug);
         }
-        if (StringUtils.equals(request.getTargetId(), request.getMoveId())) {
+        if (Strings.CS.equals(request.getTargetId(), request.getMoveId())) {
             return;
         }
         request.setProjectId(userId);

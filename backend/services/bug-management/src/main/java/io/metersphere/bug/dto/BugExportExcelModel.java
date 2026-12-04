@@ -14,6 +14,7 @@ import io.metersphere.system.dto.sdk.TemplateCustomFieldDTO;
 import lombok.Data;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -130,7 +131,7 @@ public class BugExportExcelModel {
             List<String> valList = JSON.parseArray(val, String.class);
             List<String> textList = new ArrayList<>();
             valList.forEach(value -> {
-                Optional<CustomFieldOption> targetOption = options.stream().filter(option -> StringUtils.equals(value, option.getValue())).findFirst();
+                Optional<CustomFieldOption> targetOption = options.stream().filter(option -> Strings.CS.equals(value, option.getValue())).findFirst();
                 targetOption.ifPresent(option -> textList.add(option.getText()));
             });
             if (CollectionUtils.isEmpty(textList)) {
@@ -140,7 +141,7 @@ public class BugExportExcelModel {
             }
         } else {
             // 单选字段
-            Optional<CustomFieldOption> findOption = options.stream().filter(option -> StringUtils.equals(val, option.getValue())).findFirst();
+            Optional<CustomFieldOption> findOption = options.stream().filter(option -> Strings.CS.equals(val, option.getValue())).findFirst();
             if (findOption.isPresent()) {
                 return findOption.get().getText();
             } else {
@@ -155,9 +156,9 @@ public class BugExportExcelModel {
      * @return 是否是多选字段
      */
     private boolean startsWithAnyMultipleField(String fieldType) {
-        return StringUtils.startsWithIgnoreCase(fieldType, BugExportMultipleField.MULTIPLE_FIELD) ||
-                StringUtils.startsWithIgnoreCase(fieldType, BugExportMultipleField.CASCADING_FIELD) ||
-                StringUtils.startsWithIgnoreCase(fieldType, BugExportMultipleField.CHECKBOX_FIELD);
+        return Strings.CI.startsWith(fieldType, BugExportMultipleField.MULTIPLE_FIELD) ||
+                Strings.CI.startsWith(fieldType, BugExportMultipleField.CASCADING_FIELD) ||
+                Strings.CI.startsWith(fieldType, BugExportMultipleField.CHECKBOX_FIELD);
     }
 
     private String getBugContent(Map<String, BugContent> bugContents, String id) {
@@ -223,7 +224,7 @@ public class BugExportExcelModel {
      * @return 用户名
      */
     private String parseCommentUser(BugCommentDTO commentDTO, String userId) {
-        Optional<CommentUserInfo> findUser = commentDTO.getCommentUserInfos().stream().filter(user -> StringUtils.equals(user.getId(), userId)).findFirst();
+        Optional<CommentUserInfo> findUser = commentDTO.getCommentUserInfos().stream().filter(user -> Strings.CS.equals(user.getId(), userId)).findFirst();
         if (findUser.isPresent()) {
             return findUser.get().getName();
         } else {

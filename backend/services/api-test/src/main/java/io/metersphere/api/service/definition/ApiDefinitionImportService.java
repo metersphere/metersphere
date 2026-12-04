@@ -44,6 +44,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -98,11 +99,11 @@ public class ApiDefinitionImportService {
         if (StringUtils.isBlank(request.getProjectId())) {
             request.setProjectId(projectId);
         }
-        if (StringUtils.equalsIgnoreCase(request.getType(), ApiImportPlatform.Jmeter.name())) {
+        if (Strings.CI.equals(request.getType(), ApiImportPlatform.Jmeter.name())) {
             request.setSyncCase(true);
         }
         //判断是否是定时任务进入
-        if (StringUtils.equals(request.getType(), "SCHEDULE")) {
+        if (Strings.CS.equals(request.getType(), "SCHEDULE")) {
             request.setProtocol(ModuleConstants.NODE_PROTOCOL_HTTP);
         }
 
@@ -521,7 +522,7 @@ public class ApiDefinitionImportService {
         Map<String, BaseTreeNode> modulePathMap = new HashMap<>();
         AtomicReference<String> selectModulePath = new AtomicReference<>();
         apiModules.forEach(item -> {
-            if (StringUtils.equals(item.getId(), request.getModuleId())) {
+            if (Strings.CS.equals(item.getId(), request.getModuleId())) {
                 selectModulePath.set(item.getPath());
             }
             modulePathMap.put(item.getPath(), item);
@@ -560,7 +561,7 @@ public class ApiDefinitionImportService {
             ApiDefinitionDetail importApi = existenceApiDefinitionDetail.getImportApiDefinition();
 
             // 是否覆盖接口模块只针对http接口有效。非http模块的校验性是有模块路径判断的。
-            if (!isCoverModule && StringUtils.equalsIgnoreCase(importApi.getProtocol(), ModuleConstants.NODE_PROTOCOL_HTTP)) {
+            if (!isCoverModule && Strings.CI.equals(importApi.getProtocol(), ModuleConstants.NODE_PROTOCOL_HTTP)) {
                 ApiDefinitionDetail existenceApi = existenceApiDefinitionDetail.getExistenceApiDefinition().getFirst();
                 importApi.setModulePath(existenceApi.getModulePath());
                 importApi.setModuleId(existenceApi.getModuleId());
@@ -568,12 +569,12 @@ public class ApiDefinitionImportService {
                 // 为修改数据赋予模块ID
                 this.updateApiDefinitionModule(importApi, selectModulePath, modulePathMap, selectModuleId, apiDefinitionPreImportAnalysisResult);
 
-                if (!StringUtils.equalsIgnoreCase(importApi.getProtocol(), ModuleConstants.NODE_PROTOCOL_HTTP)) {
+                if (!Strings.CI.equals(importApi.getProtocol(), ModuleConstants.NODE_PROTOCOL_HTTP)) {
                     //非HTTP接口，判断是否存在相同接口的方式不一样，也有可能出现多个“相同接口”，所以这里要单独处理。
                     List<ApiDefinitionDetail> existenceApiList = new ArrayList<>();
                     for (ApiDefinitionDetail existenceApi : existenceApiDefinitionDetail.getExistenceApiDefinition()) {
-                        if (!StringUtils.equalsIgnoreCase(importApi.getProtocol(), ModuleConstants.NODE_PROTOCOL_HTTP)) {
-                            if (StringUtils.equals(importApi.getName(), existenceApi.getName()) && StringUtils.equals(importApi.getModuleId(), existenceApi.getModuleId())) {
+                        if (!Strings.CI.equals(importApi.getProtocol(), ModuleConstants.NODE_PROTOCOL_HTTP)) {
+                            if (Strings.CS.equals(importApi.getName(), existenceApi.getName()) && Strings.CS.equals(importApi.getModuleId(), existenceApi.getModuleId())) {
                                 existenceApiList.add(existenceApi);
                             }
                         }
@@ -652,7 +653,7 @@ public class ApiDefinitionImportService {
                         }
                     } else {
                         //判断api是否一样： 同目录下的接口名称
-                        if (StringUtils.equals(importApi.getModuleId(), existenceApi.getModuleId()) && StringUtils.equals(importApi.getName(), existenceApi.getName())) {
+                        if (Strings.CS.equals(importApi.getModuleId(), existenceApi.getModuleId()) && Strings.CS.equals(importApi.getName(), existenceApi.getName())) {
                             isSameApi = true;
                             existenceApi = existenceApiItem;
                             break;
@@ -667,7 +668,7 @@ public class ApiDefinitionImportService {
 
             if (request.isCoverModule()) {
 
-                boolean isSameModule = StringUtils.equals(importApi.getModuleId(), existenceApi.getModuleId());
+                boolean isSameModule = Strings.CS.equals(importApi.getModuleId(), existenceApi.getModuleId());
                 /*
                     开启模块覆盖并覆盖接口，此时有4种情况：
                     接口请求一样，模块一样： 不处理
@@ -682,7 +683,7 @@ public class ApiDefinitionImportService {
                             非http的要进行更新，例如tcp最重要的是请求内容，不更新的话就会导致导入的内容丢失
                             而http判断是否一致主要还是请求里的key，不是value。只要key还不变就没关系
                          */
-                        if (!StringUtils.equalsIgnoreCase(importApi.getProtocol(), "HTTP")) {
+                        if (!Strings.CI.equals(importApi.getProtocol(), "HTTP")) {
                             apiDefinitionPreImportAnalysisResult.getUpdateApiData().add(importApi);
                         } else {
                             //接口请求一样，模块不一样：只更新接口模块信息
@@ -693,7 +694,7 @@ public class ApiDefinitionImportService {
                         this.updateApiDefinitionRequest(importApi, msProtocolTestElement, request.getPlatform());
                         apiDefinitionPreImportAnalysisResult.getUpdateApiData().add(importApi);
                     }
-                } else if (!StringUtils.equalsIgnoreCase(importApi.getProtocol(), "HTTP")) {
+                } else if (!Strings.CI.equals(importApi.getProtocol(), "HTTP")) {
                     /*
                         非http的要进行更新，例如tcp最重要的是请求内容，不更新的话就会导致导入的内容丢失
                         而http判断是否一致主要还是请求里的key，不是value。只要key还不变就没关系
@@ -705,7 +706,7 @@ public class ApiDefinitionImportService {
                     //覆盖接口、不覆盖模块、 接口请求不一样，要更新接口的非模块信息;接口请求一样不处理，
                     this.updateApiDefinitionRequest(importApi, msProtocolTestElement, request.getPlatform());
                     apiDefinitionPreImportAnalysisResult.getUpdateApiData().add(importApi);
-                } else if (!StringUtils.equalsIgnoreCase(importApi.getProtocol(), "HTTP")) {
+                } else if (!Strings.CI.equals(importApi.getProtocol(), "HTTP")) {
                     /*
                         非http的要进行更新，例如tcp最重要的是请求内容，不更新的话就会导致导入的内容丢失
                         而http判断是否一致主要还是请求里的key，不是value。只要key还不变就没关系
@@ -749,10 +750,10 @@ public class ApiDefinitionImportService {
     private void updateApiDefinitionModule(ApiDefinitionDetail importApi, String selectModulePath, Map<String, BaseTreeNode> modulePathMap, String importModuleId, ApiDefinitionPreImportAnalysisResult apiDefinitionPreImportAnalysisResult) {
 
         //        开启同步更改接口模块时，
-        if (StringUtils.isNotBlank(importApi.getModulePath()) && !StringUtils.startsWith(importApi.getModulePath(), "/")) {
+        if (StringUtils.isNotBlank(importApi.getModulePath()) && !Strings.CS.startsWith(importApi.getModulePath(), "/")) {
             importApi.setModulePath("/" + importApi.getModulePath());
         }
-        if (StringUtils.equalsIgnoreCase(importModuleId, ModuleConstants.DEFAULT_NODE_ID) ||
+        if (Strings.CI.equals(importModuleId, ModuleConstants.DEFAULT_NODE_ID) ||
                 (StringUtils.isBlank(importModuleId) && StringUtils.isBlank(importApi.getModulePath()))) {
             //选中的是未规划模块或者没选择模块且接口本身没模块
             importApi.setModuleId(ModuleConstants.DEFAULT_NODE_ID);
@@ -764,8 +765,8 @@ public class ApiDefinitionImportService {
             }
             // 指定了导入模块： 以当前模块为基准进行操作
             String finalModulePath = (StringUtils.isBlank(selectModulePath) ? StringUtils.EMPTY : selectModulePath)
-                    + "/" + ((StringUtils.startsWith(importApi.getModulePath(), "/") ? StringUtils.substring(importApi.getModulePath(), 1) : importApi.getModulePath()));
-            if (StringUtils.endsWith(finalModulePath, "/")) {
+                    + "/" + ((Strings.CS.startsWith(importApi.getModulePath(), "/") ? StringUtils.substring(importApi.getModulePath(), 1) : importApi.getModulePath()));
+            if (Strings.CS.endsWith(finalModulePath, "/")) {
                 finalModulePath = StringUtils.substring(finalModulePath, 0, finalModulePath.length() - 1);
             }
             importApi.setModulePath(finalModulePath);
@@ -777,7 +778,7 @@ public class ApiDefinitionImportService {
     }
 
     private void updateApiDefinitionRequest(ApiDefinitionDetail importApi, AbstractMsProtocolTestElement existenceMsHTTPElement, String platform) {
-        if (StringUtils.equals(platform, ApiImportPlatform.Swagger3.name()) && existenceMsHTTPElement != null) {
+        if (Strings.CS.equals(platform, ApiImportPlatform.Swagger3.name()) && existenceMsHTTPElement != null) {
             //swagger如果接口已存在，并且要覆盖， 那么是不能覆盖原来接口的前后置数据的（因为swagger文件里没有）
             importApi.getRequest().setChildren(existenceMsHTTPElement.getChildren());
         }
@@ -921,7 +922,7 @@ public class ApiDefinitionImportService {
         }
 
         if (dbBody != null && importBody != null) {
-            if (!StringUtils.equals(dbBody.getBodyType(), importBody.getBodyType())) {
+            if (!Strings.CS.equals(dbBody.getBodyType(), importBody.getBodyType())) {
                 return false;
             }
 
@@ -944,7 +945,7 @@ public class ApiDefinitionImportService {
         if (xmlBody == null && importXmlBody == null) {
             return true;
         }
-        return xmlBody != null && importXmlBody != null && StringUtils.equals(xmlBody.getValue(), importXmlBody.getValue());
+        return xmlBody != null && importXmlBody != null && Strings.CS.equals(xmlBody.getValue(), importXmlBody.getValue());
 
     }
 
@@ -988,7 +989,7 @@ public class ApiDefinitionImportService {
         if (dbRawBody == null && importRawBody == null) {
             return true;
         }
-        return dbRawBody != null && importRawBody != null && StringUtils.equals(dbRawBody.getValue(), importRawBody.getValue());
+        return dbRawBody != null && importRawBody != null && Strings.CS.equals(dbRawBody.getValue(), importRawBody.getValue());
     }
 
     private boolean jsonBodyAreSame(JsonBody dbJsonBody, JsonBody importJsonBody) {
@@ -997,7 +998,7 @@ public class ApiDefinitionImportService {
         }
 
         if (dbJsonBody != null && importJsonBody != null) {
-            if (!StringUtils.equals(dbJsonBody.getJsonValue(), importJsonBody.getJsonValue())) {
+            if (!Strings.CS.equals(dbJsonBody.getJsonValue(), importJsonBody.getJsonValue())) {
                 return false;
             }
 
@@ -1036,10 +1037,10 @@ public class ApiDefinitionImportService {
         if (jsonSchema == null && importJsonSchema == null) {
             return true;
         }
-        if (jsonSchema != null && !StringUtils.equals(jsonSchema.getType(), importJsonSchema.getType())) {
+        if (jsonSchema != null && !Strings.CS.equals(jsonSchema.getType(), importJsonSchema.getType())) {
             return false;
         }
-        if (jsonSchema != null && StringUtils.equals(jsonSchema.getType(), PropertyConstant.OBJECT)) {
+        if (jsonSchema != null && Strings.CS.equals(jsonSchema.getType(), PropertyConstant.OBJECT)) {
             Map<String, JsonSchemaItem> properties = jsonSchema.getProperties();
             Map<String, JsonSchemaItem> importProperties = importJsonSchema.getProperties();
             if (MapUtils.isNotEmpty(properties) || MapUtils.isNotEmpty(importProperties)) {
@@ -1059,7 +1060,7 @@ public class ApiDefinitionImportService {
                 }
             }
         }
-        if (jsonSchema != null && StringUtils.equals(jsonSchema.getType(), PropertyConstant.ARRAY)) {
+        if (jsonSchema != null && Strings.CS.equals(jsonSchema.getType(), PropertyConstant.ARRAY)) {
             List<JsonSchemaItem> jsonSchemaItems = jsonSchema.getItems();
             List<JsonSchemaItem> importJsonSchemaItems = importJsonSchema.getItems();
             if (jsonSchemaItems != null && importJsonSchemaItems != null) {
@@ -1118,7 +1119,7 @@ public class ApiDefinitionImportService {
             lastSize = traverseList.size();
             List<BaseTreeNode> notMatchedList = new ArrayList<>();
             for (BaseTreeNode treeNode : traverseList) {
-                if (!baseTreeNodeMap.containsKey(treeNode.getParentId()) && !StringUtils.equalsIgnoreCase(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+                if (!baseTreeNodeMap.containsKey(treeNode.getParentId()) && !Strings.CI.equals(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
                     notMatchedList.add(treeNode);
                     continue;
                 }

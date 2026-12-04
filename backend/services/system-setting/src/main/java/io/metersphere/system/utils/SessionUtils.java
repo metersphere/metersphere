@@ -11,6 +11,7 @@ import io.metersphere.system.dto.sdk.SessionUser;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.session.Session;
 import org.apache.shiro.subject.Subject;
@@ -138,7 +139,7 @@ public class SessionUtils {
         Map<String, UserRole> role = new HashMap<>();
         SessionUser user = Objects.requireNonNull(SessionUtils.getUser());
         user.getUserRoleRelations().forEach(ug -> user.getUserRolePermissions().forEach(gp -> {
-            if (StringUtils.equalsIgnoreCase(gp.getUserRole().getId(), ug.getRoleId())) {
+            if (Strings.CI.equals(gp.getUserRole().getId(), ug.getRoleId())) {
                 userRolePermissions.put(ug.getId(), gp.getUserRolePermissions());
                 role.put(ug.getId(), gp.getUserRole());
             }
@@ -146,7 +147,7 @@ public class SessionUtils {
 
         long count = user.getUserRoles()
                 .stream()
-                .filter(g -> StringUtils.equalsIgnoreCase(g.getId(), InternalUserRole.ADMIN.getValue()))
+                .filter(g -> Strings.CI.equals(g.getId(), InternalUserRole.ADMIN.getValue()))
                 .count();
 
         if (count > 0) {
@@ -170,8 +171,8 @@ public class SessionUtils {
 
     public static Set<String> getSystemPermissions(Map<String, List<UserRolePermission>> userRolePermissions, Map<String, UserRole> role, SessionUser user) {
         return user.getUserRoleRelations().stream()
-                .filter(ug -> role.get(ug.getId()) != null && StringUtils.equalsIgnoreCase(role.get(ug.getId()).getType(), UserRoleType.SYSTEM.name()))
-                .filter(ug -> StringUtils.equalsIgnoreCase(ug.getSourceId(), UserRoleScope.SYSTEM))
+                .filter(ug -> role.get(ug.getId()) != null && Strings.CI.equals(role.get(ug.getId()).getType(), UserRoleType.SYSTEM.name()))
+                .filter(ug -> Strings.CI.equals(ug.getSourceId(), UserRoleScope.SYSTEM))
                 .flatMap(ug -> userRolePermissions.get(ug.getId()).stream())
                 .map(UserRolePermission::getPermissionId)
                 .collect(Collectors.toSet());
@@ -179,8 +180,8 @@ public class SessionUtils {
 
     public static Set<String> getCurrentOrganizationPermissions(Map<String, List<UserRolePermission>> userRolePermissions, String organizationId, Map<String, UserRole> role, SessionUser user) {
         return user.getUserRoleRelations().stream()
-                .filter(ug -> role.get(ug.getId()) != null && StringUtils.equalsIgnoreCase(role.get(ug.getId()).getType(), UserRoleType.ORGANIZATION.name()))
-                .filter(ug -> StringUtils.equalsIgnoreCase(ug.getSourceId(), organizationId))
+                .filter(ug -> role.get(ug.getId()) != null && Strings.CI.equals(role.get(ug.getId()).getType(), UserRoleType.ORGANIZATION.name()))
+                .filter(ug -> Strings.CI.equals(ug.getSourceId(), organizationId))
                 .flatMap(ug -> userRolePermissions.get(ug.getId()).stream())
                 .map(UserRolePermission::getPermissionId)
                 .collect(Collectors.toSet());
@@ -188,8 +189,8 @@ public class SessionUtils {
 
     public static Set<String> getCurrentProjectPermissions(Map<String, List<UserRolePermission>> userRolePermissions, String projectId, Map<String, UserRole> role, SessionUser user) {
         return user.getUserRoleRelations().stream()
-                .filter(ug -> role.get(ug.getId()) != null && StringUtils.equalsIgnoreCase(role.get(ug.getId()).getType(), UserRoleType.PROJECT.name()))
-                .filter(ug -> StringUtils.equalsIgnoreCase(ug.getSourceId(), projectId))
+                .filter(ug -> role.get(ug.getId()) != null && Strings.CI.equals(role.get(ug.getId()).getType(), UserRoleType.PROJECT.name()))
+                .filter(ug -> Strings.CI.equals(ug.getSourceId(), projectId))
                 .flatMap(ug -> userRolePermissions.get(ug.getId()).stream())
                 .map(UserRolePermission::getPermissionId)
                 .collect(Collectors.toSet());

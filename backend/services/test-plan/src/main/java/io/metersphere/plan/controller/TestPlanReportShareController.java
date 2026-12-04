@@ -33,6 +33,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -113,7 +114,7 @@ public class TestPlanReportShareController {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(request.getShareId());
         testPlanReportShareService.validateExpired(shareInfo);
         String sort = request.getSortString();
-        sort = StringUtils.replace(sort, "request_time", "request_duration");
+        sort = Strings.CS.replace(sort, "request_time", "request_duration");
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(),
                 StringUtils.isNotBlank(sort) ? sort : "tprfc.pos desc");
         if (!request.getStartPager()) {
@@ -133,7 +134,7 @@ public class TestPlanReportShareController {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(request.getShareId());
         testPlanReportShareService.validateExpired(shareInfo);
         String sort = request.getSortString();
-        sort = StringUtils.replace(sort, "request_time", "request_duration");
+        sort = Strings.CS.replace(sort, "request_time", "request_duration");
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(),
                 StringUtils.isNotBlank(sort) ? sort : "tprac.pos desc");
         if (!request.getStartPager()) {
@@ -153,7 +154,7 @@ public class TestPlanReportShareController {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(request.getShareId());
         testPlanReportShareService.validateExpired(shareInfo);
         String sort = request.getSortString();
-        sort = StringUtils.replace(sort, "request_time", "request_duration");
+        sort = Strings.CS.replace(sort, "request_time", "request_duration");
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(),
                 StringUtils.isNotBlank(sort) ? sort : "tpras.pos desc");
         if (!request.getStartPager()) {

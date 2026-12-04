@@ -34,6 +34,7 @@ import io.metersphere.system.utils.ServiceUtils;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.pf4j.PluginWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -85,7 +86,7 @@ public class ApiTestService {
         // 获取组织下有权限的接口插件
         List<PluginWrapper> pluginWrappers = apiPluginService.getOrgApiPluginWrappers(request.getOrgId());
         PluginWrapper pluginWrapper = pluginWrappers.stream()
-                .filter(item -> StringUtils.equals(item.getPluginId(), request.getPluginId()))
+                .filter(item -> Strings.CS.equals(item.getPluginId(), request.getPluginId()))
                 .findFirst()
                 .orElse(null);
         if (pluginWrapper == null || !(pluginWrapper.getPlugin() instanceof AbstractApiPlugin)) {

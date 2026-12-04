@@ -20,6 +20,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -202,7 +203,7 @@ public class FileAssociationService {
         FileMetadata newFileMetadata = this.getNewVersionFileMetadata(fileAssociation.getFileId());
         // 通知其他服务更新引用的文件
         fileAssociationUpdateServiceInvoker.handleUpgrade(fileAssociation, newFileMetadata);
-        if(StringUtils.equals(newFileMetadata.getId(),fileAssociation.getFileId())){
+        if(Strings.CS.equals(newFileMetadata.getId(),fileAssociation.getFileId())){
             return fileAssociation.getFileId();
         } else {
             fileAssociation.setFileId(newFileMetadata.getId());

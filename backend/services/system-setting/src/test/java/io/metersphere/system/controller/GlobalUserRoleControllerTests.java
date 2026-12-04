@@ -23,7 +23,7 @@ import io.metersphere.system.uid.IDGenerator;
 import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -162,7 +162,7 @@ class GlobalUserRoleControllerTests extends BaseTest {
         List<UserRole> userRoles = getResultDataArray(mvcResult, UserRole.class);
 
         // 校验是否是全局用户组
-        userRoles.forEach(item -> Assertions.assertTrue(StringUtils.equalsIgnoreCase(item.getScopeId(), UserRoleScope.GLOBAL)));
+        userRoles.forEach(item -> Assertions.assertTrue(Strings.CI.equals(item.getScopeId(), UserRoleScope.GLOBAL)));
 
         // 校验是否包含全部的内置用户组
         List<String> userRoleIds = userRoles.stream().map(UserRole::getId).toList();
@@ -315,7 +315,7 @@ class GlobalUserRoleControllerTests extends BaseTest {
         example.createCriteria().andUserIdEqualTo(userRoleRelation.getUserId());
         List<UserRoleRelation> userRoleRelations = userRoleRelationMapper.selectByExample(example);
         Assertions.assertTrue(userRoleRelations.size() == 1);
-        Assertions.assertTrue(StringUtils.equalsIgnoreCase(userRoleRelations.getFirst().getRoleId(), MEMBER.getValue()));
+        Assertions.assertTrue(Strings.CI.equals(userRoleRelations.getFirst().getRoleId(), MEMBER.getValue()));
         clearOneLimitTest(userRoleRelation.getUserId());
 
         // 删除没有关联用户的用户组

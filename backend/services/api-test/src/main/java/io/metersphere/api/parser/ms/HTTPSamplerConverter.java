@@ -13,6 +13,7 @@ import io.metersphere.sdk.util.BeanUtils;
 import io.metersphere.sdk.util.LogUtils;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.jmeter.protocol.http.control.HeaderManager;
 import org.apache.jmeter.protocol.http.sampler.HTTPSamplerProxy;
 import org.apache.jmeter.protocol.http.util.HTTPArgument;
@@ -99,7 +100,7 @@ public class HTTPSamplerConverter extends AbstractMsElementConverter<HTTPSampler
                     boolean jsonType = false;
                     if (CollectionUtils.isNotEmpty(headers)) {
                         for (MsHeader header : headers) {
-                            if (StringUtils.equals(header.getKey(), "Content-Type") && StringUtils.equals(header.getValue(), "application/json")) {
+                            if (Strings.CS.equals(header.getKey(), "Content-Type") && Strings.CS.equals(header.getValue(), "application/json")) {
                                 samplerProxy.getBody().setBodyType(Body.BodyType.JSON.name());
                                 jsonType = true;
                                 break;
@@ -112,7 +113,7 @@ public class HTTPSamplerConverter extends AbstractMsElementConverter<HTTPSampler
                     source.getArguments().getArgumentsAsMap().forEach((k, v) -> samplerProxy.getBody().setRawBody(new RawBody() {{
                         this.setValue(v);
                     }}));
-                } else if (StringUtils.isNotEmpty(bodyType) || (StringUtils.equalsAnyIgnoreCase(source.getMethod(), "POST", "PUT") && !source.getArguments().getArgumentsAsMap().isEmpty())) {
+                } else if (StringUtils.isNotEmpty(bodyType) || (Strings.CI.equalsAny(source.getMethod(), "POST", "PUT") && !source.getArguments().getArgumentsAsMap().isEmpty())) {
                     samplerProxy.getBody().setBodyType(Body.BodyType.WWW_FORM.name());
                     List<WWWFormKV> keyValues = new LinkedList<>();
                     source.getArguments().getArguments().forEach(params -> {

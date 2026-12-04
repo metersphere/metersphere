@@ -18,6 +18,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -114,7 +115,7 @@ public class TestPlanStatisticsService {
 		for (TestPlan testPlan : paramTestPlanList) {
 			List<TestPlan> children = new ArrayList<>();
 			for (TestPlan child : childrenTestPlan) {
-				if (StringUtils.equalsIgnoreCase(child.getGroupId(), testPlan.getId())) {
+				if (Strings.CI.equals(child.getGroupId(), testPlan.getId())) {
 					children.add(child);
 				}
 			}
@@ -159,7 +160,7 @@ public class TestPlanStatisticsService {
 				rootResponse.calculateCaseTotal();
 				rootResponse.calculatePassRate();
 				rootResponse.calculateExecuteRate();
-				if (!StringUtils.equalsIgnoreCase(rootResponse.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
+				if (!Strings.CI.equals(rootResponse.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
 					rootResponse.setStatus(testPlanBaseUtilsService.calculateStatusByChildren(childStatus));
 				}
 				if (!hasNotPassedChild.get()) {

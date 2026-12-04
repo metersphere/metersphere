@@ -10,7 +10,7 @@ import io.metersphere.api.utils.ApiDataUtils;
 import io.metersphere.plugin.api.spi.AbstractMsTestElement;
 import io.metersphere.sdk.constants.ModuleConstants;
 import io.metersphere.sdk.util.Translator;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.List;
 import java.util.Map;
@@ -42,7 +42,7 @@ public class MetersphereExportParser {
             detail.setDescription(blob.getDescription());
 
             String moduleName;
-            if (StringUtils.equals(blob.getModuleId(), ModuleConstants.DEFAULT_NODE_ID)) {
+            if (Strings.CS.equals(blob.getModuleId(), ModuleConstants.DEFAULT_NODE_ID)) {
                 moduleName = Translator.get("api_unplanned_request");
             } else {
                 moduleName = moduleMap.get(blob.getModuleId());

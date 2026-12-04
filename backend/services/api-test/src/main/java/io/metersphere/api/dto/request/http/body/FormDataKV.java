@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.metersphere.api.dto.ApiFile;
 import jakarta.validation.Valid;
 import lombok.Data;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.List;
 
@@ -30,6 +30,6 @@ public class FormDataKV extends WWWFormKV {
 
     @JsonIgnore
     public boolean isFile() {
-        return StringUtils.equalsIgnoreCase(getParamType(), BodyParamType.FILE.getValue());
+        return Strings.CI.equals(getParamType(), BodyParamType.FILE.getValue());
     }
 }

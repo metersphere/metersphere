@@ -36,6 +36,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -162,7 +163,7 @@ public class FunctionalCaseMinderService {
             rootData.setCaseId(functionalCaseMindDTO.getCaseId());
             rootData.setPriority(StringUtils.isNotBlank(priorityMap.get(functionalCaseMindDTO.getCaseId())) ? Integer.parseInt(priorityMap.get(functionalCaseMindDTO.getCaseId()).substring(1)) + 1 : 1);
             rootData.setStatus(functionalCaseMindDTO.getReviewStatus());
-            if (StringUtils.equalsIgnoreCase(sourceType, "FUNCTIONAL")) {
+            if (Strings.CI.equals(sourceType, "FUNCTIONAL")) {
                 rootData.setResource(List.of(Translator.get("minder_extra_node.case")));
             }
             List<FunctionalMinderTreeDTO> children = buildChildren(functionalCaseMindDTO, sourceType);
@@ -182,7 +183,7 @@ public class FunctionalCaseMinderService {
             }
         }
 
-        if (StringUtils.equalsIgnoreCase(functionalCaseMindDTO.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.TEXT.name()) && functionalCaseMindDTO.getTextDescription() != null) {
+        if (Strings.CI.equals(functionalCaseMindDTO.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.TEXT.name()) && functionalCaseMindDTO.getTextDescription() != null) {
             String textDescription = new String(functionalCaseMindDTO.getTextDescription(), StandardCharsets.UTF_8);
             FunctionalMinderTreeDTO stepFunctionalMinderTreeDTO = getFunctionalMinderTreeDTO(textDescription, Translator.get("minder_extra_node.text_description"), 1L);
             String expectedResultText = "";
@@ -200,11 +201,11 @@ public class FunctionalCaseMinderService {
         }
 
         int i = 1;
-        if (StringUtils.equalsIgnoreCase(functionalCaseMindDTO.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.STEP.name()) && functionalCaseMindDTO.getSteps() != null) {
+        if (Strings.CI.equals(functionalCaseMindDTO.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.STEP.name()) && functionalCaseMindDTO.getSteps() != null) {
             String stepText = new String(functionalCaseMindDTO.getSteps(), StandardCharsets.UTF_8);
             if (StringUtils.isNotBlank(stepText)) {
                 List<FunctionalCaseStepDTO> functionalCaseStepDTOS = JSON.parseArray(stepText, FunctionalCaseStepDTO.class);
-                if (StringUtils.equalsIgnoreCase(sourceType, "TEST_PLAN")) {
+                if (Strings.CI.equals(sourceType, "TEST_PLAN")) {
                     compareStep(functionalCaseMindDTO.getExecuteSteps(), functionalCaseStepDTOS);
                 }
                 for (FunctionalCaseStepDTO functionalCaseStepDTO : functionalCaseStepDTOS) {
@@ -220,7 +221,7 @@ public class FunctionalCaseMinderService {
                     } else {
                         expectedResultFunctionalMinderTreeDTO = getFunctionalMinderTreeDTO(result, Translator.get("minder_extra_node.steps_expected_result"), Long.valueOf(functionalCaseStepDTO.getNum()));
                     }
-                    if (StringUtils.equalsIgnoreCase(sourceType, "TEST_PLAN")) {
+                    if (Strings.CI.equals(sourceType, "TEST_PLAN")) {
                         Map<String, String> statusMap = new HashMap<>();
                         statusMap.put(ResultStatus.SUCCESS.name(), Translator.get("case.minder.status.success"));
                         statusMap.put(ResultStatus.ERROR.name(), Translator.get("case.minder.status.error"));
@@ -257,7 +258,7 @@ public class FunctionalCaseMinderService {
             }
         }
 
-        if (StringUtils.equalsIgnoreCase(sourceType, "TEST_PLAN")) {
+        if (Strings.CI.equals(sourceType, "TEST_PLAN")) {
             String contentText = StringUtils.EMPTY;
             if (functionalCaseMindDTO.getContent() != null) {
                 contentText = new String(functionalCaseMindDTO.getContent(), StandardCharsets.UTF_8);
@@ -553,11 +554,11 @@ public class FunctionalCaseMinderService {
         T currentNode = null;
         sources = sources.stream().sorted(Comparator.comparing(posExtractor)).collect(Collectors.toList());
         for (int i = 0; i < sources.size(); i++) {
-            if (StringUtils.equalsIgnoreCase(targetId, idExtractor.apply(sources.get(i)))) {
+            if (Strings.CI.equals(targetId, idExtractor.apply(sources.get(i)))) {
                 targetIndex = i;
                 findTarget = true;
             }
-            if (StringUtils.equalsIgnoreCase(moveId, idExtractor.apply(sources.get(i)))) {
+            if (Strings.CI.equals(moveId, idExtractor.apply(sources.get(i)))) {
                 nodeIndex = i;
                 findNode = true;
                 currentNode = sources.get(i);
@@ -574,7 +575,7 @@ public class FunctionalCaseMinderService {
             beforeNode = new ArrayList<>();
             afterNode = sources;
         } else {
-            if (StringUtils.equals(moveMode, MoveTypeEnum.AFTER.name())) {
+            if (Strings.CS.equals(moveMode, MoveTypeEnum.AFTER.name())) {
                 if (targetIndex > sources.size()) {
                     beforeNode = sources;
                     afterNode = new ArrayList<>();
@@ -743,10 +744,10 @@ public class FunctionalCaseMinderService {
         Map<String, Object> defaultValueMap = new HashMap<>();
         String priorityFieldId = null;
         for (TemplateCustomFieldDTO field : customFields) {
-            if (StringUtils.equalsIgnoreCase(field.getFieldName(), Translator.get("custom_field.functional_priority"))) {
+            if (Strings.CI.equals(field.getFieldName(), Translator.get("custom_field.functional_priority"))) {
                 priorityFieldId = field.getFieldId();
             }
-            if (field.getDefaultValue() != null && !StringUtils.equalsIgnoreCase(field.getFieldName(), Translator.get("custom_field.functional_priority"))) {
+            if (field.getDefaultValue() != null && !Strings.CI.equals(field.getFieldName(), Translator.get("custom_field.functional_priority"))) {
                 defaultValueMap.put(field.getFieldId(), field.getDefaultValue());
             }
         }
@@ -864,10 +865,10 @@ public class FunctionalCaseMinderService {
                 Map<String, List<FunctionalCaseModule>> parentIdInDBMap = getParentIdInDBMap(addList, request.getProjectId());
                 for (FunctionalCaseModuleEditRequest functionalCaseModuleEditRequest : addList) {
                     //加限制
-                    if (StringUtils.equalsIgnoreCase(functionalCaseModuleEditRequest.getParentId(), "root")) {
+                    if (Strings.CI.equals(functionalCaseModuleEditRequest.getParentId(), "root")) {
                         throw new MSException(Translator.get("functional_case.module.default.name.add_error"));
                     }
-                    if (StringUtils.equalsIgnoreCase(functionalCaseModuleEditRequest.getName(), Translator.get("functional_case.module.default.name")) && StringUtils.equalsIgnoreCase(functionalCaseModuleEditRequest.getParentId(), "NONE")) {
+                    if (Strings.CI.equals(functionalCaseModuleEditRequest.getName(), Translator.get("functional_case.module.default.name")) && Strings.CI.equals(functionalCaseModuleEditRequest.getParentId(), "NONE")) {
                         throw new MSException(Translator.get("node.name.repeat"));
                     }
                     FunctionalCaseModule functionalCaseModule = buildModule(request, userId, functionalCaseModuleEditRequest);
@@ -891,7 +892,7 @@ public class FunctionalCaseMinderService {
                 Map<String, List<FunctionalCaseModule>> parentIdInDBMap = getParentIdInDBMap(updateList, request.getProjectId());
                 for (FunctionalCaseModuleEditRequest functionalCaseModuleEditRequest : updateList) {
                     //加限制
-                    if (StringUtils.equalsIgnoreCase(functionalCaseModuleEditRequest.getParentId(), "root")) {
+                    if (Strings.CI.equals(functionalCaseModuleEditRequest.getParentId(), "root")) {
                         throw new MSException(Translator.get("functional_case.module.default.name.add_error"));
                     }
                     FunctionalCaseModule updateModule = updateModule(userId, functionalCaseModuleEditRequest);
@@ -940,8 +941,8 @@ public class FunctionalCaseMinderService {
             parentIdMap.put(module.getParentId(), modules);
             return;
         }
-        if (StringUtils.equalsIgnoreCase(type, OperationLogType.ADD.toString())) {
-            List<FunctionalCaseModule> sameNameList = functionalCaseModules.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getName(), module.getName())).toList();
+        if (Strings.CI.equals(type, OperationLogType.ADD.toString())) {
+            List<FunctionalCaseModule> sameNameList = functionalCaseModules.stream().filter(t -> Strings.CI.equals(t.getName(), module.getName())).toList();
             if (CollectionUtils.isNotEmpty(sameNameList)) {
                 throw new MSException(Translator.get("node.name.repeat"));
             } else {
@@ -949,7 +950,7 @@ public class FunctionalCaseMinderService {
                 parentIdMap.put(module.getParentId(), functionalCaseModules);
             }
         } else {
-            List<FunctionalCaseModule> sameNameList = functionalCaseModules.stream().filter(t -> StringUtils.equalsIgnoreCase(t.getName(), module.getName()) && !StringUtils.equalsIgnoreCase(t.getId(), module.getId())).toList();
+            List<FunctionalCaseModule> sameNameList = functionalCaseModules.stream().filter(t -> Strings.CI.equals(t.getName(), module.getName()) && !Strings.CI.equals(t.getId(), module.getId())).toList();
             if (CollectionUtils.isNotEmpty(sameNameList)) {
                 throw new MSException(Translator.get("node.name.repeat"));
             } else {
@@ -1146,7 +1147,7 @@ public class FunctionalCaseMinderService {
         List<String> list = customFields.stream().map(CaseCustomFieldDTO::getFieldId).toList();
         List<CaseCustomFieldDTO> defaultCustomFieldDTOs = new ArrayList<>();
         defaultValueMap.forEach((k, v) -> {
-            if (!list.contains(k) && !StringUtils.equalsIgnoreCase(k, "priorityFieldId")) {
+            if (!list.contains(k) && !Strings.CI.equals(k, "priorityFieldId")) {
                 CaseCustomFieldDTO customFieldDTO = new CaseCustomFieldDTO();
                 customFieldDTO.setFieldId(k);
                 customFieldDTO.setValue(v.toString());
@@ -1155,7 +1156,7 @@ public class FunctionalCaseMinderService {
         });
         List<CaseCustomFieldDTO> customFieldDTOs = new ArrayList<>();
         customFields.forEach(t -> {
-            if (!StringUtils.equalsIgnoreCase(t.getFieldId(), defaultValueMap.get("priorityFieldId").toString())) {
+            if (!Strings.CI.equals(t.getFieldId(), defaultValueMap.get("priorityFieldId").toString())) {
                 CaseCustomFieldDTO customFieldDTO = new CaseCustomFieldDTO();
                 customFieldDTO.setFieldId(t.getFieldId());
                 customFieldDTO.setValue(t.getValue());
@@ -1321,7 +1322,7 @@ public class FunctionalCaseMinderService {
             lastSize = traverseList.size();
             List<BaseTreeNode> notMatchedList = new ArrayList<>();
             for (BaseTreeNode treeNode : traverseList) {
-                if (!baseTreeNodeMap.containsKey(treeNode.getParentId()) && !StringUtils.equalsIgnoreCase(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+                if (!baseTreeNodeMap.containsKey(treeNode.getParentId()) && !Strings.CI.equals(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
                     notMatchedList.add(treeNode);
                     continue;
                 }
@@ -1329,7 +1330,7 @@ public class FunctionalCaseMinderService {
                 node.genModulePath(baseTreeNodeMap.get(treeNode.getParentId()));
                 baseTreeNodeMap.put(treeNode.getId(), node);
 
-                if (StringUtils.equalsIgnoreCase(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+                if (Strings.CI.equals(treeNode.getParentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
                     baseTreeNodeList.add(node);
                 } else if (baseTreeNodeMap.containsKey(treeNode.getParentId())) {
                     baseTreeNodeMap.get(treeNode.getParentId()).addChild(node);
@@ -1349,7 +1350,7 @@ public class FunctionalCaseMinderService {
 
     private static void getFilterList(String moduleId, List<BaseTreeNode> baseTreeNodeList, List<BaseTreeNode> filterList) {
         for (BaseTreeNode baseTreeNode : baseTreeNodeList) {
-            if (StringUtils.equalsIgnoreCase(baseTreeNode.getId(), moduleId)) {
+            if (Strings.CI.equals(baseTreeNode.getId(), moduleId)) {
                 filterList.add(baseTreeNode);
                 break;
             } else {
@@ -1378,7 +1379,7 @@ public class FunctionalCaseMinderService {
 
     private static void setHistoryInfo(FunctionalCaseStepDTO newCaseStep, Map<String, FunctionalCaseStepDTO> historyStepMap) {
         FunctionalCaseStepDTO historyStep = historyStepMap.get(newCaseStep.getId());
-        if (historyStep != null && StringUtils.equals(historyStep.getDesc(), newCaseStep.getDesc()) && StringUtils.equals(historyStep.getResult(), newCaseStep.getResult())) {
+        if (historyStep != null && Strings.CS.equals(historyStep.getDesc(), newCaseStep.getDesc()) && Strings.CS.equals(historyStep.getResult(), newCaseStep.getResult())) {
             newCaseStep.setExecuteResult(historyStep.getExecuteResult());
             newCaseStep.setActualResult(historyStep.getActualResult());
         }

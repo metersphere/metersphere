@@ -17,6 +17,7 @@ import jakarta.validation.constraints.NotEmpty;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -69,7 +70,7 @@ public class GlobalUserRoleService extends BaseUserRoleService {
      */
     @Override
     public void checkGlobalUserRole(UserRole userRole) {
-        if (!StringUtils.equals(userRole.getScopeId(), UserRoleScope.GLOBAL)) {
+        if (!Strings.CS.equals(userRole.getScopeId(), UserRoleScope.GLOBAL)) {
             throw new MSException(GLOBAL_USER_ROLE_PERMISSION);
         }
     }
@@ -78,7 +79,7 @@ public class GlobalUserRoleService extends BaseUserRoleService {
      * 校验用户是否是系统用户组
      */
     public void checkSystemUserGroup(UserRole userRole) {
-        if (!StringUtils.equalsIgnoreCase(userRole.getType(), UserRoleType.SYSTEM.name())) {
+        if (!Strings.CI.equals(userRole.getType(), UserRoleType.SYSTEM.name())) {
             throw new MSException(GLOBAL_USER_ROLE_RELATION_SYSTEM_PERMISSION);
         }
     }
@@ -142,8 +143,8 @@ public class GlobalUserRoleService extends BaseUserRoleService {
             UserSelectOption userRoleOption = new UserSelectOption();
             userRoleOption.setId(userRole.getId());
             userRoleOption.setName(userRole.getName());
-            userRoleOption.setSelected(StringUtils.equals(userRole.getId(), MEMBER.getValue()));
-            userRoleOption.setCloseable(!StringUtils.equals(userRole.getId(), MEMBER.getValue()));
+            userRoleOption.setSelected(Strings.CS.equals(userRole.getId(), MEMBER.getValue()));
+            userRoleOption.setCloseable(!Strings.CS.equals(userRole.getId(), MEMBER.getValue()));
             returnList.add(userRoleOption);
         });
         return returnList;

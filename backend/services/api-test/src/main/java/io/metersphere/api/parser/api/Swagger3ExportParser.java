@@ -18,6 +18,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.http.MediaType;
@@ -62,7 +63,7 @@ public class Swagger3ExportParser implements ExportParser<ApiDefinitionExportRes
             SwaggerApiInfo swaggerApiInfo = new SwaggerApiInfo();
             swaggerApiInfo.setSummary(apiDefinition.getName());
             String moduleName = "";
-            if (StringUtils.equals(apiDefinition.getModuleId(), ModuleConstants.DEFAULT_NODE_ID)) {
+            if (Strings.CS.equals(apiDefinition.getModuleId(), ModuleConstants.DEFAULT_NODE_ID)) {
                 moduleName = Translator.get("api_unplanned_request");
             } else {
                 moduleName = moduleMap.get(apiDefinition.getModuleId());
@@ -296,9 +297,9 @@ public class Swagger3ExportParser implements ExportParser<ApiDefinitionExportRes
         JSONObject parsedParam = new JSONObject();
         String type = jsonSchemaObject.optString(PropertyConstant.TYPE);
         if (StringUtils.isNotBlank(type)) {
-            if (StringUtils.equals(type, PropertyConstant.OBJECT)) {
+            if (Strings.CS.equals(type, PropertyConstant.OBJECT)) {
                 parsedParam = jsonSchemaObject;
-            } else if (StringUtils.equals(type, PropertyConstant.ARRAY)) {
+            } else if (Strings.CS.equals(type, PropertyConstant.ARRAY)) {
                 JSONArray items = jsonSchemaObject.optJSONArray(PropertyConstant.ITEMS);
                 JSONObject itemProperties = new JSONObject();
                 parsedParam.put(PropertyConstant.TYPE, PropertyConstant.ARRAY);
@@ -322,15 +323,15 @@ public class Swagger3ExportParser implements ExportParser<ApiDefinitionExportRes
                 } else {
                     parsedParam.put(PropertyConstant.ITEMS, new JSONObject());
                 }
-            } else if (StringUtils.equals(type, PropertyConstant.INTEGER)) {
+            } else if (Strings.CS.equals(type, PropertyConstant.INTEGER)) {
                 parsedParam.put(PropertyConstant.TYPE, PropertyConstant.INTEGER);
                 parsedParam.put("format", "int64");
                 setCommonJsonSchemaParam(parsedParam, jsonSchemaObject);
 
-            } else if (StringUtils.equals(type, PropertyConstant.BOOLEAN)) {
+            } else if (Strings.CS.equals(type, PropertyConstant.BOOLEAN)) {
                 parsedParam.put(PropertyConstant.TYPE, PropertyConstant.BOOLEAN);
                 setCommonJsonSchemaParam(parsedParam, jsonSchemaObject);
-            } else if (StringUtils.equals(type, PropertyConstant.NUMBER)) {
+            } else if (Strings.CS.equals(type, PropertyConstant.NUMBER)) {
                 parsedParam.put(PropertyConstant.TYPE, PropertyConstant.NUMBER);
                 setCommonJsonSchemaParam(parsedParam, jsonSchemaObject);
             } else {
@@ -575,7 +576,7 @@ public class Swagger3ExportParser implements ExportParser<ApiDefinitionExportRes
                 property.put(PropertyConstant.PROPERTIES, childProperties.optJSONObject(PropertyConstant.PROPERTIES));
             } else {
                 JSONObject childProperties = buildJsonSchema(obj);
-                if (StringUtils.equalsIgnoreCase(obj.optString(PropertyConstant.PARAM_TYPE), PropertyConstant.ARRAY)) {
+                if (Strings.CI.equals(obj.optString(PropertyConstant.PARAM_TYPE), PropertyConstant.ARRAY)) {
                     if (childProperties.optJSONObject(PropertyConstant.ITEMS) != null) {
                         property.put(PropertyConstant.ITEMS, childProperties.optJSONObject(PropertyConstant.ITEMS));
                     }

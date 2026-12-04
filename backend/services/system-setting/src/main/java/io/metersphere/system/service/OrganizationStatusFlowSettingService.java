@@ -18,6 +18,7 @@ import io.metersphere.system.mapper.BaseProjectMapper;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -103,7 +104,7 @@ public class OrganizationStatusFlowSettingService extends BaseStatusFlowSettingS
      * @param request
      */
     private void handleRefSingleChoice(StatusItem orgStatusItem, StatusDefinitionUpdateRequest request) {
-        if (StringUtils.equals(orgStatusItem.getScene(), TemplateScene.BUG.name())) {
+        if (Strings.CS.equals(orgStatusItem.getScene(), TemplateScene.BUG.name())) {
             BugStatusDefinitionType statusDefinitionType = BugStatusDefinitionType.getStatusDefinitionType(request.getDefinitionId());
             if (!statusDefinitionType.getIsSingleChoice()) {
                 return;

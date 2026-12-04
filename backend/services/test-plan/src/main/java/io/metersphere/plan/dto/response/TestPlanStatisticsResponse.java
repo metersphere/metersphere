@@ -8,7 +8,7 @@ import io.metersphere.system.utils.RateCalculateUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 /**
  * 测试计划统计详情
@@ -76,7 +76,7 @@ public class TestPlanStatisticsResponse {
 	 * 已完成：执行进度100%
 	 */
 	public void calculateStatus() {
-		if (!StringUtils.equalsIgnoreCase(this.status, TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
+		if (!Strings.CI.equals(this.status, TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
 			if (this.successCount == 0 && errorCount == 0 && fakeErrorCount == 0 && blockCount == 0) {
 				this.status = TestPlanConstants.TEST_PLAN_SHOW_STATUS_PREPARED;
 			} else if (this.pendingCount == 0) {

@@ -1,7 +1,7 @@
 package io.metersphere.sdk.constants;
 
 import lombok.Getter;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 @Getter
 public enum CaseType {
@@ -45,7 +45,7 @@ public enum CaseType {
 
     public static CaseType getType(String key) {
         for (CaseType caseType : CaseType.values()) {
-            if (StringUtils.equalsIgnoreCase(caseType.getKey(), key)) {
+            if (Strings.CI.equals(caseType.getKey(), key)) {
                 return caseType;
             }
         }

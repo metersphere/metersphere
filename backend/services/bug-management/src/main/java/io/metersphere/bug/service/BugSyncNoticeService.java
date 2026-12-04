@@ -14,7 +14,7 @@ import io.metersphere.system.notice.sender.impl.InSiteNoticeSender;
 import io.metersphere.system.notice.utils.MessageTemplateUtils;
 import io.metersphere.system.service.NoticeSendService;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -93,9 +93,9 @@ public class BugSyncNoticeService {
      */
     private static void setLanguage(String language) {
         Locale locale = Locale.SIMPLIFIED_CHINESE;
-        if (StringUtils.containsIgnoreCase(language, "US")) {
+        if (Strings.CI.contains(language, "US")) {
             locale = Locale.US;
-        } else if (StringUtils.containsIgnoreCase(language, "TW")){
+        } else if (Strings.CI.contains(language, "TW")){
             locale = Locale.TAIWAN;
         }
         LocaleContextHolder.setLocale(locale);

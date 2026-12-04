@@ -12,7 +12,7 @@ import io.metersphere.system.dto.user.UserExtendDTO;
 import io.metersphere.system.log.constants.OperationLogType;
 import io.metersphere.system.utils.Pager;
 import jakarta.annotation.Resource;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -78,8 +78,8 @@ public class SystemOrganizationControllerTests extends BaseTest {
         Assertions.assertTrue(JSON.parseArray(JSON.toJSONString(pageData.getList())).size() <= organizationRequest.getPageSize());
         // 返回值中取出第一条数据, 并判断是否包含关键字default
         OrganizationDTO organizationDTO = JSON.parseArray(JSON.toJSONString(pageData.getList()), OrganizationDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(organizationDTO.getName(), organizationRequest.getKeyword())
-                || StringUtils.contains(organizationDTO.getId(), organizationRequest.getKeyword()));
+        Assertions.assertTrue(Strings.CS.contains(organizationDTO.getName(), organizationRequest.getKeyword())
+                || Strings.CS.contains(organizationDTO.getId(), organizationRequest.getKeyword()));
 
         // sort不为空
         Map<String, String> sort = new HashMap<>();
@@ -243,9 +243,9 @@ public class SystemOrganizationControllerTests extends BaseTest {
         Assertions.assertTrue(JSON.parseArray(JSON.toJSONString(pageData.getList())).size() <= organizationRequest.getPageSize());
         // 返回值中取出第一条数据, 并判断是否包含关键字admin
         UserExtendDTO userExtendDTO = JSON.parseArray(JSON.toJSONString(pageData.getList()), UserExtendDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(userExtendDTO.getName(), organizationRequest.getKeyword())
-                || StringUtils.contains(userExtendDTO.getEmail(), organizationRequest.getKeyword())
-                || StringUtils.contains(userExtendDTO.getPhone(), organizationRequest.getKeyword()));
+        Assertions.assertTrue(Strings.CS.contains(userExtendDTO.getName(), organizationRequest.getKeyword())
+                || Strings.CS.contains(userExtendDTO.getEmail(), organizationRequest.getKeyword())
+                || Strings.CS.contains(userExtendDTO.getPhone(), organizationRequest.getKeyword()));
 
         // sort不为空
         Map<String, String> sort = new HashMap<>();
@@ -257,7 +257,7 @@ public class SystemOrganizationControllerTests extends BaseTest {
         Pager<?> sortPageData = JSON.parseObject(JSON.toJSONString(sortHolder.getData()), Pager.class);
         // 返回值中取出第一条ID最大的数据, 并判断是否是admin
         UserExtendDTO userExtendDTO1 = JSON.parseArray(JSON.toJSONString(sortPageData.getList()), UserExtendDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(userExtendDTO1.getId(), "admin"));
+        Assertions.assertTrue(Strings.CS.contains(userExtendDTO1.getId(), "admin"));
         // 权限校验
         requestPostPermissionsTest(List.of(PermissionConstants.SYSTEM_ORGANIZATION_PROJECT_READ, PermissionConstants.SYSTEM_USER_READ),
                 ORGANIZATION_LIST_MEMBER, organizationRequest);
@@ -314,9 +314,9 @@ public class SystemOrganizationControllerTests extends BaseTest {
         Assertions.assertTrue(JSON.parseArray(JSON.toJSONString(pageData.getList())).size() <= organizationRequest.getPageSize());
         // 返回值中取出第一条数据, 并判断是否包含关键字admin
         UserExtendDTO userExtendDTO = JSON.parseArray(JSON.toJSONString(pageData.getList()), UserExtendDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(userExtendDTO.getName(), organizationRequest.getKeyword())
-                || StringUtils.contains(userExtendDTO.getEmail(), organizationRequest.getKeyword())
-                || StringUtils.contains(userExtendDTO.getPhone(), organizationRequest.getKeyword()));
+        Assertions.assertTrue(Strings.CS.contains(userExtendDTO.getName(), organizationRequest.getKeyword())
+                || Strings.CS.contains(userExtendDTO.getEmail(), organizationRequest.getKeyword())
+                || Strings.CS.contains(userExtendDTO.getPhone(), organizationRequest.getKeyword()));
         // 权限校验
         organizationMemberRequest.setUserIds(List.of("admin"));
         requestPostPermissionTest(PermissionConstants.SYSTEM_ORGANIZATION_PROJECT_MEMBER_ADD, ORGANIZATION_ADD_MEMBER, organizationMemberRequest);
@@ -351,9 +351,9 @@ public class SystemOrganizationControllerTests extends BaseTest {
         Assertions.assertTrue(JSON.parseArray(JSON.toJSONString(pageData.getList())).size() <= organizationRequest.getPageSize());
         // 返回值中取出第一条数据, 并判断是否包含关键字admin
         UserExtendDTO userExtendDTO = JSON.parseArray(JSON.toJSONString(pageData.getList()), UserExtendDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.contains(userExtendDTO.getName(), organizationRequest.getKeyword())
-                || StringUtils.contains(userExtendDTO.getEmail(), organizationRequest.getKeyword())
-                || StringUtils.contains(userExtendDTO.getPhone(), organizationRequest.getKeyword()));
+        Assertions.assertTrue(Strings.CS.contains(userExtendDTO.getName(), organizationRequest.getKeyword())
+                || Strings.CS.contains(userExtendDTO.getEmail(), organizationRequest.getKeyword())
+                || Strings.CS.contains(userExtendDTO.getPhone(), organizationRequest.getKeyword()));
     }
 
     @Test
@@ -435,7 +435,7 @@ public class SystemOrganizationControllerTests extends BaseTest {
         Pager<?> sortPageData = JSON.parseObject(JSON.toJSONString(sortHolder.getData()), Pager.class);
         // 返回值中取出第一条ID最大的数据, 并判断是否是default-project
         ProjectDTO projectDTO = JSON.parseArray(JSON.toJSONString(sortPageData.getList()), ProjectDTO.class).getFirst();
-        Assertions.assertTrue(StringUtils.equals(projectDTO.getId(), "default-project"));
+        Assertions.assertTrue(Strings.CS.equals(projectDTO.getId(), "default-project"));
 
         // 权限校验
         requestPostPermissionTest(PermissionConstants.SYSTEM_ORGANIZATION_PROJECT_READ, ORGANIZATION_LIST_PROJECT, projectRequest);

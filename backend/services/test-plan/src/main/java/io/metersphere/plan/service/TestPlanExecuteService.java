@@ -26,6 +26,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -90,7 +91,7 @@ public class TestPlanExecuteService {
     public void stopTestPlanRunning(String testPlanReportId) {
         TestPlanReport testPlanReport = testPlanReportMapper.selectByPrimaryKey(testPlanReportId);
         if (testPlanReport == null
-                || StringUtils.equalsAnyIgnoreCase(testPlanReport.getExecStatus(), ExecStatus.COMPLETED.name(), ExecStatus.STOPPED.name())) {
+                || Strings.CI.equalsAny(testPlanReport.getExecStatus(), ExecStatus.COMPLETED.name(), ExecStatus.STOPPED.name())) {
             // 已经执行完成或者已经停止的测试计划，不再操作
             return;
         }
@@ -110,7 +111,7 @@ public class TestPlanExecuteService {
              */
             // 获取下一个要执行的测试计划节点，目的是得到最后一条的queueId
             TestPlanExecutionQueue nextTestPlanQueue = testPlanExecuteSupportService.getNextQueue(testPlanReportId, QUEUE_PREFIX_TEST_PLAN_GROUP_EXECUTE);
-            if (nextTestPlanQueue == null || !StringUtils.equalsIgnoreCase(nextTestPlanQueue.getParentQueueType(), QUEUE_PREFIX_TEST_PLAN_BATCH_EXECUTE)) {
+            if (nextTestPlanQueue == null || !Strings.CI.equals(nextTestPlanQueue.getParentQueueType(), QUEUE_PREFIX_TEST_PLAN_BATCH_EXECUTE)) {
                 return;
             }
 
@@ -118,7 +119,7 @@ public class TestPlanExecuteService {
             testPlanExecuteSupportService.deleteRedisKey(groupExecuteQueueId);
             testPlanItemReport.forEach(item -> {
                 //处理未完成的子报告
-                if (!StringUtils.equalsIgnoreCase(item.getExecStatus(), ExecStatus.COMPLETED.name())) {
+                if (!Strings.CI.equals(item.getExecStatus(), ExecStatus.COMPLETED.name())) {
                     this.deepDeleteTestPlanCaseType(item);
                     //统计子测试计划报告
                     testPlanExecuteSupportService.summaryTestPlanReport(item.getId(), false, true);
@@ -139,7 +140,7 @@ public class TestPlanExecuteService {
              */
             TestPlanExecutionQueue nextTestPlanQueue = testPlanExecuteSupportService.getNextQueue(testPlanReportId, QUEUE_PREFIX_TEST_PLAN_CASE_TYPE);
             testPlanExecuteSupportService.summaryTestPlanReport(testPlanReportId, false, true);
-            if (nextTestPlanQueue == null || !StringUtils.equalsAnyIgnoreCase(nextTestPlanQueue.getParentQueueType(), QUEUE_PREFIX_TEST_PLAN_GROUP_EXECUTE, QUEUE_PREFIX_TEST_PLAN_BATCH_EXECUTE)) {
+            if (nextTestPlanQueue == null || !Strings.CI.equalsAny(nextTestPlanQueue.getParentQueueType(), QUEUE_PREFIX_TEST_PLAN_GROUP_EXECUTE, QUEUE_PREFIX_TEST_PLAN_BATCH_EXECUTE)) {
                 testPlanExecuteSupportService.updateReportStopped(testPlanReportId);
             } else {
                 this.deepDeleteTestPlanCaseType(testPlanReport);
@@ -225,7 +226,7 @@ public class TestPlanExecuteService {
             testPlanExecuteSupportService.setRedisForList(
                     testPlanExecuteSupportService.genQueueKey(queueId, queueType), testPlanExecutionQueues.stream().map(JSON::toJSONString).toList());
             LogUtils.info("测试计划（组）的批量执行start！队列ID[{}] ,队列类型[{}] , 资源ID[{}]", queueId, queueType, JSON.toJSONString(rightfulIds));
-            if (StringUtils.equalsIgnoreCase(request.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
+            if (Strings.CI.equals(request.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
                 //串行
                 TestPlanExecutionQueue nextQueue = testPlanExecuteSupportService.getNextQueue(queueId, queueType);
                 executeTestPlanOrGroup(nextQueue);
@@ -241,7 +242,7 @@ public class TestPlanExecuteService {
     //执行测试计划组
     private String executeTestPlanOrGroup(TestPlanExecutionQueue executionQueue) {
         TestPlan testPlan = testPlanMapper.selectByPrimaryKey(executionQueue.getSourceID());
-        if (testPlan == null || StringUtils.equalsIgnoreCase(testPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
+        if (testPlan == null || Strings.CI.equals(testPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
             throw new MSException("test_plan.error");
         }
 
@@ -250,7 +251,7 @@ public class TestPlanExecuteService {
         genReportRequest.setTriggerMode(executionQueue.getExecutionSource());
         genReportRequest.setTestPlanId(executionQueue.getSourceID());
         genReportRequest.setProjectId(testPlan.getProjectId());
-        if (StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+        if (Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
 
             List<TestPlan> children = testPlanService.selectNotArchivedChildren(testPlan.getId());
             List<String> childPlanIds = children.stream().map(TestPlan::getId).toList();
@@ -298,7 +299,7 @@ public class TestPlanExecuteService {
                 testPlanService.setExecuteConfig(executionQueue.getSourceID(), executionQueue.getPrepareReportId());
                 testPlanExecuteSupportService.setRedisForList(testPlanExecuteSupportService.genQueueKey(queueId, queueType), childrenQueue.stream().map(JSON::toJSONString).toList());
 
-                if (StringUtils.equalsIgnoreCase(executionQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
+                if (Strings.CI.equals(executionQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
                     //串行
                     TestPlanExecutionQueue nextQueue = testPlanExecuteSupportService.getNextQueue(queueId, queueType);
                     testPlanService.setExecuteConfig(nextQueue.getSourceID(), nextQueue.getPrepareReportId());
@@ -334,8 +335,8 @@ public class TestPlanExecuteService {
         execTask.setTaskName(testPlan.getName());
         execTask.setOrganizationId(project.getOrganizationId());
         execTask.setTriggerMode(executionQueue.getExecutionSource());
-        execTask.setParallel(StringUtils.equals(executionQueue.getRunMode(), ApiBatchRunMode.PARALLEL.name()));
-        execTask.setTaskType(StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN) ? ExecTaskType.TEST_PLAN.name() : ExecTaskType.TEST_PLAN_GROUP.name());
+        execTask.setParallel(Strings.CS.equals(executionQueue.getRunMode(), ApiBatchRunMode.PARALLEL.name()));
+        execTask.setTaskType(Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_PLAN) ? ExecTaskType.TEST_PLAN.name() : ExecTaskType.TEST_PLAN_GROUP.name());
         execTask.setResourceId(testPlan.getId());
         baseTaskHubService.insertExecTask(execTask);
 
@@ -361,7 +362,7 @@ public class TestPlanExecuteService {
             testPlanCollectionExample.setOrderByClause("pos asc");
             //过滤掉功能用例的测试集
             List<TestPlanCollection> testPlanCollectionList = testPlanCollectionMapper.selectByExample(testPlanCollectionExample).stream().filter(
-                    testPlanCollection -> !StringUtils.equalsIgnoreCase(testPlanCollection.getType(), CaseType.FUNCTIONAL_CASE.getKey())
+                    testPlanCollection -> !Strings.CI.equals(testPlanCollection.getType(), CaseType.FUNCTIONAL_CASE.getKey())
             ).toList();
 
             int pos = 0;
@@ -397,7 +398,7 @@ public class TestPlanExecuteService {
                 testPlanExecuteSupportService.setRedisForList(testPlanExecuteSupportService.genQueueKey(queueId, queueType), childrenQueue.stream().map(JSON::toJSONString).toList());
 
                 //开始根据测试计划集合执行测试用例
-                if (StringUtils.equalsIgnoreCase(runMode, ApiBatchRunMode.SERIAL.name())) {
+                if (Strings.CI.equals(runMode, ApiBatchRunMode.SERIAL.name())) {
                     //串行
                     TestPlanExecutionQueue nextQueue = testPlanExecuteSupportService.getNextQueue(queueId, queueType);
                     this.executeByTestPlanCollection(nextQueue);
@@ -451,7 +452,7 @@ public class TestPlanExecuteService {
 
     private String doTestPlanOrGroupRerun(TestPlanExecutionQueue executionQueue) {
         TestPlan testPlan = testPlanMapper.selectByPrimaryKey(executionQueue.getSourceID());
-        if (testPlan == null || StringUtils.equalsIgnoreCase(testPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
+        if (testPlan == null || Strings.CI.equals(testPlan.getStatus(), TestPlanConstants.TEST_PLAN_STATUS_ARCHIVED)) {
             throw new MSException("test_plan.error");
         }
 
@@ -459,7 +460,7 @@ public class TestPlanExecuteService {
 
         testPlanReportService.resetRerunReport(prepareReportId);
 
-        if (StringUtils.equalsIgnoreCase(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
+        if (Strings.CI.equals(testPlan.getType(), TestPlanConstants.TEST_PLAN_TYPE_GROUP)) {
             List<TestPlan> children = testPlanService.selectNotArchivedChildren(testPlan.getId());
             long pos = 0;
             List<TestPlanExecutionQueue> childrenQueue = new ArrayList<>();
@@ -498,7 +499,7 @@ public class TestPlanExecuteService {
             } else {
                 testPlanExecuteSupportService.setRedisForList(testPlanExecuteSupportService.genQueueKey(queueId, queueType), childrenQueue.stream().map(JSON::toJSONString).toList());
 
-                if (StringUtils.equalsIgnoreCase(executionQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
+                if (Strings.CI.equals(executionQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
                     //串行
                     TestPlanExecutionQueue nextQueue = testPlanExecuteSupportService.getNextQueue(queueId, queueType);
                     executeTestPlan(nextQueue);
@@ -555,7 +556,7 @@ public class TestPlanExecuteService {
         } else {
             testPlanExecuteSupportService.setRedisForList(
                     testPlanExecuteSupportService.genQueueKey(queueId, queueType), childrenQueue.stream().map(JSON::toJSONString).toList());
-            if (StringUtils.equalsIgnoreCase(runMode, ApiBatchRunMode.SERIAL.name())) {
+            if (Strings.CI.equals(runMode, ApiBatchRunMode.SERIAL.name())) {
                 //串行
                 TestPlanExecutionQueue nextQueue = testPlanExecuteSupportService.getNextQueue(queueId, queueType);
                 this.executeCase(nextQueue);
@@ -584,13 +585,13 @@ public class TestPlanExecuteService {
             TestPlanCollection collection = JSON.parseObject(testPlanExecutionQueue.getTestPlanCollectionJson(), TestPlanCollection.class);
             TestPlanCollection extendedRootCollection = testPlanApiBatchRunBaseService.getExtendedRootCollection(collection);
             String executeMethod = extendedRootCollection == null ? collection.getExecuteMethod() : extendedRootCollection.getExecuteMethod();
-            if (StringUtils.equalsIgnoreCase(collection.getType(), CaseType.API_CASE.getKey())) {
+            if (Strings.CI.equals(collection.getType(), CaseType.API_CASE.getKey())) {
                 if (isParallel(executeMethod)) {
                     execOver = planRunTestPlanApiCaseService.parallelExecute(testPlanExecutionQueue);
                 } else {
                     execOver = planRunTestPlanApiCaseService.serialExecute(testPlanExecutionQueue);
                 }
-            } else if (StringUtils.equalsIgnoreCase(collection.getType(), CaseType.SCENARIO_CASE.getKey())) {
+            } else if (Strings.CI.equals(collection.getType(), CaseType.SCENARIO_CASE.getKey())) {
                 if (isParallel(executeMethod)) {
                     execOver = planRunTestPlanApiScenarioService.parallelExecute(testPlanExecutionQueue);
                 } else {
@@ -609,7 +610,7 @@ public class TestPlanExecuteService {
     }
 
     private boolean isParallel(String executeMethod) {
-        return StringUtils.equals(executeMethod, ApiBatchRunMode.PARALLEL.name());
+        return Strings.CS.equals(executeMethod, ApiBatchRunMode.PARALLEL.name());
     }
 
     //测试集执行完成
@@ -624,7 +625,7 @@ public class TestPlanExecuteService {
         }
         LogUtils.info("获取执行节点完成： 队列ID[{}],队列类型[{},串并行:[{}]执行是否结束[{}],是否是最后一个[{}],当前查出节点的资源ID[{}]]，下一个节点的执行工作准备中...",
                 queueID, queueType, nextQueue.getRunMode(), nextQueue.isExecuteFinish(), nextQueue.isLastOne(), nextQueue.getSourceID());
-        if (StringUtils.equalsIgnoreCase(nextQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
+        if (Strings.CI.equals(nextQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
             //串行时，由于是先拿出节点再判断执行，所以要判断节点的isExecuteFinish
             if (!nextQueue.isExecuteFinish()) {
                 boolean execError = false;
@@ -655,7 +656,7 @@ public class TestPlanExecuteService {
     private void caseTypeExecuteQueueFinish(String queueID, String queueType) {
         LogUtils.info("收到用例类型执行队列的执行完成的信息： 队列ID[{}],队列类型[{}]，下一个节点的执行工作准备中...", queueID, queueType);
         TestPlanExecutionQueue nextQueue = testPlanExecuteSupportService.getNextQueue(queueID, queueType);
-        if (StringUtils.equalsIgnoreCase(nextQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
+        if (Strings.CI.equals(nextQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
             //串行时，由于是先拿出节点再判断执行，所以要判断节点的isExecuteFinish
             if (!nextQueue.isExecuteFinish()) {
                 boolean execError = false;
@@ -695,7 +696,7 @@ public class TestPlanExecuteService {
             return;
         }
 
-        if (StringUtils.equalsIgnoreCase(nextQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
+        if (Strings.CI.equals(nextQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
             if (!nextQueue.isExecuteFinish()) {
                 boolean execError = false;
                 try {
@@ -725,7 +726,7 @@ public class TestPlanExecuteService {
         if (nextQueue == null) {
             return;
         }
-        if (StringUtils.equalsIgnoreCase(nextQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
+        if (Strings.CI.equals(nextQueue.getRunMode(), ApiBatchRunMode.SERIAL.name())) {
             if (!nextQueue.isExecuteFinish()) {
                 boolean execError = false;
                 try {
@@ -749,15 +750,15 @@ public class TestPlanExecuteService {
 
     private void executeNextNode(TestPlanExecutionQueue queue, boolean isStopOnFailure) {
         LogUtils.info("开始执行下一个节点： --- 队列ID[{}],队列类型[{}]，预生成报告ID[{}]", queue.getQueueId(), queue.getQueueType(), queue.getPrepareReportId());
-        if (StringUtils.equalsIgnoreCase(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_BATCH_EXECUTE)) {
+        if (Strings.CI.equals(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_BATCH_EXECUTE)) {
             this.executeTestPlanOrGroup(queue);
-        } else if (StringUtils.equalsIgnoreCase(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_GROUP_EXECUTE)) {
+        } else if (Strings.CI.equals(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_GROUP_EXECUTE)) {
             //执行下一个测试计划之前，将要修改的数据修改一下
             testPlanService.setExecuteConfig(queue.getSourceID(), queue.getPrepareReportId());
             this.executeTestPlan(queue);
-        } else if (StringUtils.equalsIgnoreCase(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_CASE_TYPE)) {
+        } else if (Strings.CI.equals(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_CASE_TYPE)) {
             this.executeByTestPlanCollection(queue);
-        } else if (StringUtils.equalsIgnoreCase(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_COLLECTION)) {
+        } else if (Strings.CI.equals(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_COLLECTION)) {
             // 判断是否是失败停止。 如果是失败停止，要检测父类是否也同样配置了失败停止。是的话，不再执行。
             if (this.isCaseTypeExecuteStop(queue.getSourceID(), queue.getPrepareReportId(), isStopOnFailure)) {
                 this.collectionExecuteQueueFinish(queue.getQueueId(), isStopOnFailure);
@@ -779,7 +780,7 @@ public class TestPlanExecuteService {
             List<TestPlanCollection> testPlanCollectionList = extTestPlanCollectionMapper.selectByItemParentId(collectionId);
             TestPlanCollection lastCollection = null;
             for (TestPlanCollection item : testPlanCollectionList) {
-                if (StringUtils.equalsIgnoreCase(item.getId(), collectionId)) {
+                if (Strings.CI.equals(item.getId(), collectionId)) {
                     break;
                 }
                 lastCollection = item;
@@ -791,7 +792,7 @@ public class TestPlanExecuteService {
             } else if (AssociateCaseType.SCENARIO.equals(lastCollection.getType())) {
                 execResult = extTestPlanReportApiScenarioMapper.selectExecResultByReportIdAndCollectionId(lastCollection.getId(), prepareReportId);
             }
-            return CollectionUtils.size(execResult) != 1 || !StringUtils.equalsIgnoreCase(Objects.requireNonNull(execResult).getFirst(), ResultStatus.SUCCESS.name());
+            return CollectionUtils.size(execResult) != 1 || !Strings.CI.equals(Objects.requireNonNull(execResult).getFirst(), ResultStatus.SUCCESS.name());
         } else {
             return false;
         }
@@ -799,11 +800,11 @@ public class TestPlanExecuteService {
 
     private void queueExecuteFinish(TestPlanExecutionQueue queue) {
         LogUtils.info("当前节点执行完成： --- 队列ID[{}],队列类型[{}]，父队列ID[{}]，父队列类型[{}]", queue.getQueueId(), queue.getQueueType(), queue.getParentQueueId(), queue.getParentQueueType());
-        if (StringUtils.equalsIgnoreCase(queue.getParentQueueType(), QUEUE_PREFIX_TEST_PLAN_BATCH_EXECUTE)) {
-            if (StringUtils.equalsIgnoreCase(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_GROUP_EXECUTE)) {
+        if (Strings.CI.equals(queue.getParentQueueType(), QUEUE_PREFIX_TEST_PLAN_BATCH_EXECUTE)) {
+            if (Strings.CI.equals(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_GROUP_EXECUTE)) {
                 // 计划组报告汇总并统计
                 finishTaskAndSummaryTestPlanReport(queue.getTaskId(), queue.getQueueId(), true, false);
-            } else if (StringUtils.equalsIgnoreCase(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_CASE_TYPE)) {
+            } else if (Strings.CI.equals(queue.getQueueType(), QUEUE_PREFIX_TEST_PLAN_CASE_TYPE)) {
                 /*
                     此时处于批量勾选执行中的游离态测试计划执行。所以队列顺序为：QUEUE_PREFIX_TEST_PLAN_BATCH_EXECUTE -> QUEUE_PREFIX_TEST_PLAN_CASE_TYPE。
                     此时queue节点为testPlanCollection的节点。  而测试计划节点（串行状态下）在执行之前就被弹出了。
@@ -812,18 +813,18 @@ public class TestPlanExecuteService {
                 finishTaskAndSummaryTestPlanReport(queue.getTaskId(), queue.getQueueId(), false, false);
             }
             this.testPlanGroupQueueFinish(queue.getParentQueueId(), queue.getParentQueueType());
-        } else if (StringUtils.equalsIgnoreCase(queue.getParentQueueType(), QUEUE_PREFIX_TEST_PLAN_GROUP_EXECUTE)) {
+        } else if (Strings.CI.equals(queue.getParentQueueType(), QUEUE_PREFIX_TEST_PLAN_GROUP_EXECUTE)) {
             // 计划报告汇总并统计
             finishTaskAndSummaryTestPlanReport(queue.getTaskId(), queue.getQueueId(), false, false);
             this.testPlanExecuteQueueFinish(queue.getParentQueueId(), queue.getParentQueueType());
-        } else if (StringUtils.equalsIgnoreCase(queue.getParentQueueType(), QUEUE_PREFIX_TEST_PLAN_CASE_TYPE)) {
+        } else if (Strings.CI.equals(queue.getParentQueueType(), QUEUE_PREFIX_TEST_PLAN_CASE_TYPE)) {
             this.caseTypeExecuteQueueFinish(queue.getParentQueueId(), queue.getParentQueueType());
         }
     }
 
     public void finishTaskAndSummaryTestPlanReport(String taskId, String reportId, boolean isGroupReport, boolean isStop) {
         TestPlanReport testPlanReport = testPlanReportMapper.selectByPrimaryKey(reportId);
-        if (StringUtils.equals(testPlanReport.getParentId(), reportId) && StringUtils.isNotBlank(taskId)) {
+        if (Strings.CS.equals(testPlanReport.getParentId(), reportId) && StringUtils.isNotBlank(taskId)) {
             // 执行完成，更新任务状态
             apiBatchRunBaseService.updateTaskCompletedStatus(taskId);
         }

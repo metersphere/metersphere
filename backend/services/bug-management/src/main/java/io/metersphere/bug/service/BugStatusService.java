@@ -14,6 +14,7 @@ import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ public class BugStatusService {
      */
     public List<SelectOption> getHeaderStatusOption(String projectId) {
         String platformName = projectApplicationService.getPlatformName(projectId);
-        if (StringUtils.equals(platformName, BugPlatform.LOCAL.getName())) {
+        if (Strings.CS.equals(platformName, BugPlatform.LOCAL.getName())) {
             // Local状态流
             return getAllLocalStatusOptions(projectId);
         } else {
@@ -43,7 +44,7 @@ public class BugStatusService {
             Platform platform = projectApplicationService.getPlatform(projectId, true);
             String projectConfig = projectApplicationService.getProjectBugThirdPartConfig(projectId);
             String issueKey;
-            if (StringUtils.equals(platformName, BugPlatform.JIRA.name())) {
+            if (Strings.CS.equals(platformName, BugPlatform.JIRA.name())) {
                 // 如果是Jira平台, 获取一条最新的缺陷默认Key作为参数
                 issueKey = getJiraPlatformBugKeyLatest(projectId);
             } else {
@@ -69,7 +70,7 @@ public class BugStatusService {
      */
    public List<SelectOption> getToStatusItemOption(String projectId, String fromStatusId, String platformBugKey, Boolean showLocal) {
        String platformName = projectApplicationService.getPlatformName(projectId);
-       if (StringUtils.equals(platformName, BugPlatform.LOCAL.getName()) || BooleanUtils.isTrue(showLocal)) {
+       if (Strings.CS.equals(platformName, BugPlatform.LOCAL.getName()) || BooleanUtils.isTrue(showLocal)) {
            // Local状态流
            return getToStatusItemOptionOnLocal(projectId, fromStatusId);
        } else {

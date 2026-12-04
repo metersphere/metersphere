@@ -9,7 +9,7 @@ import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.dto.sdk.request.NodeMoveRequest;
 import io.metersphere.system.dto.sdk.request.PosRequest;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.function.Function;
 public abstract class MoveNodeService {
@@ -50,7 +50,7 @@ public abstract class MoveNodeService {
      * @param selectPosNodeFunc 通过parentId和pos运算符查询节点的函数
      */
     public MoveNodeSortDTO getNodeSortDTO(String sortRangeId, NodeMoveRequest request, Function<String, DropNode> selectIdNodeFunc, Function<NodeSortQueryParam, DropNode> selectPosNodeFunc) {
-        if (StringUtils.equals(request.getDragNodeId(), request.getDropNodeId())) {
+        if (Strings.CS.equals(request.getDragNodeId(), request.getDropNodeId())) {
             //两种节点不能一样
             throw new MSException(Translator.get("invalid_parameter") + ": drag node  and drop node");
         }

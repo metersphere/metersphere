@@ -58,6 +58,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -328,7 +329,7 @@ public class TestPlanApiCaseService extends TestPlanResourceService {
     }
 
     private void getRunEnv(TestPlanCollectionEnvDTO collectEnv, Map<String, String> caseEnvMap, TestPlanApiCasePageResponse item) {
-        if (StringUtils.equalsIgnoreCase(collectEnv.getEnvironmentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
+        if (Strings.CI.equals(collectEnv.getEnvironmentId(), ModuleConstants.ROOT_NODE_PARENT_ID)) {
             //计划集 == 默认环境   处理默认环境
             doHandleDefaultEnv(item, caseEnvMap);
         } else {
@@ -417,7 +418,7 @@ public class TestPlanApiCaseService extends TestPlanResourceService {
         Map<String, List<FunctionalCaseModuleCountDTO>> projectCountMap = projectModuleCountDTOList.stream().collect(Collectors.groupingBy(FunctionalCaseModuleCountDTO::getProjectId));
         //projectModuleCountDTOList转新的map key 是moduleId value是数量 stream实现
         Map<String, Long> projectModuleCountMap = projectModuleCountDTOList.stream()
-                .filter(item -> StringUtils.equals(item.getModuleId(), item.getProjectId() + "_" + ModuleConstants.DEFAULT_NODE_ID))
+                .filter(item -> Strings.CS.equals(item.getModuleId(), item.getProjectId() + "_" + ModuleConstants.DEFAULT_NODE_ID))
                 .collect(Collectors.groupingBy(FunctionalCaseModuleCountDTO::getModuleId, Collectors.summingLong(FunctionalCaseModuleCountDTO::getDataCount)));
         projectCountMap.forEach((projectId, moduleCountDTOList) -> {
             List<ModuleCountDTO> moduleCountDTOS = new ArrayList<>();
@@ -504,7 +505,7 @@ public class TestPlanApiCaseService extends TestPlanResourceService {
         // 获取所有的项目id
         List<String> projectIds = moduleLists.stream().map(ProjectOptionDTO::getName).distinct().toList();
         // moduleLists中id=root的数据
-        List<ProjectOptionDTO> rootModuleList = moduleLists.stream().filter(item -> StringUtils.equals(item.getId(), ModuleConstants.DEFAULT_NODE_ID)).toList();
+        List<ProjectOptionDTO> rootModuleList = moduleLists.stream().filter(item -> Strings.CS.equals(item.getId(), ModuleConstants.DEFAULT_NODE_ID)).toList();
 
         Map<String, List<ProjectOptionDTO>> projectRootMap = rootModuleList.stream().collect(Collectors.groupingBy(ProjectOptionDTO::getName));
         List<ApiCaseModuleDTO> apiCaseModuleIds = extTestPlanApiCaseMapper.selectBaseByProjectIdAndTestPlanId(testPlanId);
@@ -527,7 +528,7 @@ public class TestPlanApiCaseService extends TestPlanResourceService {
             }
             List<BaseTreeNode> baseTreeNodes = apiDefinitionModuleService.buildTreeAndCountResource(nodeByNodeIds, needCreateRoot, Translator.get("api_unplanned_request"));
             for (BaseTreeNode baseTreeNode : baseTreeNodes) {
-                if (StringUtils.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
+                if (Strings.CS.equals(baseTreeNode.getId(), ModuleConstants.DEFAULT_NODE_ID)) {
                     // 默认拼项目id
                     baseTreeNode.setId(projectId + "_" + ModuleConstants.DEFAULT_NODE_ID);
                 }
@@ -724,8 +725,8 @@ public class TestPlanApiCaseService extends TestPlanResourceService {
 
     @Override
     public void initResourceDefaultCollection(String planId, List<TestPlanCollectionDTO> defaultCollections) {
-        TestPlanCollectionDTO defaultCollection = defaultCollections.stream().filter(collection -> StringUtils.equals(collection.getType(), CaseType.API_CASE.getKey())
-                && !StringUtils.equals(collection.getParentId(), "NONE")).toList().getFirst();
+        TestPlanCollectionDTO defaultCollection = defaultCollections.stream().filter(collection -> Strings.CS.equals(collection.getType(), CaseType.API_CASE.getKey())
+                && !Strings.CS.equals(collection.getParentId(), "NONE")).toList().getFirst();
         SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);
         TestPlanApiCaseMapper apiBatchMapper = sqlSession.getMapper(TestPlanApiCaseMapper.class);
         TestPlanApiCase record = new TestPlanApiCase();
