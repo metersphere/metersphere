@@ -58,10 +58,10 @@ public class ServiceIntegrationLogService {
     }
 
     public LogDTO deleteLog(String id) {
-        ServiceIntegration serviceIntegration = serviceIntegrationService.get(id);
+        ServiceIntegration serviceIntegration = serviceIntegrationService.getForDelete(id);
         LogDTO dto = new LogDTO(
                 OperationLogConstants.ORGANIZATION,
-                null,
+                serviceIntegration.getOrganizationId(),
                 serviceIntegration.getId(),
                 null,
                 OperationLogType.DELETE.name(),
