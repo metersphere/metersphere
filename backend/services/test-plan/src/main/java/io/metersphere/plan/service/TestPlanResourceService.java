@@ -25,6 +25,7 @@ import io.metersphere.provider.BaseAssociateBugProvider;
 import io.metersphere.request.BugPageProviderRequest;
 import io.metersphere.sdk.constants.HttpMethodConstants;
 import io.metersphere.sdk.constants.ModuleConstants;
+import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.dto.AssociateCaseDTO;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.JSON;
@@ -227,7 +228,7 @@ public abstract class TestPlanResourceService extends TestPlanSortService {
      * @param id 关系ID
      */
     public void disassociateBug(String id) {
-        baseAssociateBugProvider.disassociateBug(id);
+        baseAssociateBugProvider.disassociateBug(id, PermissionConstants.TEST_PLAN_READ_EXECUTE);
     }
 
     /**

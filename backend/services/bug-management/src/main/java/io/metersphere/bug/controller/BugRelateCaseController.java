@@ -90,7 +90,7 @@ public class BugRelateCaseController {
     @Parameter(name = "id", description = "ID", schema = @Schema(requiredMode = Schema.RequiredMode.REQUIRED))
     @Log(type = OperationLogType.DISASSOCIATE, expression = "#msClass.getRelateLog(#id)", msClass = BugRelateCaseLogService.class)
     public void unRelate(@PathVariable String id) {
-        bugRelateCaseCommonService.unRelate(id);
+        bugRelateCaseCommonService.unRelate(id, PermissionConstants.PROJECT_BUG_UPDATE);
     }
 
     @GetMapping("/check-permission/{projectId}/{caseType}")

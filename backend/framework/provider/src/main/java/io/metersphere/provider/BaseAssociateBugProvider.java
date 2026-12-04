@@ -46,9 +46,10 @@ public interface BaseAssociateBugProvider {
     /**
      * 取消关联缺陷
      *
-     * @param id
+     * @param id 关联ID
+     * @param permission 操作入口要求的权限
      */
-    void disassociateBug(String id);
+    void disassociateBug(String id, String permission);
 
     /**
      * 获取用例已关联缺陷列表

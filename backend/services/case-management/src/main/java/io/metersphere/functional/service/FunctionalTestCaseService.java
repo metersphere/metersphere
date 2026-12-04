@@ -22,6 +22,7 @@ import io.metersphere.provider.BaseAssociateBugProvider;
 import io.metersphere.provider.BaseAssociateScenarioProvider;
 import io.metersphere.provider.BaseTestPlanProvider;
 import io.metersphere.request.*;
+import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.constants.TestPlanConstants;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.LogUtils;
@@ -254,7 +255,7 @@ public class FunctionalTestCaseService {
     }
 
     public void disassociateBug(String id) {
-        baseAssociateBugProvider.disassociateBug(id);
+        baseAssociateBugProvider.disassociateBug(id, PermissionConstants.FUNCTIONAL_CASE_READ_ADD);
     }
 
     public List<BugProviderDTO> hasAssociateBugPage(AssociateBugPageRequest request) {
