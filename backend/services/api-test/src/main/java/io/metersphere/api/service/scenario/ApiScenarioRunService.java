@@ -133,7 +133,8 @@ public class ApiScenarioRunService {
         if (request.getScenarioConfig() != null) {
             // 优先使用前端传的配置
             return request.getScenarioConfig();
-        } else if (hasSave) {
+        }
+        if (hasSave) {
             // 没传并且保存过，则从数据库获取
             ApiScenarioBlob apiScenarioBlob = apiScenarioBlobMapper.selectByPrimaryKey(request.getId());
             if (apiScenarioBlob != null) {
@@ -239,7 +240,7 @@ public class ApiScenarioRunService {
             taskInfo.setRealTime(true);
         }
 
-        // 传了报告ID，则预生成报告
+        // 预生成场景报告并关联任务项
         ApiScenarioReport scenarioReport = getScenarioReport(apiScenario, userId);
         scenarioReport.setId(reportId);
         scenarioReport.setTriggerMode(TaskTriggerMode.MANUAL.name());
@@ -295,11 +296,11 @@ public class ApiScenarioRunService {
         }
         return steps.stream()
                 .filter(step -> {
-                    boolean isEnable = BooleanUtils.isTrue(step.getEnable());
-                    if (isEnable) {
+                    boolean enabled = BooleanUtils.isTrue(step.getEnable());
+                    if (enabled) {
                         step.setChildren(filerDisableSteps(step.getChildren()));
                     }
-                    return isEnable;
+                    return enabled;
                 })
                 .toList();
     }
@@ -359,20 +360,7 @@ public class ApiScenarioRunService {
     }
 
     /**
-     * 获取执行的环境ID
-     * 优先使用运行配置的环境
-     * 没有则使用用例自身的环境
-     *
-     * @param runModeConfig
-     * @param apiScenario
-     * @return
-     */
-    /**
-     * 获取执行的环境ID
-     * 优先使用运行配置的环境
-     * 没有则使用用例自身的环境
-     *
-     * @return
+     * 优先使用运行配置指定的环境，未指定时使用场景自身的环境。
      */
     public String getEnvId(ApiRunModeConfigDTO runModeConfig, String caseEnvId) {
         if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || Strings.CS.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
@@ -479,10 +467,9 @@ public class ApiScenarioRunService {
     }
 
     /**
-     * 预生成用例的执行报告
+     * 预生成场景执行报告，记录与场景、任务项的关联。
      *
-     * @param apiScenario
-     * @return
+     * @return 场景执行报告 ID
      */
     public String initApiScenarioReport(String taskItemId, ApiScenario apiScenario, ApiScenarioReport scenarioReport) {
         // 初始化报告
@@ -492,7 +479,7 @@ public class ApiScenarioRunService {
     }
 
     public String initApiScenarioReportDetail(String taskItemId, String apiScenarioId, String reportId) {
-        // 创建报告和用例的关联关系
+        // 创建报告和场景的关联关系
         ApiScenarioRecord scenarioRecord = getApiScenarioRecord(apiScenarioId, reportId);
         // 初始化报告和任务的关联关系
         ApiReportRelateTask apiReportRelateTask = apiCommonService.getApiReportRelateTask(taskItemId, reportId);
@@ -536,7 +523,7 @@ public class ApiScenarioRunService {
     public List<ApiScenarioReportStep> getScenarioReportSteps(String parentId, List<? extends ApiScenarioStepCommonDTO> steps, String reportId) {
         AtomicLong sort = new AtomicLong(1);
         List<ApiScenarioReportStep> scenarioReportSteps = new ArrayList<>();
-        for (ApiScenarioStepCommonDTO step : steps) {
+        for (ApiScenarioStepCommonDTO<?> step : steps) {
             if (StringUtils.isBlank(step.getUniqueId())) {
                 // 如果没有步骤唯一ID，则生成唯一ID
                 step.setUniqueId(IDGenerator.nextStr());
@@ -544,7 +531,7 @@ public class ApiScenarioRunService {
             ApiScenarioReportStep scenarioReportStep = getScenarioReportStep(step, reportId, sort.getAndIncrement());
             scenarioReportStep.setParentId(parentId);
             scenarioReportSteps.add(scenarioReportStep);
-            List<? extends ApiScenarioStepCommonDTO> children = step.getChildren();
+            var children = step.getChildren();
             if (CollectionUtils.isNotEmpty(children)) {
                 scenarioReportSteps.addAll(getScenarioReportSteps(step.getUniqueId(), children, reportId));
             }
@@ -734,7 +721,7 @@ public class ApiScenarioRunService {
     }
 
     private void buildRefResourceIdMap(List<? extends ApiScenarioStepCommonDTO> steps, Map<String, List<String>> refResourceIdMap) {
-        for (ApiScenarioStepCommonDTO step : steps) {
+        for (ApiScenarioStepCommonDTO<?> step : steps) {
             if (apiScenarioService.isRefOrPartialRef(step.getRefType()) && BooleanUtils.isTrue(step.getEnable())) {
                 // 记录引用的步骤ID
                 List<String> resourceIds = refResourceIdMap.computeIfAbsent(step.getStepType(), k -> new ArrayList<>());
@@ -760,8 +747,8 @@ public class ApiScenarioRunService {
 
     private List<String> getHasDetailStepIds(List<? extends ApiScenarioStepCommonDTO> steps, Map<String, Object> stepDetailsParam) {
         List<String> needBlobStepIds = new ArrayList<>();
-        for (ApiScenarioStepCommonDTO step : steps) {
-            List<? extends ApiScenarioStepCommonDTO> children = step.getChildren();
+        for (ApiScenarioStepCommonDTO<?> step : steps) {
+            var children = step.getChildren();
             if (CollectionUtils.isNotEmpty(children)) {
                 needBlobStepIds.addAll(getHasDetailStepIds(children, stepDetailsParam));
             }
@@ -864,7 +851,7 @@ public class ApiScenarioRunService {
                 // httpElement 设置模块,请求方法等信息
                 apiCommonService.setApiDefinitionExecuteInfo(httpElement, definitionExecuteInfo);
 
-                ApiScenarioStepCommonDTO step = uniqueIdStepMap.get(httpElement.getStepId());
+                ApiScenarioStepCommonDTO<?> step = uniqueIdStepMap.get(httpElement.getStepId());
                 if (step != null && apiScenarioService.isCopyApi(step.getStepType(), step.getRefType())) {
                     // 复制的接口定义，不使用源接口定义的path和method
                     httpElement.setPath(path);
@@ -951,7 +938,7 @@ public class ApiScenarioRunService {
         Map<String, String> stepDetailMap = parseParam.getStepDetailMap();
         Map<String, String> resourceDetailMap = parseParam.getResourceDetailMap();
         Map<String, List<MsHTTPElement>> stepTypeHttpElementMap = parseParam.getStepTypeHttpElementMap();
-        for (ApiScenarioStepCommonDTO step : steps) {
+        for (ApiScenarioStepCommonDTO<?> step : steps) {
             StepParser stepParser = StepParserFactory.getStepParser(step.getStepType());
             if (BooleanUtils.isFalse(step.getEnable())) {
                 continue;

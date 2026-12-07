@@ -131,7 +131,7 @@ public class ApiScenarioBatchRunService {
             // 初始化队列项
             apiBatchRunBaseService.initExecutionQueueDetails(queue.getQueueId(), execTaskItems);
 
-            // 集合报告初始化一级步骤
+            // 集成报告初始化一级步骤
             initInitApiScenarioReportSteps(runModeConfig, apiScenarios);
         });
 
@@ -162,16 +162,14 @@ public class ApiScenarioBatchRunService {
             initIntegratedReport(execTask.getId(), runModeConfig, userId, request.getProjectId());
         }
 
-        // 记录用例和任务的映射
-        Map<String, String> resourceExecTaskItemMap = new TreeMap<>();
+        Map<String, String> taskItemIdByScenarioId = new TreeMap<>();
         // 分批处理，初始化任务项
         SubListUtils.dealForSubList(ids, TASK_BATCH_SIZE, subIds -> {
             List<ApiResourceBatchRunInfo> apiScenarios = getOrderScenarios(subIds);
             // 初始化任务项
             List<ExecTaskItem> execTaskItems = initExecTaskItem(apiScenarios, userId, project, execTask);
-            // 记录任务
-            execTaskItems.forEach(item -> resourceExecTaskItemMap.put(item.getResourceId(), item.getId()));
-            // 初始化集合报告步骤
+            execTaskItems.forEach(item -> taskItemIdByScenarioId.put(item.getResourceId(), item.getId()));
+            // 初始化集成报告步骤
             initInitApiScenarioReportSteps(runModeConfig, apiScenarios);
         });
 
@@ -182,28 +180,24 @@ public class ApiScenarioBatchRunService {
 
         Thread.startVirtualThread(() -> {
             // 记录任务项，用于统计整体执行情况
-            apiExecutionSetService.initSet(execTask.getId(), new ArrayList<>(resourceExecTaskItemMap.values()));
-            apiBatchRunBaseService.parallelBatchExecute(taskRequest, runModeConfig, resourceExecTaskItemMap);
+            apiExecutionSetService.initSet(execTask.getId(), new ArrayList<>(taskItemIdByScenarioId.values()));
+            apiBatchRunBaseService.parallelBatchExecute(taskRequest, runModeConfig, taskItemIdByScenarioId);
         });
     }
 
     private void initInitApiScenarioReportSteps(ApiRunModeConfigDTO runModeConfig, List<ApiResourceBatchRunInfo> apiScenarios) {
-        // 先初始化所有报告
         if (runModeConfig.isIntegratedReport()) {
             // 获取集成报告ID
             String reportId = runModeConfig.getCollectionReport().getReportId();
-            // 初始化集合报告和场景的关联关系
+            // 初始化集成报告和场景的关联关系
             initIntegratedReportCaseRecord(reportId, apiScenarios);
-            // 集合报告初始化一级步骤
+            // 集成报告初始化一级步骤
             initApiScenarioReportStep(apiScenarios, reportId);
         }
     }
 
     /**
-     * 获取有序的用例
-     *
-     * @param ids
-     * @return
+     * 按传入的 ID 顺序组装场景，遇到查不到的 ID 时返回已收集的场景。
      */
     private List<ApiResourceBatchRunInfo> getOrderScenarios(List<String> ids) {
         List<ApiResourceBatchRunInfo> apiScenarios = new ArrayList<>(TASK_BATCH_SIZE);
@@ -216,7 +210,6 @@ public class ApiScenarioBatchRunService {
         apiScenarios = new ArrayList<>(ids.size());
 
         for (String id : ids) {
-            // 按照ID顺序排序
             ApiResourceBatchRunInfo apiScenario = apiScenarioMap.get(id);
             if (apiScenario == null) {
                 LogUtils.info("当前执行任务的用例已删除 {}", id);
@@ -289,10 +282,7 @@ public class ApiScenarioBatchRunService {
     }
 
     /**
-     * 预生成用例的执行报告
-     *
-     * @param runModeConfig
-     * @return
+     * 创建场景批量执行的集成报告，并关联执行任务
      */
     private ApiScenarioReport initIntegratedReport(String taskId, ApiRunModeConfigDTO runModeConfig, String userId, String projectId) {
         ApiScenarioReport apiScenarioReport = getScenarioReport(runModeConfig, userId);
@@ -312,7 +302,7 @@ public class ApiScenarioBatchRunService {
     }
 
     private void initIntegratedReportCaseRecord(String reportId, List<ApiResourceBatchRunInfo> apiScenarios) {
-        // 初始化集成报告与用例的关联关系
+        // 初始化集成报告与场景的关联关系
         List<ApiScenarioRecord> records = apiScenarios.stream().map(apiScenario -> {
             ApiScenarioRecord scenarioRecord = new ApiScenarioRecord();
             scenarioRecord.setApiScenarioReportId(reportId);
@@ -496,9 +486,8 @@ public class ApiScenarioBatchRunService {
         // 删除重跑的步骤
         deleteRerunIntegratedStepResult(execTask, execTaskItems, runModeConfig);
 
-        // 记录用例和任务的映射
-        Map<String, String> resourceExecTaskItemMap = new TreeMap<>();
-        execTaskItems.forEach(item -> resourceExecTaskItemMap.put(item.getResourceId(), item.getId()));
+        Map<String, String> taskItemIdByScenarioId = new TreeMap<>();
+        execTaskItems.forEach(item -> taskItemIdByScenarioId.put(item.getResourceId(), item.getId()));
 
         TaskBatchRequestDTO taskRequest = getTaskBatchRequestDTO(projectId, runModeConfig);
         taskRequest.getTaskInfo().setTaskId(execTask.getId());
@@ -507,8 +496,8 @@ public class ApiScenarioBatchRunService {
         taskRequest.getTaskInfo().setRerun(true);
 
         // 记录任务项，用于统计整体执行情况
-        apiExecutionSetService.initSet(execTask.getId(), new ArrayList<>(resourceExecTaskItemMap.values()));
-        apiBatchRunBaseService.parallelBatchExecute(taskRequest, runModeConfig, resourceExecTaskItemMap);
+        apiExecutionSetService.initSet(execTask.getId(), new ArrayList<>(taskItemIdByScenarioId.values()));
+        apiBatchRunBaseService.parallelBatchExecute(taskRequest, runModeConfig, taskItemIdByScenarioId);
     }
 
     private void deleteRerunIntegratedStepResult(ExecTask execTask, List<ExecTaskItem> execTaskItems, ApiRunModeConfigDTO runModeConfig) {

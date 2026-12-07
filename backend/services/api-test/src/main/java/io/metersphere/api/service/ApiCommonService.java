@@ -88,11 +88,7 @@ public class ApiCommonService {
     private ExecTaskMapper execTaskMapper;
 
     /**
-     * 根据 fileId 查找 MsHTTPElement 中的 ApiFile
-     *
-     * @param fileId
-     * @param msTestElement
-     * @return
+     * 查找 HTTP 请求体中与指定文件 ID 匹配的文件。
      */
     public List<ApiFile> getApiFilesByFileId(String fileId, AbstractMsTestElement msTestElement) {
         if (msTestElement instanceof MsHTTPElement httpElement) {
@@ -100,17 +96,15 @@ public class ApiCommonService {
             return apiFiles.stream()
                     .filter(file -> Strings.CS.equals(fileId, file.getFileId()))
                     .collect(Collectors.toList());
-        } else {
-            return List.of();
         }
+        return List.of();
     }
 
     public List<ApiFile> getApiFiles(AbstractMsTestElement msTestElement) {
         if (msTestElement instanceof MsHTTPElement httpElement) {
             return getApiBodyFiles(httpElement.getBody());
-        } else {
-            return List.of();
         }
+        return List.of();
     }
 
     /**
@@ -154,12 +148,12 @@ public class ApiCommonService {
             return;
         }
 
-        Map<String, FileMetadata> fileNameMap = fileMetadataService.selectByList(linkFileIds)
+        Map<String, FileMetadata> fileMetadataById = fileMetadataService.selectByList(linkFileIds)
                 .stream()
                 .collect(Collectors.toMap(FileMetadata::getId, Function.identity()));
 
         for (ApiFile linkFile : linkFiles) {
-            FileMetadata fileMetadata = fileNameMap.get(linkFile.getFileId());
+            FileMetadata fileMetadata = fileMetadataById.get(linkFile.getFileId());
             if (fileMetadata == null) {
                 // fileMetadata null ，则文件被删除，设置为已删除，并且设置文件名
                 linkFile.setDelete(true);
@@ -343,10 +337,7 @@ public class ApiCommonService {
     }
 
     /**
-     * 获取使用公共脚本的前后置
-     *
-     * @param envAssertionConfig
-     * @return
+     * 获取环境配置中启用公共脚本的有效断言。
      */
     private List<MsScriptAssertion> getEnableCommonScriptAssertion(MsEnvAssertionConfig envAssertionConfig) {
         if (envAssertionConfig == null || CollectionUtils.isEmpty(envAssertionConfig.getAssertions())) {
@@ -379,7 +370,7 @@ public class ApiCommonService {
 
             if (customFunction == null || customFunctionBlob == null) {
                 if (customFunction == null) {
-                    // 公共脚本被删除，就改成非公共脚本
+                    // 公共脚本已删除，标记引用状态
                     commonScriptInfo.setDeleted(true);
                 }
                 return;
@@ -430,10 +421,7 @@ public class ApiCommonService {
     }
 
     /**
-     * 获取使用公共脚本的前后置
-     *
-     * @param commonElements
-     * @return
+     * 获取测试元素中启用公共脚本的有效断言。
      */
     private List<MsScriptAssertion> getEnableCommonScriptAssertion(List<MsCommonElement> commonElements) {
         List<MsScriptAssertion> assertions = new ArrayList<>();
@@ -621,10 +609,7 @@ public class ApiCommonService {
     }
 
     /**
-     * 复制文件到临时目录
-     * @param fileIds
-     * @param sourceDir
-     * @return
+     * 将文件复制到临时目录，并返回原文件 ID 到临时文件 ID 的映射。
      */
     public Map<String, String> copyFiles2TempDir(List<String> fileIds, String sourceDir) {
         Map<String, String> uploadFileMap = new HashMap<>();

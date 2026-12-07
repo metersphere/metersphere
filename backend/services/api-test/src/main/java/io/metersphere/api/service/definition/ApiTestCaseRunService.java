@@ -53,11 +53,7 @@ public class ApiTestCaseRunService {
     private BaseTaskHubService baseTaskHubService;
 
     /**
-     * 接口执行
-     * 传请求详情执行
-     *
-     * @param request
-     * @return
+     * 使用请求中的接口详情和环境执行用例。
      */
     public TaskRequestDTO run(ApiCaseRunRequest request, String userId) {
         ApiTestCase apiTestCase = apiTestCaseService.checkResourceExist(request.getId());
@@ -67,13 +63,7 @@ public class ApiTestCaseRunService {
     }
 
     /**
-     * 接口执行
-     * 传ID执行
-     *
-     * @param id
-     * @param reportId
-     * @param userId
-     * @return
+     * 从已保存的用例读取接口详情并执行。
      */
     public TaskRequestDTO run(String id, String reportId, String userId) {
         ApiTestCase apiTestCase = apiTestCaseService.checkResourceExist(id);
@@ -86,17 +76,14 @@ public class ApiTestCaseRunService {
     }
 
     /**
-     * 任务重跑
-     *
-     * @param userId
-     * @return
+     * 使用原任务和任务项的 ID 重新执行用例。
      */
     public TaskRequestDTO runRun(ExecTask execTask, ExecTaskItem execTaskItem, String userId) {
-        String id = execTaskItem.getResourceId();
-        ApiTestCase apiTestCase = apiTestCaseService.checkResourceExist(id);
+        String caseId = execTaskItem.getResourceId();
+        ApiTestCase apiTestCase = apiTestCaseService.checkResourceExist(caseId);
         String poolId = apiExecuteService.getProjectApiResourcePoolId(apiTestCase.getProjectId());
 
-        TaskRequestDTO taskRequest = getTaskRequest(null, id, apiTestCase.getProjectId(), ApiExecuteRunMode.RUN.name());
+        TaskRequestDTO taskRequest = getTaskRequest(null, caseId, apiTestCase.getProjectId(), ApiExecuteRunMode.RUN.name());
         TaskItem taskItem = taskRequest.getTaskItem();
         TaskInfo taskInfo = taskRequest.getTaskInfo();
         taskInfo.getRunModeConfig().setPoolId(poolId);
@@ -111,14 +98,7 @@ public class ApiTestCaseRunService {
     }
 
     /**
-     * 接口执行
-     * 保存报告
-     *
-     * @param runRequest
-     * @param apiTestCase
-     * @param reportId
-     * @param userId
-     * @return
+     * 创建用例执行任务并启用报告保存。传入报告 ID 时实时获取结果。
      */
     public TaskRequestDTO executeRun(ApiResourceRunRequest runRequest, ApiTestCase apiTestCase, String reportId, String userId) {
         String poolId = apiExecuteService.getProjectApiResourcePoolId(apiTestCase.getProjectId());
@@ -169,11 +149,7 @@ public class ApiTestCaseRunService {
     }
 
     /**
-     * 接口调试
-     * 不存报告，实时获取结果
-     *
-     * @param request
-     * @return
+     * 调试接口用例并实时获取结果，跳过报告保存。
      */
     public TaskRequestDTO debug(ApiCaseRunRequest request, String userId) {
         TaskRequestDTO taskRequest = getTaskRequest(request.getReportId(), request.getId(),
@@ -237,11 +213,7 @@ public class ApiTestCaseRunService {
     }
 
     /**
-     * 获取执行的环境ID
-     * 优先使用运行配置的环境
-     * 没有则使用用例自身的环境
-     *
-     * @return
+     * 优先使用运行配置中的环境，未指定时使用用例环境。
      */
     public String getEnvId(ApiRunModeConfigDTO runModeConfig, String caseEnvId) {
         if (StringUtils.isBlank(runModeConfig.getEnvironmentId()) || Strings.CS.equals(runModeConfig.getEnvironmentId(), CommonConstants.DEFAULT_NULL_VALUE)) {
@@ -251,10 +223,7 @@ public class ApiTestCaseRunService {
     }
 
     /**
-     * 预生成用例的执行报告
-     *
-     * @param apiTestCase
-     * @return
+     * 创建用例执行报告及其明细，返回报告 ID。
      */
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRES_NEW)
     public String initApiReport(String taskItemId, ApiTestCase apiTestCase, GetRunScriptRequest request) {
@@ -268,10 +237,7 @@ public class ApiTestCaseRunService {
     }
 
     /**
-     * 预生成用例的执行报告
-     *
-     * @param apiTestCase
-     * @return
+     * 为已有报告写入用例步骤、用例记录和任务关联，返回报告 ID。
      */
     public String initApiReportDetail(String taskItemId, ApiTestCase apiTestCase, String reportId) {
         // 初始化步骤

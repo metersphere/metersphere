@@ -248,6 +248,7 @@ public class ApiDebugService extends MoveNodeService {
         if (Strings.CS.equals(request.getTargetId(), request.getMoveId())) {
             return;
         }
+        // 每个用户单独维护调试记录的顺序，通用排序请求通过 projectId 传递用户 ID。
         request.setProjectId(userId);
         moveNode(request);
     }
@@ -259,11 +260,11 @@ public class ApiDebugService extends MoveNodeService {
 
     @Override
     public void refreshPos(String projectId) {
-        List<String> posIds = extApiDebugMapper.selectIdByProjectIdOrderByPos(projectId);
+        List<String> orderedDebugIds = extApiDebugMapper.selectIdByProjectIdOrderByPos(projectId);
         SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH);
         ExtApiDebugMapper batchUpdateMapper = sqlSession.getMapper(ExtApiDebugMapper.class);
-        for (int i = 0; i < posIds.size(); i++) {
-            batchUpdateMapper.updatePos(posIds.get(i), i * DEFAULT_NODE_INTERVAL_POS);
+        for (int i = 0; i < orderedDebugIds.size(); i++) {
+            batchUpdateMapper.updatePos(orderedDebugIds.get(i), i * DEFAULT_NODE_INTERVAL_POS);
         }
         sqlSession.flushStatements();
         SqlSessionUtils.closeSqlSession(sqlSession, sqlSessionFactory);
@@ -280,12 +281,8 @@ public class ApiDebugService extends MoveNodeService {
         this.sort(sortDTO);
     }
 
-
     /**
-     * 处理关联的文件被更新
-     *
-     * @param originFileAssociation
-     * @param newFileMetadata
+     * 关联文件升级后，将调试请求中的文件 ID 和名称更新为新版本的值。
      */
     public void handleFileAssociationUpgrade(FileAssociation originFileAssociation, FileMetadata newFileMetadata) {
         ApiDebugBlob apiDebugBlob = apiDebugBlobMapper.selectByPrimaryKey(originFileAssociation.getSourceId());
@@ -293,13 +290,10 @@ public class ApiDebugService extends MoveNodeService {
             return;
         }
         AbstractMsTestElement msTestElement = ApiDataUtils.parseObject(new String(apiDebugBlob.getRequest()), AbstractMsTestElement.class);
-        // 获取接口中需要更新的文件
-        List<ApiFile> updateFiles = apiCommonService.getApiFilesByFileId(originFileAssociation.getFileId(), msTestElement);
-        // 替换文件的Id和name
-        apiCommonService.replaceApiFileInfo(updateFiles, newFileMetadata);
+        List<ApiFile> linkedFiles = apiCommonService.getApiFilesByFileId(originFileAssociation.getFileId(), msTestElement);
+        apiCommonService.replaceApiFileInfo(linkedFiles, newFileMetadata);
 
-        // 如果有需要更新的文件，则更新 request 字段
-        if (CollectionUtils.isNotEmpty(updateFiles)) {
+        if (CollectionUtils.isNotEmpty(linkedFiles)) {
             apiDebugBlob.setRequest(ApiDataUtils.toJSONString(msTestElement).getBytes());
             apiDebugBlob.setResponse(null);
             apiDebugBlobMapper.updateByPrimaryKeySelective(apiDebugBlob);

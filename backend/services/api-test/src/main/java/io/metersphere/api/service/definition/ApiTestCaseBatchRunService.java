@@ -192,16 +192,14 @@ public class ApiTestCaseBatchRunService {
             initIntegratedReport(execTask.getId(), runModeConfig, ids, userId, request.getProjectId());
         }
 
-        // 记录用例和任务的映射
-        Map<String, String> resourceExecTaskItemMap = new TreeMap<>();
+        Map<String, String> taskItemIdByCaseId = new TreeMap<>();
         // 分批处理，初始化任务项
         SubListUtils.dealForSubList(ids, TASK_BATCH_SIZE, subIds -> {
             List<ApiResourceBatchRunInfo> apiTestCases = getOrderApiTestCases(subIds);
             // 初始化任务项
             List<ExecTaskItem> execTaskItems = initExecTaskItem(apiTestCases, userId, project, execTask);
-            // 记录任务
-            execTaskItems.forEach(item -> resourceExecTaskItemMap.put(item.getResourceId(), item.getId()));
-            // 初始化集合报告步骤
+            execTaskItems.forEach(item -> taskItemIdByCaseId.put(item.getResourceId(), item.getId()));
+            // 初始化集成报告步骤
             initInitApiReportSteps(runModeConfig, apiTestCases);
         });
 
@@ -212,16 +210,13 @@ public class ApiTestCaseBatchRunService {
 
         Thread.startVirtualThread(() -> {
             // 记录任务项，用于统计整体执行情况
-            apiExecutionSetService.initSet(execTask.getId(), new ArrayList<>(resourceExecTaskItemMap.values()));
-            apiBatchRunBaseService.parallelBatchExecute(taskRequest, runModeConfig, resourceExecTaskItemMap);
+            apiExecutionSetService.initSet(execTask.getId(), new ArrayList<>(taskItemIdByCaseId.values()));
+            apiBatchRunBaseService.parallelBatchExecute(taskRequest, runModeConfig, taskItemIdByCaseId);
         });
     }
 
     /**
-     * 获取有序的用例
-     *
-     * @param ids
-     * @return
+     * 按传入的 ID 顺序组装用例，遇到查不到的 ID 时返回已收集的用例。
      */
     private List<ApiResourceBatchRunInfo> getOrderApiTestCases(List<String> ids) {
         List<ApiResourceBatchRunInfo> apiTestCases = new ArrayList<>(TASK_BATCH_SIZE);
@@ -234,7 +229,6 @@ public class ApiTestCaseBatchRunService {
         apiTestCases = new ArrayList<>(ids.size());
 
         for (String id : ids) {
-            // 按照ID顺序排序
             ApiResourceBatchRunInfo apiTestCase = apiCaseMap.get(id);
             if (apiTestCase == null) {
                 LogUtils.info("当前执行任务的用例已删除 {}", id);
@@ -246,7 +240,6 @@ public class ApiTestCaseBatchRunService {
     }
 
     private void initInitApiReportSteps(ApiRunModeConfigDTO runModeConfig, List<ApiResourceBatchRunInfo> apiTestCases) {
-        // 先初始化所有报告
         if (runModeConfig.isIntegratedReport()) {
             // 获取集成报告ID
             String integratedReportId = runModeConfig.getCollectionReport().getReportId();
@@ -346,11 +339,7 @@ public class ApiTestCaseBatchRunService {
     }
 
     /**
-     * 预生成用例的执行报告
-     *
-     * @param runModeConfig
-     * @param ids
-     * @return
+     * 保存集成报告与本批用例的关联关系
      */
     private void initIntegratedReportCaseRecord(String reportId, ApiRunModeConfigDTO runModeConfig, List<String> ids) {
         // 初始化集成报告与用例的关联关系
@@ -472,8 +461,8 @@ public class ApiTestCaseBatchRunService {
             ApiReportStepExample stepExample = new ApiReportStepExample();
             stepExample.createCriteria().andReportIdEqualTo(reportId);
             long total = apiReportStepMapper.countByExample(stepExample);
-            long pendCount = total - apiReportDetailMapper.countByExample(example);
-            report.setPendingCount(pendCount);
+            long pendingCount = total - apiReportDetailMapper.countByExample(example);
+            report.setPendingCount(pendingCount);
             ApiScenarioReport apiScenarioReport = new ApiScenarioReport();
             BeanUtils.copyBean(apiScenarioReport, report);
             apiScenarioReport = apiBatchRunBaseService.computeRequestRate(apiScenarioReport, total);
@@ -520,9 +509,8 @@ public class ApiTestCaseBatchRunService {
         List<ExecTaskItem> execTaskItems = extExecTaskItemMapper.selectRerunIdAndResourceIdByTaskId(execTask.getId());
         ApiRunModeConfigDTO runModeConfig = getRunModeConfig(execTask);
 
-        // 记录用例和任务的映射
-        Map<String, String> resourceExecTaskItemMap = new TreeMap<>();
-        execTaskItems.forEach(item -> resourceExecTaskItemMap.put(item.getResourceId(), item.getId()));
+        Map<String, String> taskItemIdByCaseId = new TreeMap<>();
+        execTaskItems.forEach(item -> taskItemIdByCaseId.put(item.getResourceId(), item.getId()));
 
         TaskBatchRequestDTO taskRequest = getTaskBatchRequestDTO(projectId, runModeConfig);
         taskRequest.getTaskInfo().setTaskId(execTask.getId());
@@ -531,7 +519,7 @@ public class ApiTestCaseBatchRunService {
         taskRequest.getTaskInfo().setRerun(true);
 
         // 记录任务项，用于统计整体执行情况
-        apiExecutionSetService.initSet(execTask.getId(), new ArrayList<>(resourceExecTaskItemMap.values()));
-        apiBatchRunBaseService.parallelBatchExecute(taskRequest, runModeConfig, resourceExecTaskItemMap);
+        apiExecutionSetService.initSet(execTask.getId(), new ArrayList<>(taskItemIdByCaseId.values()));
+        apiBatchRunBaseService.parallelBatchExecute(taskRequest, runModeConfig, taskItemIdByCaseId);
     }
 }

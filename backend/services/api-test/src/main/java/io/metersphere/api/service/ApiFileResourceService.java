@@ -59,7 +59,7 @@ public class ApiFileResourceService {
     }
 
     /**
-     * 根据文件ID，查询minio中对应目录下的文件名称
+     * 根据文件 ID 查询临时目录中的文件名。
      */
     public String getTempFileNameByFileId(String fileId) {
         return commonFileService.getTempFileNameByFileId(fileId);
@@ -207,13 +207,13 @@ public class ApiFileResourceService {
         // 处理本地上传的文件
         List<ApiFileResource> apiFileResources = getByResourceIds(resourceIds);
 
-        List<String> hasFileResourceIds = apiFileResources.stream()
+        List<String> resourceIdsWithFiles = apiFileResources.stream()
                 .map(ApiFileResource::getResourceId)
                 .toList();
 
-        deleteByResourceIds(hasFileResourceIds);
+        deleteByResourceIds(resourceIdsWithFiles);
 
-        for (String resourceId : hasFileResourceIds) {
+        for (String resourceId : resourceIdsWithFiles) {
             // 删除文件
             FileRequest request = new FileRequest();
             request.setFolder(dirPrefix + resourceId);
@@ -292,7 +292,7 @@ public class ApiFileResourceService {
                     fileCopyRequest.setCopyfileName(item.getFileName());
                     fileCopyRequest.setFileName(item.getFileName());
                     fileCopyRequest.setFolder(targetFolder + "/" + item.getFileId());
-                    // 将文件从临时目录复制到资源目录
+                    // 将文件从源资源目录复制到目标资源目录
                     defaultRepository.copyFile(fileCopyRequest);
                     ApiFileResource apiFileResource = new ApiFileResource();
                     apiFileResource.setFileId(item.getFileId());
@@ -336,20 +336,13 @@ public class ApiFileResourceService {
         apiFileResourceMapper.batchInsert(insertApiFileResourceList);
     }
 
-
     /**
-     * 转存附近至文件库
+     * 将资源附件转存到文件库。尚未关联资源的附件从临时目录读取，转存成功后删除其临时目录。
      *
      * @param request     请求参数
      * @param currentUser 当前用户
-     * @return 文件ID
-     * 这里需要判断临时文件和正式文件的存储路径
-     * *  临时文件存储路径：DefaultRepositoryDir.getSystemTempDir()+fileId+fileName
-     * *  debug正式文件存储路径：DefaultRepositoryDir.getApiDebugDir(projectId, resourceId) + "/" + fileId+fileName
-     * *  api正式文件存储路径：DefaultRepositoryDir.getApiDir(projectId, resourceId) + "/" + fileId+fileName
-     * *  apiTestCase文件存储路径：DefaultRepositoryDir.getApiCaseDir()+fileId+fileName
-     * *  apiScenario文件存储路径：DefaultRepositoryDir.getApiScenarioDir()+fileId+fileName
-     * *  apiScenario文件存储路径：DefaultRepositoryDir.getApiScenarioDir()+fileId+fileName
+     * @param folder      已关联附件所在的资源目录
+     * @return 文件库中新建文件的 ID
      */
     public String transfer(ApiTransferRequest request, String currentUser, String folder) {
         ApiFileResourceExample example = new ApiFileResourceExample();
