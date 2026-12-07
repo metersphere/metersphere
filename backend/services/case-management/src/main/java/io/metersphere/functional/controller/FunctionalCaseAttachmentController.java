@@ -89,7 +89,7 @@ public class FunctionalCaseAttachmentController {
             return functionalCaseAttachmentService.downloadPreviewImgById(request);
         } else {
             //文件库
-            return fileMetadataService.downloadPreviewImgById(request.getFileId());
+            return fileMetadataService.downloadPreviewImgById(request.getFileId(), request.getProjectId());
         }
     }
 
@@ -103,7 +103,7 @@ public class FunctionalCaseAttachmentController {
             return functionalCaseAttachmentService.downloadPreviewImgById(request);
         } else {
             //文件库
-            return fileMetadataService.downloadById(request.getFileId());
+            return fileMetadataService.downloadById(request.getFileId(), request.getProjectId());
         }
     }
 
