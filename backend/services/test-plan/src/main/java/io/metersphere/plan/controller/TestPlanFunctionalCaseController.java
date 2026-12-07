@@ -182,6 +182,7 @@ public class TestPlanFunctionalCaseController {
     @GetMapping("/detail/{id}")
     @Operation(summary = "测试计划-计划详情-功能用例-获取用例详情")
     @RequiresPermissions(PermissionConstants.FUNCTIONAL_CASE_READ)
+    @CheckOwner(resourceId = "#id", resourceType = "functional_case", relationType = "test_plan_functional_case")
     public TestPlanCaseDetailResponse getFunctionalCaseDetail(@PathVariable String id) {
         String userId = SessionUtils.getUserId();
         return testPlanFunctionalCaseService.getFunctionalCaseDetail(id, userId);

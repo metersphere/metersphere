@@ -18,6 +18,7 @@ import io.metersphere.project.service.CustomFunctionService;
 import io.metersphere.project.service.EnvironmentService;
 import io.metersphere.project.service.ProjectApplicationService;
 import io.metersphere.project.service.ProjectService;
+import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.constants.ProjectApplicationType;
 import io.metersphere.sdk.constants.StorageType;
 import io.metersphere.sdk.domain.Environment;
@@ -25,16 +26,19 @@ import io.metersphere.sdk.file.FileRequest;
 import io.metersphere.sdk.util.BeanUtils;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.domain.TestResourcePool;
 import io.metersphere.system.dto.ProtocolDTO;
 import io.metersphere.system.service.ApiPluginService;
 import io.metersphere.system.service.FileService;
 import io.metersphere.system.service.PluginLoadService;
 import io.metersphere.system.utils.ServiceUtils;
+import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
+import org.apache.shiro.authz.UnauthorizedException;
 import org.pf4j.PluginWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,6 +56,16 @@ import java.util.Map;
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class ApiTestService {
+
+    /**
+     * 读取公共脚本所需的项目内权限：拥有其中任意一个即可代表当前用户属于脚本所在项目
+     */
+    private static final List<String> COMMON_SCRIPT_READ_PERMISSIONS = List.of(
+            PermissionConstants.PROJECT_API_DEFINITION_READ,
+            PermissionConstants.PROJECT_API_DEFINITION_CASE_READ,
+            PermissionConstants.PROJECT_API_DEBUG_READ,
+            PermissionConstants.PROJECT_API_SCENARIO_READ,
+            PermissionConstants.PROJECT_CUSTOM_FUNCTION_READ);
 
     @Resource
     private ApiPluginService apiPluginService;
@@ -180,6 +194,12 @@ public class ApiTestService {
         CustomFunctionDTO customFunctionDTO = customFunctionService.get(scriptId);
         if (customFunctionDTO == null) {
             return null;
+        }
+        // 校验脚本归属：当前用户需在脚本所属项目内拥有读取权限，避免跨项目读取公共脚本
+        boolean hasProjectPermission = COMMON_SCRIPT_READ_PERMISSIONS.stream()
+                .anyMatch(permission -> SessionUtils.hasPermission(null, customFunctionDTO.getProjectId(), permission));
+        if (!hasProjectPermission) {
+            throw new UnauthorizedException(Translator.get("check_owner_case"));
         }
         CommonScriptInfo commonScriptInfo = new CommonScriptInfo();
         commonScriptInfo.setScriptLanguage(customFunctionDTO.getType());
