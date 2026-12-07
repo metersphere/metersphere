@@ -93,6 +93,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static io.metersphere.bug.enums.result.BugResultCode.BUG_NOT_EXIST;
+import static io.metersphere.bug.enums.result.BugResultCode.BUG_NOT_IN_TRASH;
 import static io.metersphere.bug.enums.result.BugResultCode.NOT_LOCAL_BUG_ERROR;
 
 /**
@@ -370,6 +371,9 @@ public class BugService {
         Bug bug = checkById(id);
         if (!Strings.CS.equals(bug.getPlatform(), BugPlatform.LOCAL.getName())) {
             throw new MSException(NOT_LOCAL_BUG_ERROR);
+        }
+        if (!BooleanUtils.isTrue(bug.getDeleted())) {
+            throw new MSException(BUG_NOT_IN_TRASH);
         }
         bugMapper.deleteByPrimaryKey(id);
     }

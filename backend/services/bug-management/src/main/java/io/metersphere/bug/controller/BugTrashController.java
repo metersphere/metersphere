@@ -53,6 +53,7 @@ public class BugTrashController {
     @GetMapping("/delete/{id}")
     @Operation(summary = "缺陷管理-回收站-彻底删除")
     @RequiresPermissions(PermissionConstants.PROJECT_BUG_DELETE)
+    @CheckOwner(resourceId = "#id", resourceType = "bug")
     @Log(type = OperationLogType.DELETE, expression = "#msClass.deleteTrashLog(#id)", msClass = BugLogService.class)
     public void deleteTrash(@PathVariable String id) {
         bugService.deleteTrash(id);

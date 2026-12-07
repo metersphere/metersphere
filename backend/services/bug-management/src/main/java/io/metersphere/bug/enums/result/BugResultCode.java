@@ -16,7 +16,12 @@ public enum BugResultCode implements IResultCode {
     /**
      * 非Local缺陷异常
      */
-    NOT_LOCAL_BUG_ERROR(108002, "not_local_bug_error");
+    NOT_LOCAL_BUG_ERROR(108002, "not_local_bug_error"),
+
+    /**
+     * 缺陷不在回收站中
+     */
+    BUG_NOT_IN_TRASH(108003, "bug_not_in_trash");
 
     private final int code;
     private final String message;
