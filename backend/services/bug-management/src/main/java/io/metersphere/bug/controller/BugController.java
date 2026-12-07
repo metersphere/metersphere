@@ -135,6 +135,7 @@ public class BugController {
     @GetMapping("/get/{id}")
     @Operation(summary = "缺陷管理-列表-查看缺陷(详情&&编辑&&复制)")
     @RequiresPermissions(PermissionConstants.PROJECT_BUG_READ)
+    @CheckOwner(resourceId = "#id", resourceType = "bug")
     public BugDetailDTO get(@PathVariable String id) {
         return bugService.get(id, SessionUtils.getUserId(), Objects.requireNonNull(SessionUtils.getUser()).getLanguage());
     }
