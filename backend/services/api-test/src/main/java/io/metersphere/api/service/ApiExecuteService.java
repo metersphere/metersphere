@@ -141,9 +141,8 @@ public class ApiExecuteService {
             File file = new File(home);
             if (file.exists()) {
                 return home;
-            } else {
-                return jmeterProperties.getHome();
             }
+            return jmeterProperties.getHome();
         } catch (Exception e) {
             return jmeterProperties.getHome();
         }
@@ -170,7 +169,7 @@ public class ApiExecuteService {
             taskInfo = setTaskRequestParams(taskInfo);
             // 前端调试由前端调用本地资源池执行，这里生成文件清单
             apiExecuteTaskTokenService.initFileManifest(taskInfo, taskItem);
-            // 清空mino和kafka配置信息，避免前端获取
+            // 清空 MinIO 和 Kafka 配置，避免前端获取
             taskInfo.setMinioConfig(null);
             taskInfo.setKafkaConfig(null);
             // 前端调试返回执行参数，由前端调用本地资源池执行
@@ -238,9 +237,8 @@ public class ApiExecuteService {
             if (e.getErrorCode() == ApiResultCode.EXECUTE_RESOURCE_POOL_NOT_CONFIG) {
                 // 提示没有可用资源池
                 throw new MSException(ApiResultCode.TASK_ERROR_MESSAGE_INVALID_RESOURCE_POOL);
-            } else {
-                throw e;
             }
+            throw e;
         }
     }
 
@@ -302,7 +300,7 @@ public class ApiExecuteService {
             throw new MSException(RESOURCE_POOL_EXECUTE_ERROR, e.getMessage());
         }
 
-        // 清空mino和kafka配置信息，避免前端获取
+        // 清空 MinIO 和 Kafka 配置，避免前端获取
         taskInfo.setMinioConfig(null);
         taskInfo.setKafkaConfig(null);
 
@@ -595,7 +593,7 @@ public class ApiExecuteService {
      * 公共脚本执行
      *
      * @param runRequest 执行参数
-     * @return 报告ID
+     * @return 脚本执行的任务请求
      */
     public TaskRequestDTO runScript(CustomFunctionRunRequest runRequest) {
         String reportId = runRequest.getReportId();
@@ -653,9 +651,7 @@ public class ApiExecuteService {
     }
 
     /**
-     * 处理脚本执行所需要的jar包
-     *
-     * @param taskInfo
+     * 设置当前项目执行脚本所需的 JAR 包
      */
     private void setTaskFuncJarParam(TaskInfo taskInfo) {
         // 获取函数jar包
@@ -674,9 +670,7 @@ public class ApiExecuteService {
     }
 
     /**
-     * 处理脚本执行所需要的jar包
-     *
-     * @param taskItem
+     * 设置任务项引用的项目所需的 JAR 包
      */
     private void setTaskFuncJarParam(TaskItem taskItem, List<String> projectIds) {
         if (CollectionUtils.isEmpty(projectIds)) {
@@ -690,8 +684,6 @@ public class ApiExecuteService {
 
     /**
      * 处理没有保存的临时文件
-     *
-     * @param runRequest
      */
     private void setTaskTmpFileParam(ApiResourceRunRequest runRequest, TaskResourceFile taskResourceFile) {
         // 没有保存的本地临时文件
@@ -719,8 +711,6 @@ public class ApiExecuteService {
 
     /**
      * 处理运行的资源所关联的文件信息
-     *
-     * @param runRequest
      */
     private void setTaskRefFileParam(ApiResourceRunRequest runRequest, TaskResourceFile taskResourceFile, String resourceId) {
         // 查询包括资源所需的文件
@@ -729,8 +719,8 @@ public class ApiExecuteService {
         List<String> resourceIds = new ArrayList<>(resourceIdsSet);
         SubListUtils.dealForSubList(resourceIds, 50, subResourceIds -> {
             // 查询通过本地上传的文件
-            List<ApiExecuteFileInfo> localFiles = apiFileResourceService.getByResourceIds(subResourceIds).
-                    stream()
+            List<ApiExecuteFileInfo> localFiles = apiFileResourceService.getByResourceIds(subResourceIds)
+                    .stream()
                     .map(file -> {
                         ApiExecuteFileInfo apiExecuteFileInfo = getApiExecuteFileInfo(file.getFileId(), file.getFileName(), file.getProjectId());
                         // 本地上传的文件需要 resourceId 查询对应的目录
@@ -745,8 +735,8 @@ public class ApiExecuteService {
             taskResourceFile.setLocalFiles(localFiles);
 
             // 查询关联的文件管理的文件
-            List<ApiExecuteFileInfo> refFiles = fileAssociationService.getFiles(subResourceIds).
-                    stream()
+            List<ApiExecuteFileInfo> refFiles = fileAssociationService.getFiles(subResourceIds)
+                    .stream()
                     .map(file -> {
                         ApiExecuteFileInfo refFileInfo = getApiExecuteFileInfo(file.getFileId(), file.getOriginalName(),
                                 file.getProjectId(), file.getStorage());
@@ -810,7 +800,6 @@ public class ApiExecuteService {
         }
         return defaultParser.parse(msTestElement, config);
     }
-
 
     public static Map<String, String> getMinio() {
         MinioProperties minioProperties = CommonBeanFactory.getBean(MinioProperties.class);
@@ -879,29 +868,24 @@ public class ApiExecuteService {
 
     public void write2Response(InputStream in, HttpServletResponse response) {
         response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
-        try (OutputStream out = response.getOutputStream()) {
-            int len;
-            byte[] bytes = new byte[1024 * 2];
-            while ((len = in.read(bytes)) != -1) {
-                out.write(bytes, 0, len);
-            }
-            out.flush();
-        } catch (Exception e) {
-            LogUtils.error(e);
-        } finally {
+        try (in; OutputStream out = response.getOutputStream()) {
             try {
-                in.close();
-            } catch (IOException e) {
+                int bytesRead;
+                byte[] buffer = new byte[2 * 1024];
+                while ((bytesRead = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, bytesRead);
+                }
+                out.flush();
+            } catch (Exception e) {
                 LogUtils.error(e);
             }
+        } catch (IOException e) {
+            LogUtils.error(e);
         }
     }
 
     /**
-     * 单接口执行
-     *
-     * @param runRequest
-     * @return
+     * 执行单个接口
      */
     public TaskRequestDTO apiExecute(ApiResourceRunRequest runRequest, TaskRequestDTO taskRequest, ApiParamConfig apiParamConfig) {
         // 设置使用脚本前后置的公共脚本信息
@@ -914,8 +898,6 @@ public class ApiExecuteService {
     /**
      * 处理环境的 HTTP 配置模块匹配规则
      * 查询新增子模块
-     *
-     * @param envInfoDTO
      */
     public void handleHttpModuleMatchRule(EnvironmentInfoDTO envInfoDTO) {
         if (envInfoDTO == null || envInfoDTO.getConfig() == null) {
@@ -932,17 +914,16 @@ public class ApiExecuteService {
 
             EnvApiModuleRequest envApiModuleRequest = new EnvApiModuleRequest();
             envApiModuleRequest.setProjectId(envInfoDTO.getProjectId());
-            List<ApiModuleDTO> apiModuleDTOS = selectModules.stream().map(selectModule -> {
+            List<ApiModuleDTO> requestedModules = selectModules.stream().map(selectModule -> {
                 ApiModuleDTO apiModuleDTO = new ApiModuleDTO();
                 apiModuleDTO.setModuleId(selectModule.getModuleId());
                 apiModuleDTO.setContainChildModule(selectModule.getContainChildModule());
                 return apiModuleDTO;
             }).toList();
-            envApiModuleRequest.setSelectedModules(apiModuleDTOS);
+            envApiModuleRequest.setSelectedModules(requestedModules);
             EnvApiTreeDTO envApiTreeDTO = apiDefinitionModuleService.envTree(envApiModuleRequest);
             List<ApiModuleDTO> selectedModules = envApiTreeDTO.getSelectedModules();
             List<String> moduleIds = selectedModules.stream().map(ApiModuleDTO::getModuleId).toList();
-
 
             // 重新设置选中的模块ID
             moduleMatchRule.setModules(null);
