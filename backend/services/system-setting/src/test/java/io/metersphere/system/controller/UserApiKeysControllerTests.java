@@ -235,5 +235,30 @@ public class UserApiKeysControllerTests extends BaseTest {
 
     }
 
+    @Test
+    @Order(8)
+    public void testValidateForgedSignatureRejected() throws Exception {
+        // 取一个启用且未过期的 key
+        List<UserKey> userKeys = userKeyMapper.selectByExample(new UserKeyExample());
+        UserKey validKey = userKeys.stream()
+                .filter(k -> !k.getId().equals(userKeyId))
+                .filter(k -> Boolean.TRUE.equals(k.getEnable()))
+                .filter(k -> Boolean.TRUE.equals(k.getForever())
+                        || (k.getExpireTime() != null && k.getExpireTime() > System.currentTimeMillis()))
+                .findFirst()
+                .orElseThrow();
+        // 伪造明文签名 accessKey|timestamp（不是 AES 密文）。
+        // 修复前 aesDecrypt 在解密失败时会回退返回原文，导致该签名被当作合法签名通过校验。
+        String forgedSignature = validKey.getAccessKey() + "|" + System.currentTimeMillis();
+        MockHttpServletRequestBuilder requestBuilder = MockMvcRequestBuilders.get(VALIDATE);
+        requestBuilder
+                .header(SessionConstants.HEADER_TOKEN, sessionId)
+                .header(SessionConstants.CSRF_TOKEN, csrfToken)
+                .header(HttpHeaders.ACCEPT_LANGUAGE, "zh-CN")
+                .header(SessionConstants.ACCESS_KEY, validKey.getAccessKey())
+                .header(SessionConstants.SIGNATURE, forgedSignature);
+        mockMvc.perform(requestBuilder).andExpect(status().is5xxServerError());
+    }
+
 
 }

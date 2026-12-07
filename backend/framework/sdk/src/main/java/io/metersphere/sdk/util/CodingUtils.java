@@ -153,6 +153,28 @@ public class CodingUtils {
         }
     }
 
+    /**
+     * AES 严格解密：与 {@link #aesDecrypt} 不同，解密失败时直接抛异常，不会回退返回原文。
+     * 用于签名等安全校验场景，避免非加密字符串被当作合法密文通过校验。
+     */
+    public static String aesDecryptStrict(String src, String secretKey, String iv) {
+        if (StringUtils.isBlank(secretKey)) {
+            throw new RuntimeException("secretKey is empty");
+        }
+        try {
+            byte[] raw = secretKey.getBytes(UTF_8);
+            SecretKeySpec secretKeySpec = new SecretKeySpec(raw, "AES");
+            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+            IvParameterSpec iv1 = new IvParameterSpec(iv.getBytes());
+            cipher.init(Cipher.DECRYPT_MODE, secretKeySpec, iv1);
+            byte[] encrypted1 = Base64.decodeBase64(src);
+            byte[] original = cipher.doFinal(encrypted1);
+            return new String(original, UTF_8);
+        } catch (Exception e) {
+            throw new RuntimeException("decrypt error", e);
+        }
+    }
+
     public static String secretKey() {
         try {
             KeyGenerator keyGen = KeyGenerator.getInstance("AES");
