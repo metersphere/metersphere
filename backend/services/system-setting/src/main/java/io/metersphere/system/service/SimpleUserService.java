@@ -6,6 +6,8 @@ import io.metersphere.project.mapper.ProjectMapper;
 import io.metersphere.sdk.constants.EmailInviteSource;
 import io.metersphere.sdk.constants.OperationLogConstants;
 import io.metersphere.sdk.constants.ParamConstants;
+import io.metersphere.sdk.constants.UserRoleEnum;
+import io.metersphere.sdk.constants.UserRoleType;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.*;
 import io.metersphere.system.controller.result.SystemResultCode;
@@ -425,6 +427,8 @@ public class SimpleUserService {
     private SystemParameterMapper systemParameterMapper;
     @Resource
     private ProjectMapper projectMapper;
+    @Resource
+    private UserRoleMapper userRoleMapper;
 
     public UserInviteResponse saveInviteRecord(UserInviteRequest request, String inviteSource, SessionUser inviteUser) {
         Map<String, String> errorMap = this.validateUserInfo(request.getInviteEmails());
@@ -454,6 +458,20 @@ public class SimpleUserService {
                 throw new MSException(Translator.get("project_not_exist"));
             }
             request.setOrganizationId(project.getOrganizationId());
+
+            // 校验角色归属: 仅允许邀请分配当前项目(或全局)的项目级角色, 防止通过邀请越权提升为系统/组织级角色
+            if (request.getUserRoleIds() != null && !request.getUserRoleIds().isEmpty()) {
+                UserRoleExample userRoleExample = new UserRoleExample();
+                userRoleExample.createCriteria().andIdIn(request.getUserRoleIds());
+                var inviteRoles = userRoleMapper.selectByExample(userRoleExample);
+                boolean hasInvalidRole = inviteRoles.stream().anyMatch(role ->
+                        !UserRoleType.PROJECT.name().equals(role.getType())
+                        || !(Strings.CS.equals(role.getScopeId(), request.getProjectId())
+                             || Strings.CS.equals(role.getScopeId(), UserRoleEnum.GLOBAL.toString())));
+                if (hasInvalidRole) {
+                    throw new MSException(SystemResultCode.NO_PROJECT_USER_ROLE_PERMISSION);
+                }
+            }
 
             logProjectId = project.getId();
             logOrgId = project.getOrganizationId();

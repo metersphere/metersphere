@@ -370,6 +370,13 @@ public class ProjectUserRoleControllerTests extends BaseTest {
         request.setUserRoleId("default-pro-role-id-x");
         // 用户组不存在
         this.requestPost(PROJECT_USER_ROLE_ADD_MEMBER, request, status().is5xxServerError());
+
+        request = new ProjectUserRoleMemberEditRequest();
+        request.setProjectId("default-project-2");
+        request.setUserIds(List.of("admin"));
+        request.setUserRoleId(InternalUserRole.ADMIN.getValue());
+        // 系统管理员角色不属于项目级角色, 不能作为项目角色分配
+        this.requestPost(PROJECT_USER_ROLE_ADD_MEMBER, request, status().is5xxServerError());
     }
 
     @Test

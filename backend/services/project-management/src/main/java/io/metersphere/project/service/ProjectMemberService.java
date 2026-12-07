@@ -186,8 +186,8 @@ public class ProjectMemberService {
         // 添加新的用户组
         List<UserRoleRelation> relations = new ArrayList<>();
         request.getRoleIds().forEach(roleId -> {
-            // 用户不存在或用户组不存在, 则不添加
-            if (isUserOrRoleNotExist(request.getUserId(), roleId)) {
+            // 用户不存在或用户组不存在、或用户组不属于本项目(非项目级/非本项目或全局), 则不添加
+            if (isUserOrRoleNotExist(request.getUserId(), roleId) || !isRoleAssignableToProject(roleId, request.getProjectId())) {
                 return;
             }
             UserRoleRelation relation = new UserRoleRelation();
@@ -297,8 +297,8 @@ public class ProjectMemberService {
             // 追加的用户组ID, 操作记录使用
             List<String> roleIds = new ArrayList<>();
             request.getRoleIds().forEach(roleId -> {
-                // 用户不存在或用户组不存在, 则不添加
-                if (isUserOrRoleNotExist(userId, roleId)) {
+                // 用户不存在或用户组不存在、或用户组不属于本项目(非项目级/非本项目或全局), 则不添加
+                if (isUserOrRoleNotExist(userId, roleId) || !isRoleAssignableToProject(roleId, request.getProjectId())) {
                     return;
                 }
                 // 如果该用户已经添加至该用户组, 则不再添加
@@ -403,6 +403,24 @@ public class ProjectMemberService {
         UserExample example = new UserExample();
         example.createCriteria().andIdEqualTo(userId).andDeletedEqualTo(false);
         return CollectionUtils.isEmpty(userMapper.selectByExample(example)) || userRoleMapper.selectByPrimaryKey(roleId) == null;
+    }
+
+    /**
+     * 校验用户组是否可作为项目角色分配给指定项目。
+     * 仅允许：类型为项目级(PROJECT) 且 归属为当前项目或全局(global) 的用户组，
+     * 避免项目管理员通过分配系统级/组织级或其他项目的用户组实现越权提升。
+     *
+     * @param roleId    用户组ID
+     * @param projectId 项目ID
+     * @return 是否可分配
+     */
+    private boolean isRoleAssignableToProject(String roleId, String projectId) {
+        UserRole userRole = userRoleMapper.selectByPrimaryKey(roleId);
+        if (userRole == null || !UserRoleType.PROJECT.name().equals(userRole.getType())) {
+            return false;
+        }
+        return Objects.equals(userRole.getScopeId(), projectId)
+                || Objects.equals(userRole.getScopeId(), UserRoleEnum.GLOBAL.toString());
     }
 
     /**
