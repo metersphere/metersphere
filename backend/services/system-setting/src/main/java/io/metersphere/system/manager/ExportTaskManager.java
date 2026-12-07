@@ -37,22 +37,33 @@ public class ExportTaskManager {
     private ExportTaskMapper exportTaskMapper;
 
     public static Map<String, Future<?>> map = new ConcurrentHashMap<>();
+    /**
+     * 记录每个导出任务对应的执行器，用于在任务完成或取消后关闭执行器、释放工作线程
+     */
+    private static final Map<String, ExecutorService> executorMap = new ConcurrentHashMap<>();
     public static final String EXPORT_CONSUME = "export_consume";
 
 
     public <T> ExportTask exportAsyncTask(String projectId, String fileId, String userId, String type, T t, Function<Object, Object> selectListFunc) throws InterruptedException {
         ExportTask exportTask = buildExportTask(projectId, fileId, userId, type);
+        String taskId = exportTask.getId();
         ExecutorService executorService = Executors.newFixedThreadPool(1);
         Future<?> future = executorService.submit(() -> {
-            if  (!Thread.currentThread().isInterrupted()) {
-                // 线程任务逻辑
-                LogUtils.info("Thread has been start.");
-                selectListFunc.apply(t);
-            } else {
-                LogUtils.info("Thread has been interrupted.");
+            try {
+                if  (!Thread.currentThread().isInterrupted()) {
+                    // 线程任务逻辑
+                    LogUtils.info("Thread has been start.");
+                    selectListFunc.apply(t);
+                } else {
+                    LogUtils.info("Thread has been interrupted.");
+                }
+            } finally {
+                // 任务结束(成功/异常/中断)后关闭执行器，避免工作线程常驻导致线程泄漏
+                executorService.shutdown();
             }
         });
-        map.put(exportTask.getId(), future);
+        map.put(taskId, future);
+        executorMap.put(taskId, executorService);
         return exportTask;
     }
 
@@ -86,10 +97,13 @@ public class ExportTaskManager {
         ExportTask exportTask = JSON.parseObject(record.value(), ExportTask.class);
         if (exportTask != null && StringUtils.isNotBlank(exportTask.getId())) {
             String id = exportTask.getId();
-            if (map.containsKey(id)) {
-                map.get(id).cancel(true);
-                map.remove(id);
+            Future<?> future = map.remove(id);
+            if (future != null) {
+                // 请求中断任务线程；任务尚未开始执行时 cancel 不会进入任务体，需由下方关闭执行器兜底
+                future.cancel(true);
             }
+            // 关闭执行器，释放工作线程，避免取消后线程常驻
+            shutdownExecutor(id);
             exportTaskMapper.updateByPrimaryKeySelective(exportTask);
         }
     }
@@ -99,7 +113,21 @@ public class ExportTaskManager {
         for (String next : map.keySet()) {
             if (map.get(next) != null && map.get(next).isDone()) {
                 map.remove(next);
+                // 任务已完成，关闭其执行器并释放工作线程
+                shutdownExecutor(next);
             }
+        }
+    }
+
+    /**
+     * 关闭并移除指定导出任务对应的执行器，释放其工作线程
+     *
+     * @param id 导出任务ID
+     */
+    private static void shutdownExecutor(String id) {
+        ExecutorService executorService = executorMap.remove(id);
+        if (executorService != null) {
+            executorService.shutdown();
         }
     }
 
