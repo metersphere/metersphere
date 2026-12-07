@@ -17,6 +17,12 @@ public class ApiKeyHandler {
 
     public static final String API_SIGNATURE = "signature";
 
+    /**
+     * 统一的鉴权失败提示：不区分 accessKey 是否存在、是否禁用、是否过期、签名是否合法，
+     * 避免响应中泄露密钥相关信息，也避免被用于探测密钥状态。
+     */
+    private static final String AUTH_FAILED_MESSAGE = "Authentication failed";
+
     public static String getUser(HttpServletRequest request) {
         if (request == null) {
             return null;
@@ -37,38 +43,39 @@ public class ApiKeyHandler {
         }
         UserKey userKey = CommonBeanFactory.getBean(UserKeyService.class).getUserKey(accessKey);
         if (userKey == null) {
-            throw new RuntimeException("invalid accessKey");
+            throw new RuntimeException(AUTH_FAILED_MESSAGE);
         }
         if (BooleanUtils.isFalse(userKey.getEnable())) {
-            throw new RuntimeException("accessKey is disabled");
+            throw new RuntimeException(AUTH_FAILED_MESSAGE);
         }
         if (BooleanUtils.isFalse(userKey.getForever())) {
             if (userKey.getExpireTime() == null || userKey.getExpireTime() < System.currentTimeMillis()) {
-                throw new RuntimeException("accessKey is expired");
+                throw new RuntimeException(AUTH_FAILED_MESSAGE);
             }
         }
         String signatureDecrypt;
         try {
-            signatureDecrypt = CodingUtils.aesDecrypt(signature, userKey.getSecretKey(), accessKey);
+            // 严格解密：非 AES 密文的签名（例如伪造的明文 accessKey|timestamp）会直接解密失败，避免绕过校验
+            signatureDecrypt = CodingUtils.aesDecryptStrict(signature, userKey.getSecretKey(), accessKey);
         } catch (Throwable t) {
-            throw new RuntimeException("invalid signature");
+            throw new RuntimeException(AUTH_FAILED_MESSAGE);
         }
         String[] signatureArray = StringUtils.split(StringUtils.trimToNull(signatureDecrypt), "|");
         if (signatureArray == null || signatureArray.length < 2) {
-            throw new RuntimeException("invalid signature");
+            throw new RuntimeException(AUTH_FAILED_MESSAGE);
         }
         if (!MessageDigest.isEqual(accessKey.getBytes(StandardCharsets.UTF_8), signatureArray[0].getBytes(StandardCharsets.UTF_8))) {
-            throw new RuntimeException("invalid signature");
+            throw new RuntimeException(AUTH_FAILED_MESSAGE);
         }
         long signatureTime;
         try {
             signatureTime = Long.parseLong(signatureArray[signatureArray.length - 1]);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException(AUTH_FAILED_MESSAGE);
         }
         if (Math.abs(System.currentTimeMillis() - signatureTime) > 1800000) {
             //签名30分钟超时
-            throw new RuntimeException("expired signature");
+            throw new RuntimeException(AUTH_FAILED_MESSAGE);
         }
         return userKey.getCreateUser();
     }

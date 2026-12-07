@@ -5,7 +5,6 @@ import com.alibaba.excel.util.BooleanUtils;
 import io.metersphere.sdk.constants.HttpMethodConstants;
 import io.metersphere.sdk.constants.OperationLogConstants;
 import io.metersphere.sdk.exception.MSException;
-import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.domain.UserKey;
 import io.metersphere.system.domain.UserKeyExample;
@@ -75,8 +74,8 @@ public class UserKeyService {
                 .method(HttpMethodConstants.GET.name())
                 .path("/user/api/key/add")
                 .sourceId(userKeys.getId())
-                .content(userKeys.getAccessKey())
-                .originalValue(JSON.toJSONBytes(userKeys))
+                .content(UserKeyLogService.maskAccessKey(userKeys.getAccessKey()))
+                .originalValue(UserKeyLogService.toSafeLogValue(userKeys))
                 .build().getLogDTO();
         operationLogService.add(dto);
     }
