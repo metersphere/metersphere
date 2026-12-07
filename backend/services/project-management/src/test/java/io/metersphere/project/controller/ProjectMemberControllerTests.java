@@ -2,13 +2,17 @@ package io.metersphere.project.controller;
 
 import io.metersphere.project.dto.ProjectUserDTO;
 import io.metersphere.project.request.*;
+import io.metersphere.sdk.constants.InternalUserRole;
 import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.constants.SessionConstants;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.system.base.BaseTest;
 import io.metersphere.system.controller.handler.ResultHolder;
+import io.metersphere.system.domain.UserRoleRelationExample;
 import io.metersphere.system.dto.request.UserInviteRequest;
+import io.metersphere.system.mapper.UserRoleRelationMapper;
 import io.metersphere.system.utils.Pager;
+import jakarta.annotation.Resource;
 import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -44,6 +48,9 @@ public class ProjectMemberControllerTests extends BaseTest {
     public static final String BATCH_REMOVE_MEMBER = "/project/member/batch/remove";
     public static final String COMMENT_USER_OPTION = "/project/member/comment/user-option";
     public static final String UPDATE_MEMBER_ROLE = "/project/member/update-member";
+
+    @Resource
+    private UserRoleRelationMapper userRoleRelationMapper;
 
     @Test
     @Order(1)
@@ -318,5 +325,25 @@ public class ProjectMemberControllerTests extends BaseTest {
         // 权限校验
         request.setProjectId(DEFAULT_PROJECT_ID);
         requestPostPermissionTest(PermissionConstants.PROJECT_USER_UPDATE, UPDATE_MEMBER, request);
+    }
+
+    @Test
+    @Order(19)
+    public void testAssignSystemRoleRejected() throws Exception {
+        String userId = "default-project-member-user-1";
+        String projectId = "default-project-member-test";
+        ProjectMemberAddRoleRequest request = new ProjectMemberAddRoleRequest();
+        request.setProjectId(projectId);
+        request.setSelectAll(false);
+        request.setSelectIds(List.of(userId));
+        // 尝试分配系统管理员角色
+        request.setRoleIds(List.of(InternalUserRole.ADMIN.getValue()));
+        this.requestPost(ADD_ROLE, request, status().isOk());
+        // 系统管理员角色不属于项目级角色, 不能被分配为项目角色
+        UserRoleRelationExample example = new UserRoleRelationExample();
+        example.createCriteria().andUserIdEqualTo(userId)
+                .andRoleIdEqualTo(InternalUserRole.ADMIN.getValue())
+                .andSourceIdEqualTo(projectId);
+        Assertions.assertEquals(0, userRoleRelationMapper.countByExample(example));
     }
 }

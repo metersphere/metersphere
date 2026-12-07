@@ -8,6 +8,7 @@ import io.metersphere.project.request.ProjectUserRoleMemberEditRequest;
 import io.metersphere.project.request.ProjectUserRoleMemberRequest;
 import io.metersphere.project.request.ProjectUserRoleRequest;
 import io.metersphere.sdk.constants.InternalUserRole;
+import io.metersphere.sdk.constants.UserRoleEnum;
 import io.metersphere.sdk.constants.UserRoleType;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.Translator;
@@ -115,6 +116,8 @@ public class ProjectUserRoleService extends BaseUserRoleService {
         Project project = projectMapper.selectByPrimaryKey(request.getProjectId());
         request.getUserIds().forEach(userId -> {
             checkMemberParam(userId, request.getUserRoleId());
+            // 校验用户组归属: 仅允许分配当前项目(或全局)的项目级用户组, 防止越权提升
+            checkRoleAssignableToProject(request.getUserRoleId(), request.getProjectId());
             UserRoleRelation relation = new UserRoleRelation();
             relation.setId(IDGenerator.nextStr());
             relation.setUserId(userId);
@@ -185,6 +188,25 @@ public class ProjectUserRoleService extends BaseUserRoleService {
      */
     private void checkProjectUserRole(UserRole userRole) {
         if (!UserRoleType.PROJECT.name().equals(userRole.getType())) {
+            throw new MSException(NO_PROJECT_USER_ROLE_PERMISSION);
+        }
+    }
+
+    /**
+     * 校验用户组是否可作为项目角色分配给指定项目。
+     * 仅允许: 类型为项目级(PROJECT) 且 归属为当前项目或全局(global) 的用户组,
+     * 避免通过分配系统级/组织级或其他项目的用户组实现越权提升。
+     *
+     * @param roleId    用户组ID
+     * @param projectId 项目ID
+     */
+    private void checkRoleAssignableToProject(String roleId, String projectId) {
+        UserRole userRole = userRoleMapper.selectByPrimaryKey(roleId);
+        boolean assignable = userRole != null
+                && UserRoleType.PROJECT.name().equals(userRole.getType())
+                && (Strings.CS.equals(userRole.getScopeId(), projectId)
+                    || Strings.CS.equals(userRole.getScopeId(), UserRoleEnum.GLOBAL.toString()));
+        if (!assignable) {
             throw new MSException(NO_PROJECT_USER_ROLE_PERMISSION);
         }
     }
