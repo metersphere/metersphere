@@ -301,7 +301,23 @@ public class FileMetadataService {
     }
 
     public ResponseEntity<byte[]> downloadById(String id) {
+        return download(fileMetadataMapper.selectByPrimaryKey(id));
+    }
+
+    public ResponseEntity<byte[]> downloadById(String id, String projectId) {
+        return download(getProjectFile(id, projectId));
+    }
+
+    private FileMetadata getProjectFile(String id, String projectId) {
         FileMetadata fileMetadata = fileMetadataMapper.selectByPrimaryKey(id);
+        if (fileMetadata == null || StringUtils.isBlank(projectId)
+                || !StringUtils.equals(projectId, fileMetadata.getProjectId())) {
+            throw new MSException("file.not.exist");
+        }
+        return fileMetadata;
+    }
+
+    private ResponseEntity<byte[]> download(FileMetadata fileMetadata) {
         byte[] bytes = this.getFileByte(fileMetadata);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("application/octet-stream"))
@@ -445,7 +461,14 @@ public class FileMetadataService {
     }
 
     public ResponseEntity<byte[]> downloadPreviewImgById(String id) {
-        FileMetadata fileMetadata = fileMetadataMapper.selectByPrimaryKey(id);
+        return previewImage(fileMetadataMapper.selectByPrimaryKey(id));
+    }
+
+    public ResponseEntity<byte[]> downloadPreviewImgById(String id, String projectId) {
+        return previewImage(getProjectFile(id, projectId));
+    }
+
+    private ResponseEntity<byte[]> previewImage(FileMetadata fileMetadata) {
         byte[] bytes = new byte[]{};
 
         MediaType contentType = MediaType.parseMediaType("application/octet-stream");

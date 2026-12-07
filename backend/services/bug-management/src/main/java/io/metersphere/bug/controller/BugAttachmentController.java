@@ -89,7 +89,7 @@ public class BugAttachmentController {
     public ResponseEntity<byte[]> preview(@Validated @RequestBody BugFileSourceRequest request) {
         if (request.getAssociated()) {
             // 文件库
-            return fileMetadataService.downloadPreviewImgById(request.getFileId());
+            return fileMetadataService.downloadPreviewImgById(request.getFileId(), request.getProjectId());
         } else {
             // 本地
             return bugAttachmentService.downloadOrPreview(request);
@@ -103,7 +103,7 @@ public class BugAttachmentController {
     public ResponseEntity<byte[]> download(@Validated @RequestBody BugFileSourceRequest request) {
         if (request.getAssociated()) {
             // 文件库
-            return fileMetadataService.downloadById(request.getFileId());
+            return fileMetadataService.downloadById(request.getFileId(), request.getProjectId());
         } else {
             // 本地
             return bugAttachmentService.downloadOrPreview(request);
