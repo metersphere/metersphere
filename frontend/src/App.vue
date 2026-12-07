@@ -19,7 +19,7 @@
   import useAIStore from '@/store/modules/setting/ai';
   import useLicenseStore from '@/store/modules/setting/license';
   import { getQueryVariable, getUrlParameterWidthRegExp } from '@/utils';
-  import { setLoginExpires, setLongType, setToken } from '@/utils/auth';
+  import { getToken, setLoginExpires, setLongType, setToken } from '@/utils/auth';
   import { getLocalStorage, setLocalStorage } from '@/utils/local-storage';
   import { setFavicon, watchStyle, watchTheme } from '@/utils/theme';
 
@@ -63,16 +63,35 @@
       if (licenseStore.hasLicense()) {
         appStore.initPageConfig(); // 初始化页面配置
       }
-      // 项目初始化时需要获取基础设置信息，看当前站点 url是否为系统内置默认地址，如果是需要替换为当前项目部署的 url 地址
-      const isInitUrl = getLocalStorage('isInitUrl'); // 是否已经初始化过 url
-      if (isInitUrl === 'true') return;
-      await saveBaseUrl(window.location.origin);
-      setLocalStorage('isInitUrl', 'true'); // 设置已经初始化过 url，避免重复初始化
     } catch (error) {
       // eslint-disable-next-line no-console
       console.log(error);
     }
   });
+
+  // 登录信息就绪后，由有系统设置修改权限的用户初始化站点地址。
+  watch(
+    () => userStore.userRolePermissions,
+    async () => {
+      const { sessionId, csrfToken } = getToken();
+      if (
+        !sessionId ||
+        !csrfToken ||
+        getLocalStorage('isInitUrl') === 'true' ||
+        !hasAnyPermission(['SYSTEM_PARAMETER_SETTING_BASE:READ+UPDATE'], ['SYSTEM'])
+      ) {
+        return;
+      }
+      try {
+        await saveBaseUrl(window.location.origin);
+        setLocalStorage('isInitUrl', 'true');
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.log(error);
+      }
+    },
+    { immediate: true }
+  );
 
   // 获取公钥
   const getPublicKey = async () => {
