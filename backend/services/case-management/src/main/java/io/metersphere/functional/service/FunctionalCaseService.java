@@ -454,7 +454,7 @@ public class FunctionalCaseService {
         OptionDTO caseOption = new OptionDTO();
         caseOption.setId("caseComment");
         caseOption.setName(String.valueOf(caseComment));
-        commentList.add(0, caseOption);
+        commentList.addFirst(caseOption);
         CaseReviewHistoryExample caseReviewHistoryExample = new CaseReviewHistoryExample();
         caseReviewHistoryExample.createCriteria().andCaseIdEqualTo(functionalCaseDetailDTO.getId());
         long reviewComment = caseReviewHistoryMapper.countByExample(caseReviewHistoryExample);
@@ -722,7 +722,7 @@ public class FunctionalCaseService {
      * 根据用例id 获取用例是否存在多个版本
      *
      * @param functionalCaseId functionalCaseId
-     * @return List<FunctionalCaseVersionDTO>
+     * @return {@code List<FunctionalCaseVersionDTO>}
      */
     public List<FunctionalCaseVersionDTO> getFunctionalCaseVersion(String functionalCaseId) {
         FunctionalCase functionalCase = checkFunctionalCase(functionalCaseId);
@@ -733,7 +733,7 @@ public class FunctionalCaseService {
      * 列表查询
      *
      * @param request request
-     * @return List<FunctionalCasePageDTO>
+     * @return {@code List<FunctionalCasePageDTO>}
      */
     public List<FunctionalCasePageDTO> getFunctionalCasePage(FunctionalCasePageRequest request, Boolean deleted, Boolean isRepeat) {
         List<FunctionalCasePageDTO> functionalCaseLists = extFunctionalCaseMapper.list(request, deleted, isRepeat);
@@ -865,7 +865,7 @@ public class FunctionalCaseService {
                 List<FunctionalCaseCustomField> customFields = customFieldMap.get(s);
                 Long num = functionalCase.getNum();
 
-                Optional.ofNullable(functionalCase).ifPresent(functional -> {
+                Optional.of(functionalCase).ifPresent(functional -> {
                     functional.setId(id);
                     functional.setRefId(id);
                     functional.setModuleId(request.getModuleId());
@@ -929,12 +929,8 @@ public class FunctionalCaseService {
             SubListUtils.dealForSubList(addCustomFieldList, 500, subList -> {
                 functionalCaseCustomFieldService.batchSaveCustomField(subList);
             });
-            addFileAssociationMap.entrySet().forEach(entry -> {
-                functionalCaseAttachmentService.association(entry.getValue(), entry.getKey(), userId, FUNCTIONAL_CASE_BATCH_COPY_FILE_LOG_URL, request.getProjectId());
-            });
-            addLogMap.entrySet().forEach(entry -> {
-                saveAddDataLog(entry.getKey(), new FunctionalCaseHistoryLogDTO(), entry.getValue(), userId, organizationId, OperationLogType.ADD.name(), OperationLogModule.CASE_MANAGEMENT_CASE_CASE);
-            });
+            addFileAssociationMap.forEach((key, value) -> functionalCaseAttachmentService.association(value, key, userId, FUNCTIONAL_CASE_BATCH_COPY_FILE_LOG_URL, request.getProjectId()));
+            addLogMap.forEach((key, value) -> saveAddDataLog(key, new FunctionalCaseHistoryLogDTO(), value, userId, organizationId, OperationLogType.ADD.name(), OperationLogModule.CASE_MANAGEMENT_CASE_CASE));
 
             User user = userMapper.selectByPrimaryKey(userId);
             functionalCaseNoticeService.batchSendNotice(request.getProjectId(), ids, user, NoticeConstants.Event.CREATE);
@@ -999,7 +995,7 @@ public class FunctionalCaseService {
     }
 
     private void handleCustomFields(FunctionalCaseBatchEditRequest request, String userId, List<String> ids) {
-        boolean customField = Optional.ofNullable(request.getCustomField()).map(o -> o.getFieldId()).isPresent();
+        boolean customField = Optional.ofNullable(request.getCustomField()).map(CaseCustomFieldDTO::getFieldId).isPresent();
         if (customField) {
             functionalCaseCustomFieldService.batchUpdate(request.getCustomField(), ids);
         }
@@ -1121,12 +1117,12 @@ public class FunctionalCaseService {
         List<FunctionalCaseHistoryLogDTO> historyLogDTOS = new ArrayList<>();
         List<LogDTO> logDTOS = new ArrayList<>();
         List<String> caseIds = new ArrayList<>();
-        Long pos = lastPos.get();
-        for (int i = 0; i < list.size(); i++) {
-            parseInsertDataToModule(list.get(i), request, user.getId(), caseModulePathMap, defaultTemplateDTO, pos, caseMapper, caseBlobMapper, customFieldMapper, customFieldsMap, caseIds, historyLogDTOS);
+        long pos = lastPos.get();
+        for (FunctionalCaseExcelData functionalCaseExcelData : list) {
+            parseInsertDataToModule(functionalCaseExcelData, request, user.getId(), caseModulePathMap, defaultTemplateDTO, pos, caseMapper, caseBlobMapper, customFieldMapper, customFieldsMap, caseIds, historyLogDTOS);
             pos -= ServiceUtils.POS_STEP;
             //通知
-            noticeModule(noticeList, list.get(i), request, user.getId(), customFieldsMap);
+            noticeModule(noticeList, functionalCaseExcelData, request, user.getId(), customFieldsMap);
         }
         lastPos.set(pos);
         sqlSession.flushStatements();
@@ -1138,8 +1134,7 @@ public class FunctionalCaseService {
         });
         operationLogService.batchAdd(logDTOS);
 
-        List<Map> resources = new ArrayList<>();
-        resources.addAll(JSON.parseArray(JSON.toJSONString(noticeList), Map.class));
+        List<Map> resources = new ArrayList<>(JSON.parseArray(JSON.toJSONString(noticeList), Map.class));
         commonNoticeSendService.sendNotice(NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.CREATE, resources, user, request.getProjectId());
     }
 
@@ -1181,7 +1176,7 @@ public class FunctionalCaseService {
     private void noticeModule(List<FunctionalCaseDTO> noticeList, FunctionalCaseExcelData functionalCaseExcelData, FunctionalCaseImportRequest request, String userId, Map<String, TemplateCustomFieldDTO> customFieldsMap) {
         FunctionalCaseDTO functionalCaseDTO = new FunctionalCaseDTO();
         functionalCaseDTO.setTriggerMode(Translator.get("log.test_plan.functional_case"));
-        functionalCaseDTO.setName(functionalCaseExcelData.getName().toString());
+        functionalCaseDTO.setName(functionalCaseExcelData.getName());
         functionalCaseDTO.setProjectId(request.getProjectId());
         functionalCaseDTO.setCaseEditType(functionalCaseExcelData.getCaseEditType());
         functionalCaseDTO.setCreateUser(userId);
@@ -1369,8 +1364,7 @@ public class FunctionalCaseService {
         });
         operationLogService.batchAdd(logDTOS);
 
-        List<Map> resources = new ArrayList<>();
-        resources.addAll(JSON.parseArray(JSON.toJSONString(noticeList), Map.class));
+        List<Map> resources = new ArrayList<>(JSON.parseArray(JSON.toJSONString(noticeList), Map.class));
         commonNoticeSendService.sendNotice(NoticeConstants.TaskType.FUNCTIONAL_CASE_TASK, NoticeConstants.Event.UPDATE, resources, user, request.getProjectId());
     }
 
@@ -1411,7 +1405,7 @@ public class FunctionalCaseService {
         //用例表
         FunctionalCase functionalCase = collect.get(functionalCaseExcelData.getNum()).getFirst();
 
-        functionalCase.setName(functionalCaseExcelData.getName().toString());
+        functionalCase.setName(functionalCaseExcelData.getName());
         functionalCase.setModuleId(caseModulePathMap.get(functionalCaseExcelData.getModule()));
         functionalCase.setTags(handleImportTags(functionalCaseExcelData.getTags()));
         functionalCase.setCaseEditType(StringUtils.defaultIfBlank(functionalCaseExcelData.getCaseEditType(), FunctionalCaseTypeConstants.CaseEditType.TEXT.name()));
@@ -1442,9 +1436,9 @@ public class FunctionalCaseService {
 
     private void addStatusIds(List<ProjectApplication> projectApplications, List<String> caseIds, Map<String, List<FunctionalCase>> collect, Map<String, List<FunctionalCaseBlob>> blobsCollect, FunctionalCaseExcelData functionalCaseExcelData) {
         FunctionalCase functionalCase = collect.get(functionalCaseExcelData.getNum()).getFirst();
-        if (CollectionUtils.isNotEmpty(projectApplications) && Boolean.valueOf(projectApplications.getFirst().getTypeValue())) {
+        if (CollectionUtils.isNotEmpty(projectApplications) && Boolean.parseBoolean(projectApplications.getFirst().getTypeValue())) {
             FunctionalCaseBlob blob = blobsCollect.get(functionalCaseExcelData.getNum()).getFirst();
-            if (!Strings.CS.equals(functionalCase.getName(), functionalCaseExcelData.getName().toString())
+            if (!Strings.CS.equals(functionalCase.getName(), functionalCaseExcelData.getName())
                     || !Strings.CS.equals(new String(blob.getSteps(), StandardCharsets.UTF_8), StringUtils.defaultIfBlank(functionalCaseExcelData.getSteps(), StringUtils.EMPTY))
                     || !Strings.CS.equals(new String(blob.getTextDescription(), StandardCharsets.UTF_8), StringUtils.defaultIfBlank(functionalCaseExcelData.getTextDescription(), StringUtils.EMPTY))
                     || !Strings.CS.equals(new String(blob.getExpectedResult(), StandardCharsets.UTF_8), StringUtils.defaultIfBlank(functionalCaseExcelData.getExpectedResult(), StringUtils.EMPTY))) {
@@ -1509,8 +1503,7 @@ public class FunctionalCaseService {
         List<FileAssociation> fileAssociationList = fileAssociationMapper.selectByExample(example);
 
 
-        FunctionalCaseHistoryLogDTO historyLogDTO = new FunctionalCaseHistoryLogDTO(functionalCase, functionalCaseBlob, customFields, caseAttachments, fileAssociationList);
-        return historyLogDTO;
+        return new FunctionalCaseHistoryLogDTO(functionalCase, functionalCaseBlob, customFields, caseAttachments, fileAssociationList);
     }
 
     public List<OperationHistoryDTO> operationHistoryList(OperationHistoryRequest request) {
