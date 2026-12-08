@@ -14,7 +14,6 @@ import {
   UpdateProjectMemberUrl,
 } from '@/api/requrls/project-management/projectMember';
 
-import { ReviewUserItem } from '@/models/caseManagement/caseReview';
 import type { CommonList, TableQueryParams } from '@/models/common';
 import type {
   ActionProjectMember,
@@ -69,9 +68,9 @@ export function getProjectOptions(projectId: string, keyword?: string) {
   return MSR.get({ url: `${ProjectMemberList}/${projectId}`, params: { keyword } });
 }
 
-// 项目成员-@成员下拉选项
+// 项目成员-@成员下拉选项（后端仅返回 id 与 name）
 export function getProjectMemberCommentOptions(projectId: string, keyword?: string) {
-  return MSR.get<ReviewUserItem[]>({
+  return MSR.get<ProjectUserOption[]>({
     url: `${ProjectMemberCommentOptions}/${projectId}`,
     params: { keyword },
   });

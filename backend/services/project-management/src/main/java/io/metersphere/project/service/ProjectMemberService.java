@@ -1,6 +1,7 @@
 package io.metersphere.project.service;
 
 import io.metersphere.project.domain.Project;
+import io.metersphere.project.domain.ProjectExample;
 import io.metersphere.project.dto.ProjectUserDTO;
 import io.metersphere.project.mapper.ExtProjectMemberMapper;
 import io.metersphere.project.mapper.ExtProjectUserRoleMapper;
@@ -15,7 +16,6 @@ import io.metersphere.sdk.util.BeanUtils;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.domain.*;
-import io.metersphere.system.dto.CommentUserInfo;
 import io.metersphere.system.dto.sdk.OptionDTO;
 import io.metersphere.system.dto.user.UserExtendDTO;
 import io.metersphere.system.log.constants.OperationLogModule;
@@ -369,14 +369,40 @@ public class ProjectMemberService {
     }
 
     /**
-     * 获取项目评论下拉成员选项
+     * 获取项目评论下拉成员选项（仅 id 与 name）
      *
-     * @param keyword   搜索关键字
-     * @param projectId 项目ID
+     * @param keyword       搜索关键字
+     * @param projectId     项目ID
+     * @param currentUserId 当前用户ID
      * @return 用户集合信息
      */
-    public List<CommentUserInfo> selectCommentUser(String projectId, String keyword) {
+    public List<OptionDTO> selectCommentUser(String projectId, String keyword, String currentUserId) {
+        checkProjectPermission(projectId, currentUserId);
         return extProjectMemberMapper.getCommentAtUserInfoByParam(projectId, keyword);
+    }
+
+    /**
+     * 校验用户是否有项目的权限：系统管理员放行，其余用户必须是该项目的成员
+     *
+     * @param projectId 项目ID
+     * @param userId    用户ID
+     */
+    private void checkProjectPermission(String projectId, String userId) {
+        // 系统管理员不校验项目权限
+        UserRoleRelationExample adminExample = new UserRoleRelationExample();
+        adminExample.createCriteria().andUserIdEqualTo(userId).andRoleIdEqualTo(InternalUserRole.ADMIN.getValue());
+        if (userRoleRelationMapper.countByExample(adminExample) > 0) {
+            return;
+        }
+        // 项目不存在、已禁用或用户不是项目成员时，统一返回无权限，避免暴露项目是否存在
+        ProjectExample projectExample = new ProjectExample();
+        projectExample.createCriteria().andIdEqualTo(projectId).andEnableEqualTo(true);
+        UserRoleRelationExample memberExample = new UserRoleRelationExample();
+        memberExample.createCriteria().andSourceIdEqualTo(projectId).andUserIdEqualTo(userId);
+        if (CollectionUtils.isEmpty(projectMapper.selectByExample(projectExample))
+                || userRoleRelationMapper.countByExample(memberExample) == 0) {
+            throw new MSException(Translator.get("check_owner_case"));
+        }
     }
 
     /**
