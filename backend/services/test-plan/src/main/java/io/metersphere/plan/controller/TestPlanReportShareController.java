@@ -81,6 +81,7 @@ public class TestPlanReportShareController {
     public List<TestPlanReportComponent> getLayout(@PathVariable String shareId, @PathVariable String reportId) {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(shareId);
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateShareReport(shareInfo, reportId);
         return testPlanReportService.getLayout(reportId);
     }
 
@@ -89,6 +90,7 @@ public class TestPlanReportShareController {
     public TestPlanReportDetailResponse getDetail(@PathVariable String shareId, @PathVariable String reportId) {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(shareId);
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateShareReport(shareInfo, reportId);
         return testPlanReportService.getReport(reportId);
     }
 
@@ -98,6 +100,7 @@ public class TestPlanReportShareController {
         request.setDetailReportIds(testPlanReportService.getActualReportIds(request.getReportId()));
         ShareInfo shareInfo = testPlanReportShareService.checkResource(request.getShareId());
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateShareReport(shareInfo, request.getReportId());
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(),
                 StringUtils.isNotBlank(request.getSortString()) ? request.getSortString() : "tprb.bug_num desc");
         if (!request.getStartPager()) {
@@ -113,6 +116,7 @@ public class TestPlanReportShareController {
         request.setDetailReportIds(testPlanReportService.getActualReportIds(request.getReportId()));
         ShareInfo shareInfo = testPlanReportShareService.checkResource(request.getShareId());
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateShareReport(shareInfo, request.getReportId());
         String sort = request.getSortString();
         sort = Strings.CS.replace(sort, "request_time", "request_duration");
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(),
@@ -133,6 +137,7 @@ public class TestPlanReportShareController {
         request.setDetailReportIds(testPlanReportService.getActualReportIds(request.getReportId()));
         ShareInfo shareInfo = testPlanReportShareService.checkResource(request.getShareId());
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateShareReport(shareInfo, request.getReportId());
         String sort = request.getSortString();
         sort = Strings.CS.replace(sort, "request_time", "request_duration");
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(),
@@ -153,6 +158,7 @@ public class TestPlanReportShareController {
         request.setDetailReportIds(testPlanReportService.getActualReportIds(request.getReportId()));
         ShareInfo shareInfo = testPlanReportShareService.checkResource(request.getShareId());
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateShareReport(shareInfo, request.getReportId());
         String sort = request.getSortString();
         sort = Strings.CS.replace(sort, "request_time", "request_duration");
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(),
@@ -172,6 +178,7 @@ public class TestPlanReportShareController {
     public Pager<List<TestPlanReportDetailResponse>> planReportPage(@Validated @RequestBody TestPlanShareReportDetailRequest request) {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(request.getShareId());
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateShareReport(shareInfo, request.getReportId());
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(),
                 StringUtils.isNotBlank(request.getSortString()) ? request.getSortString() : "tpr.create_time desc");
         if (!request.getStartPager()) {
@@ -185,6 +192,7 @@ public class TestPlanReportShareController {
     public ApiReportDTO getApiReport(@PathVariable String shareId, @PathVariable String reportId) {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(shareId);
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateApiReportInShareProject(shareInfo, reportId);
         return apiReportService.get(reportId);
     }
 
@@ -195,6 +203,7 @@ public class TestPlanReportShareController {
                                                      @PathVariable String stepId) {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(shareId);
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateApiReportInShareProject(shareInfo, reportId);
         return apiReportService.getDetail(reportId, stepId);
     }
 
@@ -203,6 +212,7 @@ public class TestPlanReportShareController {
     public ApiScenarioReportDTO getScenarioReport(@PathVariable String shareId, @PathVariable String reportId) {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(shareId);
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateScenarioReportInShareProject(shareInfo, reportId);
         return apiScenarioReportService.get(reportId);
     }
 
@@ -213,6 +223,7 @@ public class TestPlanReportShareController {
                                                                 @PathVariable String stepId) {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(shareId);
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateScenarioReportInShareProject(shareInfo, reportId);
         return apiScenarioReportService.getDetail(reportId, stepId);
     }
 
@@ -221,6 +232,7 @@ public class TestPlanReportShareController {
     public TestPlanCaseExecHistoryResponse getFunctionalExecuteResult(@PathVariable String shareId, @PathVariable String reportId) {
         ShareInfo shareInfo = testPlanReportShareService.checkResource(shareId);
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateExecuteHistoryInShareProject(shareInfo, reportId);
         return testPlanReportService.getFunctionalExecuteResult(reportId);
     }
 
@@ -231,6 +243,7 @@ public class TestPlanReportShareController {
         request.setDetailReportIds(testPlanReportService.getActualReportIds(request.getReportId()));
         ShareInfo shareInfo = testPlanReportShareService.checkResource(request.getShareId());
         testPlanReportShareService.validateExpired(shareInfo);
+        testPlanReportShareService.validateShareReport(shareInfo, request.getReportId());
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(), "tpc.pos asc");
         return PageUtils.setPageInfo(page, testPlanReportService.listReportCollection(request, type));
     }
