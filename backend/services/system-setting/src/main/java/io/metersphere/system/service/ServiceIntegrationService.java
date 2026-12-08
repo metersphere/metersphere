@@ -105,6 +105,7 @@ public class ServiceIntegrationService {
             serviceIntegration.setConfiguration(JSON.toJSONBytes(request.getConfiguration()));
         }
         serviceIntegrationMapper.updateByPrimaryKeySelective(serviceIntegration);
+        serviceIntegration.setOrganizationId(originServiceIntegration.getOrganizationId());
         return serviceIntegration;
     }
 

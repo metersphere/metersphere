@@ -225,7 +225,16 @@ public class ProjectRobotControllerTests extends BaseTest {
     void updateRobotSuccessCusTom() throws Exception {
         setCustomRobot("用于更新自定义机器人","test_project");
         ProjectRobot projectRobot = getRobot("test_project", "用于更新自定义机器人");
-        checkUpdate(projectRobot, "更新自定义机器人", status().isOk());
+        ProjectRobotDTO request = new ProjectRobotDTO();
+        BeanUtils.copyBean(request, projectRobot);
+        request.setName("更新自定义机器人");
+        request.setProjectId("test_project3");
+
+        getPostResult(request, ROBOT_UPDATE, status().isOk());
+
+        ProjectRobot updatedRobot = projectRobotMapper.selectByPrimaryKey(projectRobot.getId());
+        Assertions.assertEquals(request.getName(), updatedRobot.getName());
+        Assertions.assertEquals(projectRobot.getProjectId(), updatedRobot.getProjectId());
         checkLog(projectRobot.getId(),OperationLogType.UPDATE);
     }
 

@@ -66,6 +66,7 @@ public class ProjectRobotService {
 
     public void update(ProjectRobot projectRobot) {
         checkRobotExist(projectRobot.getId());
+        projectRobot.setProjectId(null);
         checkDingTalkAndSet(projectRobot);
         robotMapper.updateByPrimaryKeySelective(projectRobot);
     }
