@@ -7,7 +7,6 @@ import io.metersphere.project.request.*;
 import io.metersphere.project.service.ProjectMemberService;
 import io.metersphere.sdk.constants.EmailInviteSource;
 import io.metersphere.sdk.constants.PermissionConstants;
-import io.metersphere.system.dto.CommentUserInfo;
 import io.metersphere.system.dto.request.UserInviteRequest;
 import io.metersphere.system.dto.sdk.OptionDTO;
 import io.metersphere.system.dto.user.UserExtendDTO;
@@ -124,8 +123,8 @@ public class ProjectMemberController {
 
     @GetMapping("/comment/user-option/{projectId}")
     @Operation(summary = "项目管理-成员-获取评论用户@下拉选项")
-    public List<CommentUserInfo> selectCommentUser(@PathVariable String projectId, @RequestParam(value = "keyword", required = false) String keyword) {
-        return projectMemberService.selectCommentUser(projectId, keyword);
+    public List<OptionDTO> selectCommentUser(@PathVariable String projectId, @RequestParam(value = "keyword", required = false) String keyword) {
+        return projectMemberService.selectCommentUser(projectId, keyword, SessionUtils.getUserId());
     }
 
     @PostMapping("/update-member")

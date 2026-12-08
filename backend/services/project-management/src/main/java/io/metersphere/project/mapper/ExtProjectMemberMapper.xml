@@ -32,14 +32,14 @@
         limit 1000
     </select>
 
-    <select id="getCommentAtUserInfoByParam" resultType="io.metersphere.system.dto.CommentUserInfo">
-        <!-- avatar: 保留; 用户头像参数暂时为空, 后续调整为user_extend参数 -->
-        <!-- 评论@通知人过滤条件暂为根据用户名字, 且限制100条 -->
-        select distinct u.*, '' as avatar
+    <select id="getCommentAtUserInfoByParam" resultType="io.metersphere.system.dto.sdk.OptionDTO">
+        <!-- 仅返回 @ 场景需要使用的 id 与 name，不返回邮箱、头像等成员信息 -->
+        <!-- 评论@通知人过滤条件暂为根据用户名字, 且限制1000条 -->
+        select distinct u.id, u.name
         from user_role_relation urr
         join `user` u on urr.user_id = u.id
-        left join user_extend ue on u.id = ue.id
         where urr.source_id = #{projectId}
+        and u.deleted = false
         <if test="keyword != null and keyword != ''">
             and u.name like concat('%', #{keyword}, '%')
         </if>

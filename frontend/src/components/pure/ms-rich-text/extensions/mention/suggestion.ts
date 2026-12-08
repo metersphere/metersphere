@@ -1,9 +1,9 @@
 import MentionList from './MentionList.vue';
 
-import { getReviewUsers } from '@/api/modules/case-management/caseReview';
+import { getProjectMemberCommentOptions } from '@/api/modules/project-management/projectMember';
 import useAppStore from '@/store/modules/app';
 
-import { ReviewUserItem } from '@/models/caseManagement/caseReview';
+import { ProjectUserOption } from '@/models/projectManagement/projectAndPermission';
 
 import { VueRenderer } from '@halo-dev/richtext-editor';
 import type { Content, Instance } from 'tippy.js';
@@ -11,7 +11,7 @@ import tippy from 'tippy.js';
 
 const appStore = useAppStore();
 
-const projectMember = ref<ReviewUserItem[]>([]);
+const projectMember = ref<ProjectUserOption[]>([]);
 
 async function getMembersToolBar(query: string) {
   const params = {
@@ -19,7 +19,7 @@ async function getMembersToolBar(query: string) {
     keyword: query,
   };
   try {
-    projectMember.value = await getReviewUsers(params.projectId, params.keyword);
+    projectMember.value = await getProjectMemberCommentOptions(params.projectId, params.keyword);
   } catch (error) {
     // eslint-disable-next-line no-console
     console.log(error);
@@ -31,7 +31,7 @@ export default {
   startOfLine: false, // 在行的任何地方都可以激活
   items: async ({ query }: any) => {
     await getMembersToolBar(query);
-    return projectMember.value.filter((item: ReviewUserItem) =>
+    return projectMember.value.filter((item: ProjectUserOption) =>
       item.name.toLowerCase().startsWith(query.toLowerCase())
     );
   },
