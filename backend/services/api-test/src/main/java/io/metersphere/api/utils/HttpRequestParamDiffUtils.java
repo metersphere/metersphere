@@ -34,21 +34,17 @@ import static io.metersphere.sdk.util.XMLUtils.elementToMap;
 public class HttpRequestParamDiffUtils {
 
     public static boolean isRequestParamDiff(Object request1, Object request2) {
-        if (!(request1 instanceof MsHTTPElement)) {
+        if (!(request1 instanceof MsHTTPElement httpElement1)) {
             // 其他协议不比较
             return false;
         }
-        MsHTTPElement httpElement1 = (MsHTTPElement) request1;
         MsHTTPElement httpElement2 = (MsHTTPElement) request2;
         boolean isQueryDiff = isParamKeyDiff(httpElement1.getQuery(), httpElement2.getQuery());
         boolean isRestDiff = isParamKeyDiff(httpElement1.getRest(), httpElement2.getRest());
         boolean isHeaderDiff = isParamKeyDiff(httpElement1.getHeaders(), httpElement2.getHeaders());
         boolean isBodyDiff = isBodyDiff(httpElement1.getBody(), httpElement2.getBody());
 
-        if (isQueryDiff || isRestDiff || isHeaderDiff || isBodyDiff) {
-            return true;
-        }
-        return false;
+        return isQueryDiff || isRestDiff || isHeaderDiff || isBodyDiff;
     }
 
     public static boolean isBodyDiff(Body body1, Body body2) {
@@ -63,19 +59,14 @@ public class HttpRequestParamDiffUtils {
             return true;
         }
         Body.BodyType bodyType = EnumValidator.validateEnum(Body.BodyType.class, body1.getBodyType());
-        switch (bodyType) {
-            case FORM_DATA:
-                return isParamKeyDiff(body1.getFormDataBody().getFormValues(), body2.getFormDataBody().getFormValues());
-            case WWW_FORM:
-                return isParamKeyDiff(body1.getWwwFormBody().getFormValues(), body2.getWwwFormBody().getFormValues());
-            case JSON:
-                return isJsonBodyDiff(body1.getJsonBody(), body2.getJsonBody());
-            case XML:
-                return isXmlBodyDiff(body1.getXmlBody(), body2.getXmlBody());
-            default:
-                // RAW,BINARY 不比较
-                return false;
-        }
+        return switch (bodyType) {
+            case FORM_DATA -> isParamKeyDiff(body1.getFormDataBody().getFormValues(), body2.getFormDataBody().getFormValues());
+            case WWW_FORM -> isParamKeyDiff(body1.getWwwFormBody().getFormValues(), body2.getWwwFormBody().getFormValues());
+            case JSON -> isJsonBodyDiff(body1.getJsonBody(), body2.getJsonBody());
+            case XML -> isXmlBodyDiff(body1.getXmlBody(), body2.getXmlBody());
+            // RAW,BINARY 不比较
+            default -> false;
+        };
     }
 
     public static boolean isJsonBodyDiff(JsonBody jsonBody1, JsonBody jsonBody2) {
@@ -250,11 +241,10 @@ public class HttpRequestParamDiffUtils {
      */
     public static AbstractMsTestElement syncRequestDiff(ApiCaseSyncRequest request,
                                                         AbstractMsTestElement sourceElement, AbstractMsTestElement targetElement) {
-        if (!(sourceElement instanceof MsHTTPElement)) {
+        if (!(sourceElement instanceof MsHTTPElement sourceHttpElement)) {
             // 其他协议不比较
             return targetElement;
         }
-        MsHTTPElement sourceHttpElement = (MsHTTPElement) sourceElement;
         MsHTTPElement targetHttpElement = (MsHTTPElement) targetElement;
         boolean isDeleteRedundantParam = BooleanUtils.isTrue(request.getDeleteRedundantParam());
         ApiCaseSyncItemRequest syncItems = request.getSyncItems();

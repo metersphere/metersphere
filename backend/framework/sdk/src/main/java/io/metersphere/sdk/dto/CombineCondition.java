@@ -58,16 +58,12 @@ public class CombineCondition {
         if (Strings.CS.equalsAny(operator, CombineConditionOperator.EMPTY.name(), CombineConditionOperator.NOT_EMPTY.name())) {
             return true;
         }
-        if (value == null) {
-            return false;
-        }
-        if (value instanceof List valueList && CollectionUtils.isEmpty(valueList)) {
-            return false;
-        }
-        if (value instanceof String valueStr && StringUtils.isBlank(valueStr)) {
-            return false;
-        }
-        return true;
+        return switch (value) {
+            case null -> false;
+            case List valueList when CollectionUtils.isEmpty(valueList) -> false;
+            case String valueStr when StringUtils.isBlank(valueStr) -> false;
+            default -> true;
+        };
     }
 
     public enum CombineConditionOperator {
