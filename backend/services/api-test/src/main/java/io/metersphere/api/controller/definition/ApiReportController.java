@@ -96,6 +96,7 @@ public class ApiReportController {
     public ApiReportDTO get(@PathVariable String shareId, @PathVariable String reportId) {
         ShareInfo shareInfo = apiReportShareService.checkResource(shareId);
         apiReportShareService.validateExpired(shareInfo);
+        apiReportShareService.validateShareReport(shareInfo, reportId);
         return apiReportService.get(reportId);
     }
 
@@ -114,6 +115,7 @@ public class ApiReportController {
                                                         @PathVariable String stepId) {
         ShareInfo shareInfo = apiReportShareService.checkResource(shareId);
         apiReportShareService.validateExpired(shareInfo);
+        apiReportShareService.validateShareReport(shareInfo, reportId);
         return apiReportService.getDetail(reportId, stepId);
     }
 

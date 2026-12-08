@@ -1,9 +1,17 @@
 package io.metersphere.plan.service;
 
+import io.metersphere.api.domain.ApiReport;
+import io.metersphere.api.domain.ApiScenarioReport;
+import io.metersphere.api.mapper.ApiReportMapper;
+import io.metersphere.api.mapper.ApiScenarioReportMapper;
+import io.metersphere.plan.domain.TestPlan;
+import io.metersphere.plan.domain.TestPlanCaseExecuteHistory;
 import io.metersphere.plan.domain.TestPlanReport;
 import io.metersphere.plan.dto.TestPlanShareInfo;
 import io.metersphere.plan.dto.request.TestPlanReportShareRequest;
 import io.metersphere.plan.dto.response.TestPlanShareResponse;
+import io.metersphere.plan.mapper.TestPlanCaseExecuteHistoryMapper;
+import io.metersphere.plan.mapper.TestPlanMapper;
 import io.metersphere.plan.mapper.TestPlanReportMapper;
 import io.metersphere.project.domain.ProjectApplication;
 import io.metersphere.project.domain.ProjectApplicationExample;
@@ -44,6 +52,14 @@ public class TestPlanReportShareService {
     private TestPlanReportMapper testPlanReportMapper;
     @Resource
     private ProjectApplicationMapper projectApplicationMapper;
+    @Resource
+    private ApiReportMapper apiReportMapper;
+    @Resource
+    private ApiScenarioReportMapper apiScenarioReportMapper;
+    @Resource
+    private TestPlanCaseExecuteHistoryMapper testPlanCaseExecuteHistoryMapper;
+    @Resource
+    private TestPlanMapper testPlanMapper;
 
     private static final Long DEFAULT = 1000L * 60 * 60 * 24;
 
@@ -156,6 +172,59 @@ public class TestPlanReportShareService {
             throw new RuntimeException(Translator.get("connection_expired"));
         }
         return shareInfo;
+    }
+
+    /**
+     * 校验分享令牌与其绑定的计划报告一致（集成分组报告允许访问其直属子报告），
+     * 避免使用某个报告的分享令牌越权访问其他报告（跨项目/组织泄漏）。
+     */
+    public void validateShareReport(ShareInfo shareInfo, String reportId) {
+        String boundReportId = shareInfo.getCustomData() == null ? null : new String(shareInfo.getCustomData());
+        if (StringUtils.isBlank(reportId) || boundReportId == null) {
+            throw new MSException(Translator.get("test_plan_report_not_exist"));
+        }
+        if (Strings.CS.equals(boundReportId, reportId)) {
+            return;
+        }
+        // 兼容集成分组报告：允许访问挂在分享报告下的直属子报告
+        TestPlanReport report = testPlanReportMapper.selectByPrimaryKey(reportId);
+        if (report == null || !Strings.CS.equals(report.getParentId(), boundReportId)) {
+            throw new MSException(Translator.get("test_plan_report_not_exist"));
+        }
+    }
+
+    /**
+     * 校验被访问的子报告（API报告/场景报告/执行记录等）所属项目与分享的计划报告一致，避免跨项目/组织读取。
+     */
+    public void validateReportInShareProject(ShareInfo shareInfo, String reportProjectId) {
+        String boundReportId = shareInfo.getCustomData() == null ? null : new String(shareInfo.getCustomData());
+        TestPlanReport planReport = boundReportId == null ? null : testPlanReportMapper.selectByPrimaryKey(boundReportId);
+        if (planReport == null || StringUtils.isBlank(reportProjectId)
+                || !Strings.CS.equals(planReport.getProjectId(), reportProjectId)) {
+            throw new MSException(Translator.get("test_plan_report_not_exist"));
+        }
+    }
+
+    public void validateApiReportInShareProject(ShareInfo shareInfo, String apiReportId) {
+        ApiReport apiReport = StringUtils.isBlank(apiReportId) ? null : apiReportMapper.selectByPrimaryKey(apiReportId);
+        validateReportInShareProject(shareInfo, apiReport == null ? null : apiReport.getProjectId());
+    }
+
+    public void validateScenarioReportInShareProject(ShareInfo shareInfo, String scenarioReportId) {
+        ApiScenarioReport scenarioReport = StringUtils.isBlank(scenarioReportId) ? null : apiScenarioReportMapper.selectByPrimaryKey(scenarioReportId);
+        validateReportInShareProject(shareInfo, scenarioReport == null ? null : scenarioReport.getProjectId());
+    }
+
+    public void validateExecuteHistoryInShareProject(ShareInfo shareInfo, String executeHisId) {
+        String reportProjectId = null;
+        TestPlanCaseExecuteHistory history = StringUtils.isBlank(executeHisId) ? null : testPlanCaseExecuteHistoryMapper.selectByPrimaryKey(executeHisId);
+        if (history != null && StringUtils.isNotBlank(history.getTestPlanId())) {
+            TestPlan testPlan = testPlanMapper.selectByPrimaryKey(history.getTestPlanId());
+            if (testPlan != null) {
+                reportProjectId = testPlan.getProjectId();
+            }
+        }
+        validateReportInShareProject(shareInfo, reportProjectId);
     }
 
     /**

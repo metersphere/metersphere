@@ -131,6 +131,19 @@ public class ApiReportShareService {
         return shareInfo;
     }
 
+    /**
+     * 校验分享令牌与其绑定的报告一致，避免使用某个报告的分享令牌越权访问其他报告（跨项目/组织）。
+     *
+     * @param shareInfo 分享信息（授权报告保存在 customData 中）
+     * @param reportId  本次请求访问的报告ID
+     */
+    public void validateShareReport(ShareInfo shareInfo, String reportId) {
+        String boundReportId = shareInfo.getCustomData() == null ? null : new String(shareInfo.getCustomData());
+        if (StringUtils.isBlank(reportId) || !Strings.CS.equals(boundReportId, reportId)) {
+            throw new MSException(Translator.get("api_case_report_not_exist"));
+        }
+    }
+
     public ApiReportShareDTO get(String id) {
         ApiReportShareDTO dto = new ApiReportShareDTO();
         ShareInfo shareInfo = shareInfoMapper.selectByPrimaryKey(id);
