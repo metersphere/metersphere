@@ -585,14 +585,11 @@ public class TestPlanApiScenarioService extends TestPlanResourceService {
 
     public Map<String, Long> moduleCount(TestPlanApiScenarioModuleRequest request) {
         request.setNullExecutorKey(filterCaseRequest(request.getFilter()));
-        switch (request.getTreeType()) {
-            case TreeTypeEnums.MODULE:
-                return getModuleCount(request);
-            case TreeTypeEnums.COLLECTION:
-                return getCollectionCount(request);
-            default:
-                return new HashMap<>();
-        }
+        return switch (request.getTreeType()) {
+            case TreeTypeEnums.MODULE -> getModuleCount(request);
+            case TreeTypeEnums.COLLECTION -> getCollectionCount(request);
+            default -> new HashMap<>();
+        };
     }
 
     /**
@@ -663,14 +660,11 @@ public class TestPlanApiScenarioService extends TestPlanResourceService {
     }
 
     public List<BaseTreeNode> getTree(TestPlanTreeRequest request) {
-        switch (request.getTreeType()) {
-            case TreeTypeEnums.MODULE:
-                return getModuleTree(request.getTestPlanId());
-            case TreeTypeEnums.COLLECTION:
-                return getCollectionTree(request.getTestPlanId());
-            default:
-                return new ArrayList<>();
-        }
+        return switch (request.getTreeType()) {
+            case TreeTypeEnums.MODULE -> getModuleTree(request.getTestPlanId());
+            case TreeTypeEnums.COLLECTION -> getCollectionTree(request.getTestPlanId());
+            default -> new ArrayList<>();
+        };
     }
 
     /**
