@@ -2,7 +2,10 @@ package io.metersphere.system.service;
 
 import io.metersphere.sdk.constants.SessionConstants;
 import io.metersphere.sdk.constants.UserRoleType;
+import io.metersphere.sdk.util.CommonBeanFactory;
 import io.metersphere.sdk.util.Translator;
+import io.metersphere.system.config.PermissionCache;
+import io.metersphere.system.config.PermissionConfig;
 import io.metersphere.system.domain.Plugin;
 import io.metersphere.system.domain.ServiceIntegration;
 import io.metersphere.system.domain.ServiceIntegrationExample;
@@ -22,6 +25,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 import org.springframework.context.MessageSource;
 import org.springframework.context.support.StaticMessageSource;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -36,7 +40,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -53,11 +59,15 @@ class ServiceIntegrationServiceTests {
     private final BasePluginService pluginService = mock(BasePluginService.class);
     private final ServiceIntegrationService service = new ServiceIntegrationService();
     private MessageSource previousMessages;
+    private MockedStatic<CommonBeanFactory> beans;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         previousMessages = (MessageSource) ReflectionTestUtils.getField(Translator.class, "messageSource");
         new Translator().setMessageSource(new StaticMessageSource());
+        PermissionCache cache = new PermissionConfig().permissionCache();
+        beans = mockStatic(CommonBeanFactory.class, CALLS_REAL_METHODS);
+        beans.when(() -> CommonBeanFactory.getBean(PermissionCache.class)).thenReturn(cache);
         ReflectionTestUtils.setField(service, "serviceIntegrationMapper", mapper);
         ReflectionTestUtils.setField(service, "basePluginService", pluginService);
 
@@ -70,6 +80,7 @@ class ServiceIntegrationServiceTests {
 
     @AfterEach
     void tearDown() {
+        beans.close();
         ThreadContext.unbindSubject();
         new Translator().setMessageSource(previousMessages);
     }
@@ -128,13 +139,18 @@ class ServiceIntegrationServiceTests {
         request.setOrganizationId(CURRENT_ORG);
         request.setEnable(true);
 
-        service.update(request);
+        when(mapper.updateByPrimaryKeySelective(any(ServiceIntegration.class))).thenAnswer(invocation -> {
+            ServiceIntegration update = invocation.getArgument(0);
+            assertEquals(INTEGRATION_ID, update.getId());
+            assertEquals(Boolean.TRUE, update.getEnable());
+            assertNull(update.getOrganizationId());
+            return 1;
+        });
 
-        ArgumentCaptor<ServiceIntegration> update = ArgumentCaptor.forClass(ServiceIntegration.class);
-        verify(mapper).updateByPrimaryKeySelective(update.capture());
-        assertEquals(INTEGRATION_ID, update.getValue().getId());
-        assertEquals(Boolean.TRUE, update.getValue().getEnable());
-        assertNull(update.getValue().getOrganizationId());
+        ServiceIntegration updated = service.update(request);
+
+        verify(mapper).updateByPrimaryKeySelective(any(ServiceIntegration.class));
+        assertEquals(TARGET_ORG, updated.getOrganizationId());
     }
 
     private void bindUser(String targetPermission) {

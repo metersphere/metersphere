@@ -5,9 +5,11 @@ import io.metersphere.sdk.constants.UserRoleScope;
 import io.metersphere.sdk.constants.UserRoleType;
 import io.metersphere.sdk.util.CommonBeanFactory;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.system.config.PermissionCache;
 import io.metersphere.system.domain.UserRole;
 import io.metersphere.system.domain.UserRolePermission;
 import io.metersphere.system.dto.sdk.SessionUser;
+import io.metersphere.system.dto.user.UserDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -193,11 +195,20 @@ public class SessionUtils {
     }
 
     public static Set<String> getCurrentOrganizationPermissions(Map<String, List<UserRolePermission>> userRolePermissions, String organizationId, Map<String, UserRole> role, SessionUser user) {
+        return getCurrentOrganizationPermissions(userRolePermissions, organizationId, role, (UserDTO) user);
+    }
+
+    public static Set<String> getCurrentOrganizationPermissions(Map<String, List<UserRolePermission>> userRolePermissions, String organizationId, Map<String, UserRole> role, UserDTO user) {
+        PermissionCache permissionCache = CommonBeanFactory.getBean(PermissionCache.class);
+        if (permissionCache == null) {
+            return Set.of();
+        }
         return user.getUserRoleRelations().stream()
                 .filter(ug -> role.get(ug.getId()) != null && Strings.CI.equals(role.get(ug.getId()).getType(), UserRoleType.ORGANIZATION.name()))
                 .filter(ug -> Strings.CI.equals(ug.getSourceId(), organizationId))
                 .flatMap(ug -> userRolePermissions.get(ug.getId()).stream())
                 .map(UserRolePermission::getPermissionId)
+                .filter(permissionCache::isOrganizationPermission)
                 .collect(Collectors.toSet());
     }
 

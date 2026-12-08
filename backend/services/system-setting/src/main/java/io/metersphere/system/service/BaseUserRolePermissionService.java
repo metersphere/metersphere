@@ -1,8 +1,13 @@
 package io.metersphere.system.service;
 
+import io.metersphere.sdk.constants.UserRoleType;
+import io.metersphere.sdk.exception.MSException;
+import io.metersphere.system.config.PermissionCache;
+import io.metersphere.system.domain.UserRole;
 import io.metersphere.system.domain.UserRolePermission;
 import io.metersphere.system.domain.UserRolePermissionExample;
 import io.metersphere.system.dto.sdk.request.PermissionSettingUpdateRequest;
+import io.metersphere.system.mapper.UserRoleMapper;
 import io.metersphere.system.mapper.UserRolePermissionMapper;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
@@ -12,6 +17,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import static io.metersphere.system.controller.handler.result.MsHttpResultCode.VALIDATE_FAILED;
 
 /**
  * 用户组与权限的关联关系
@@ -23,6 +30,10 @@ import java.util.stream.Collectors;
 public class BaseUserRolePermissionService {
     @Resource
     private UserRolePermissionMapper userRolePermissionMapper;
+    @Resource
+    private UserRoleMapper userRoleMapper;
+    @Resource
+    private PermissionCache permissionCache;
 
     /**
      * 查询用户组对应的权限列表
@@ -55,6 +66,17 @@ public class BaseUserRolePermissionService {
      */
     public void updatePermissionSetting(PermissionSettingUpdateRequest request) {
         List<PermissionSettingUpdateRequest.PermissionUpdateRequest> permissions = request.getPermissions();
+        UserRole role = userRoleMapper.selectByPrimaryKey(request.getUserRoleId());
+        if (role == null) {
+            throw new MSException(VALIDATE_FAILED);
+        }
+        if (UserRoleType.ORGANIZATION.name().equalsIgnoreCase(role.getType())) {
+            boolean invalid = permissions == null || permissions.stream().anyMatch(permission -> permission == null
+                    || (BooleanUtils.isTrue(permission.getEnable()) && !permissionCache.isConfigurableOrganizationPermission(permission.getId())));
+            if (invalid) {
+                throw new MSException(VALIDATE_FAILED);
+            }
+        }
 
         // 先删除 (排除内置基本信息用户组)
         UserRolePermissionExample userGroupPermissionExample = new UserRolePermissionExample();

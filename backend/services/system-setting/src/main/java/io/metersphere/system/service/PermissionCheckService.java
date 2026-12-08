@@ -10,6 +10,7 @@ import io.metersphere.system.domain.UserRole;
 import io.metersphere.system.domain.UserRolePermission;
 import io.metersphere.system.dto.user.UserDTO;
 import io.metersphere.system.dto.user.UserRoleResourceDTO;
+import io.metersphere.system.utils.SessionUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.Strings;
@@ -84,6 +85,9 @@ public class PermissionCheckService {
         Map<String, List<UserRolePermission>> userRolePermissions = new HashMap<>();
         Map<String, UserRole> role = new HashMap<>();
         getUserAllPermissions(user, userRolePermissions, role);
+        if (Strings.CI.equals(permissionType, UserRoleType.ORGANIZATION.name())) {
+            return SessionUtils.getCurrentOrganizationPermissions(userRolePermissions, sourceId, role, user).contains(permission);
+        }
         Set<String> currentProjectPermissions = user.getUserRoleRelations().stream()
                 .filter(ug -> role.get(ug.getId()) != null && Strings.CI.equals(role.get(ug.getId()).getType(), permissionType))
                 .filter(ug -> Strings.CI.equals(ug.getSourceId(), sourceId))
