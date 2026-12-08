@@ -49,7 +49,7 @@
       </div>
       <!-- 所属平台不一致, 详情不展示, 展示空面板 -->
       <div v-else>
-        <a-empty> {{ $t('messageBox.noContent') }} </a-empty>
+        <a-empty> {{ t('messageBox.noContent') }} </a-empty>
       </div>
     </div>
   </a-spin>

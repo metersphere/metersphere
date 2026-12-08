@@ -49,10 +49,10 @@
     <template #footer>
       <a-space fill :size="0" :class="{ 'add-border-top': renderList.length < showMax }">
         <div class="footer-wrap">
-          <a-link @click="allRead">{{ $t('messageBox.allRead') }}</a-link>
+          <a-link @click="allRead">{{ t('messageBox.allRead') }}</a-link>
         </div>
         <div class="footer-wrap">
-          <a-link>{{ $t('messageBox.viewMore') }}</a-link>
+          <a-link>{{ t('messageBox.viewMore') }}</a-link>
         </div>
       </a-space>
     </template>
@@ -67,6 +67,7 @@
   import { PropType } from 'vue';
 
   import { MessageListType, MessageRecord } from '@/api/modules/message';
+  import { useI18n } from '@/hooks/useI18n';
 
   const props = defineProps({
     renderList: {
@@ -78,6 +79,7 @@
       default: 0,
     },
   });
+  const { t } = useI18n();
   const emit = defineEmits(['itemClick']);
   const allRead = () => {
     emit('itemClick', [...props.renderList]);

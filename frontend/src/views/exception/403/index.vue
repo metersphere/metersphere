@@ -2,20 +2,18 @@
   <div class="my-container h-[calc(100% - 40px)] px-[20px] pb-[20px] pt-0">
     <Breadcrumb :items="['menu.exception', 'menu.exception.403']" />
     <div class="content rounded-[4px]">
-      <a-result class="result" status="403" :subtitle="$t('exception.result.403.description')" />
+      <a-result class="result" status="403" :subtitle="t('exception.result.403.description')" />
       <a-button key="back" type="primary">
-        {{ $t('exception.result.403.back') }}
+        {{ t('exception.result.403.back') }}
       </a-button>
     </div>
   </div>
 </template>
 
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+  import { useI18n } from '@/hooks/useI18n';
 
-<script lang="ts">
-  export default {
-    name: '403',
-  };
+  const { t } = useI18n();
 </script>
 
 <style scoped lang="less">
