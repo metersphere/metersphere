@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -76,7 +77,8 @@ public class ApiDocShareControllerTests extends BaseTest {
 		request.setPassword(StringUtils.EMPTY);
 		request.setApiRange("MODULE");
 		request.setRangeMatchVal("root");
-		request.setInvalidTime(System.currentTimeMillis());
+		request.setAllowExport(true);
+		request.setInvalidTime(System.currentTimeMillis() + TimeUnit.HOURS.toMillis(1));
 		request.setInvalidUnit("HOUR");
 		this.requestPostWithOk(UPDATE, request);
 		this.requestPostWithOk(CHECK, checkRequest);
@@ -88,7 +90,8 @@ public class ApiDocShareControllerTests extends BaseTest {
 		this.requestPostWithOk(EXPORT, exportRequest);
 		exportRequest.setSelectAll(false);
 		exportRequest.setSelectIds(List.of("export-id"));
-		this.requestPost(EXPORT, exportRequest);
+		// 分享范围外的接口不允许导出
+		this.requestPost(EXPORT, exportRequest).andExpect(status().is5xxServerError());
 		this.download(DEFAULT_PROJECT_ID, "export-id");
 		ApiDocShareDetailRequest detailRequest = new ApiDocShareDetailRequest();
 		detailRequest.setId("nonexistent-api-id");
@@ -101,6 +104,46 @@ public class ApiDocShareControllerTests extends BaseTest {
 		// 不存在的ID
 		this.requestGet(DELETE + "not-exist-id").andExpect(status().is5xxServerError());
 		getPluginScript("doc-share-id", DEFAULT_ORGANIZATION_ID);
+
+		// 分享过期后不再返回数据, 但详情接口仍可访问, 便于前端展示失效状态
+		ApiDocShareEditRequest expiredRequest = new ApiDocShareEditRequest();
+		expiredRequest.setName("share-expired");
+		expiredRequest.setProjectId(DEFAULT_PROJECT_ID);
+		expiredRequest.setApiRange("ALL");
+		expiredRequest.setIsPrivate(false);
+		expiredRequest.setAllowExport(true);
+		expiredRequest.setInvalidTime(System.currentTimeMillis() - TimeUnit.HOURS.toMillis(1));
+		MvcResult expiredResult = this.requestPostWithOk(ADD, expiredRequest).andReturn();
+		ResultHolder expiredHolder = JSON.parseObject(expiredResult.getResponse().getContentAsString(StandardCharsets.UTF_8), ResultHolder.class);
+		ApiDocShare expiredShare = JSON.parseObject(JSON.toJSONString(expiredHolder.getData()), ApiDocShare.class);
+		this.requestGetWithOk(DETAIL + expiredShare.getId());
+		ApiDocShareModuleRequest expiredModuleRequest = new ApiDocShareModuleRequest();
+		expiredModuleRequest.setShareId(expiredShare.getId());
+		expiredModuleRequest.setProjectId(DEFAULT_PROJECT_ID);
+		expiredModuleRequest.setOrgId(DEFAULT_ORGANIZATION_ID);
+		this.requestPost(MODULE_TREE, expiredModuleRequest).andExpect(status().is5xxServerError());
+		ApiDocShareDetailRequest expiredDetailRequest = new ApiDocShareDetailRequest();
+		expiredDetailRequest.setId("doc-share-id");
+		expiredDetailRequest.setShareId(expiredShare.getId());
+		this.requestPost(GET_DETAIL, expiredDetailRequest).andExpect(status().is5xxServerError());
+
+		// 关闭导出后, 即使分享有效也不允许导出
+		ApiDocShareEditRequest noExportRequest = new ApiDocShareEditRequest();
+		noExportRequest.setName("share-no-export");
+		noExportRequest.setProjectId(DEFAULT_PROJECT_ID);
+		noExportRequest.setApiRange("ALL");
+		noExportRequest.setIsPrivate(false);
+		noExportRequest.setAllowExport(false);
+		MvcResult noExportResult = this.requestPostWithOk(ADD, noExportRequest).andReturn();
+		ResultHolder noExportHolder = JSON.parseObject(noExportResult.getResponse().getContentAsString(StandardCharsets.UTF_8), ResultHolder.class);
+		ApiDocShare noExportShare = JSON.parseObject(JSON.toJSONString(noExportHolder.getData()), ApiDocShare.class);
+		ApiDocShareExportRequest noExportApiRequest = new ApiDocShareExportRequest();
+		noExportApiRequest.setShareId(noExportShare.getId());
+		noExportApiRequest.setProjectId(DEFAULT_PROJECT_ID);
+		noExportApiRequest.setOrgId(DEFAULT_ORGANIZATION_ID);
+		noExportApiRequest.setSelectAll(true);
+		noExportApiRequest.setFileId("no-export-file-id");
+		this.requestPost(EXPORT, noExportApiRequest).andExpect(status().is5xxServerError());
 	}
 
 	@Order(2)

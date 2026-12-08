@@ -17,6 +17,7 @@ import io.metersphere.sdk.dto.CombineCondition;
 import io.metersphere.sdk.dto.CombineSearch;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.BeanUtils;
+import io.metersphere.sdk.util.SubListUtils;
 import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.dto.ProtocolDTO;
 import io.metersphere.system.dto.sdk.BaseTreeNode;
@@ -148,11 +149,7 @@ public class ApiDocShareService {
 		ApiDocShare docShare = checkExit(id);
 		Project project = projectMapper.selectByPrimaryKey(docShare.getProjectId());
 		ApiDocShareDetail detail = ApiDocShareDetail.builder().allowExport(docShare.getAllowExport()).isPrivate(docShare.getIsPrivate()).projectName(project.getName()).build();
-		if (docShare.getInvalidTime() == null || docShare.getInvalidTime() == Long.MAX_VALUE) {
-			detail.setInvalid(false);
-		} else {
-			detail.setInvalid(docShare.getInvalidTime() < System.currentTimeMillis());
-		}
+		detail.setInvalid(isInvalid(docShare));
 		return detail;
 	}
 
@@ -187,11 +184,23 @@ public class ApiDocShareService {
 	 */
 	public String export(ApiDocShareExportRequest request, String type, String currentUser) {
 		ApiDocShare docShare = checkSharePermission(request.getShareId(), request.getPassword());
+		if (!Boolean.TRUE.equals(docShare.getAllowExport())) {
+			throw new MSException(Translator.get("api_doc_share.not_allow_export"));
+		}
 		request.setProjectId(docShare.getProjectId());
 		if (request.isSelectAll()) {
-			List<String> shareIds = getShareIdsByParam(docShare);
 			request.setSelectAll(false);
-			request.setSelectIds(shareIds);
+			request.setSelectIds(getShareIdsByParam(docShare));
+		} else {
+			// 只允许导出分享范围内的接口, 防止通过 selectIds 越权导出其他项目或组织的接口定义
+			List<String> selectIds = request.getSelectIds() == null
+					? Collections.emptyList()
+					: request.getSelectIds().stream().distinct().toList();
+			List<String> rangeIds = getShareIdsByParam(docShare, selectIds);
+			if (rangeIds.isEmpty()) {
+				throw new MSException(Translator.get("api_definition_not_exist"));
+			}
+			request.setSelectIds(rangeIds);
 		}
 		return apiDefinitionExportService.exportApiDefinition(request, type, currentUser);
 	}
@@ -259,15 +268,41 @@ public class ApiDocShareService {
 	 * @return 分享的定义ID集合
 	 */
 	public List<String> getShareIdsByParam(ApiDocShare docShare) {
-		List<String> rangeValues = StringUtils.isBlank(docShare.getRangeMatchVal())
-				? Collections.emptyList()
-				: Arrays.stream(StringUtils.split(docShare.getRangeMatchVal(), ","))
+		return extApiDefinitionMapper.getIdsByShareParam(docShare, getRangeValues(docShare, "MODULE"), getRangeValues(docShare, "TAG"));
+	}
+
+	/**
+	 * 从候选ID中筛选出属于分享范围的接口ID, 内存占用只与候选数量相关
+	 * @param docShare 分享信息
+	 * @param candidateIds 候选接口ID
+	 * @return 属于分享范围的接口ID
+	 */
+	private List<String> getShareIdsByParam(ApiDocShare docShare, List<String> candidateIds) {
+		if (CollectionUtils.isEmpty(candidateIds)) {
+			return Collections.emptyList();
+		}
+		List<String> moduleIds = getRangeValues(docShare, "MODULE");
+		List<String> tags = getRangeValues(docShare, "TAG");
+		List<String> rangeIds = new ArrayList<>();
+		SubListUtils.dealForSubList(candidateIds, 1000, subList -> rangeIds.addAll(
+				extApiDefinitionMapper.getIdsByShareParamAndIds(docShare, moduleIds, tags, subList)));
+		return rangeIds;
+	}
+
+	/**
+	 * 获取分享范围匹配值
+	 * @param docShare 分享信息
+	 * @param apiRange 接口范围
+	 * @return 范围匹配值
+	 */
+	private List<String> getRangeValues(ApiDocShare docShare, String apiRange) {
+		if (!Strings.CS.equals(docShare.getApiRange(), apiRange) || StringUtils.isBlank(docShare.getRangeMatchVal())) {
+			return Collections.emptyList();
+		}
+		return Arrays.stream(StringUtils.split(docShare.getRangeMatchVal(), ","))
 				.map(StringUtils::trim)
 				.filter(StringUtils::isNotBlank)
 				.toList();
-		List<String> moduleIds = Strings.CS.equals(docShare.getApiRange(), "MODULE") ? rangeValues : Collections.emptyList();
-		List<String> tags = Strings.CS.equals(docShare.getApiRange(), "TAG") ? rangeValues : Collections.emptyList();
-		return extApiDefinitionMapper.getIdsByShareParam(docShare, moduleIds, tags);
 	}
 
 	/**
@@ -323,10 +358,31 @@ public class ApiDocShareService {
 
 	private ApiDocShare checkSharePermission(String id, String password) {
 		ApiDocShare docShare = checkExit(id);
+		if (isInvalid(docShare)) {
+			throw new MSException(Translator.get("api_doc_share.invalid"));
+		}
 		if (StringUtils.isNotBlank(docShare.getPassword()) && !Strings.CS.equals(docShare.getPassword(), password)) {
 			throw new MSException(Translator.get("user.password.error"));
 		}
 		return docShare;
+	}
+
+	/**
+	 * 分享是否已超出有效期
+	 * @param docShare 分享信息
+	 * @return 是否已失效
+	 */
+	private boolean isInvalid(ApiDocShare docShare) {
+		Long expireTime = docShare.getInvalidTime();
+		if (expireTime == null) {
+			return false;
+		}
+		long invalidTime = expireTime;
+		// 0 与 Long.MAX_VALUE 均表示永久有效
+		if (invalidTime <= 0 || invalidTime == Long.MAX_VALUE) {
+			return false;
+		}
+		return invalidTime < System.currentTimeMillis();
 	}
 
 	/**

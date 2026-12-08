@@ -786,8 +786,7 @@
         </if>
     </select>
 
-    <select id="getIdsByShareParam" resultType="java.lang.String">
-        select id from api_definition where project_id = #{docShare.projectId} and deleted = 0
+    <sql id="shareRangeCondition">
         <choose>
             <when test="docShare.apiRange == 'MODULE' and moduleIds != null and moduleIds.size() > 0">
                 and module_id in
@@ -813,6 +812,21 @@
                 )
             </when>
         </choose>
+    </sql>
+
+    <select id="getIdsByShareParam" resultType="java.lang.String">
+        select id from api_definition where project_id = #{docShare.projectId} and deleted = 0
+        <include refid="shareRangeCondition"/>
+    </select>
+
+    <select id="getIdsByShareParamAndIds" resultType="java.lang.String">
+        select id from api_definition
+        where project_id = #{docShare.projectId} and deleted = 0
+        and id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+        <include refid="shareRangeCondition"/>
     </select>
     <select id="countByProjectAndId" resultType="java.lang.Long">
         SELECT count(id)

@@ -108,6 +108,8 @@ public interface ExtApiDefinitionMapper {
 
     List<String> getIdsByShareParam(@Param("docShare") ApiDocShare docShare, @Param("moduleIds") List<String> moduleIds, @Param("tags") List<String> tags);
 
+    List<String> getIdsByShareParamAndIds(@Param("docShare") ApiDocShare docShare, @Param("moduleIds") List<String> moduleIds, @Param("tags") List<String> tags, @Param("ids") List<String> ids);
+
     long countByProjectAndId(@Param("projectId") String projectId, @Param("id") String id);
 
     Long selectNumById(String id);
