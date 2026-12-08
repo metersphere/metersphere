@@ -38,20 +38,14 @@ public class ProjectCustomFieldLogService {
 
     public String getOperationLogModule(String scene) {
         TemplateScene templateScene = EnumValidator.validateEnum(TemplateScene.class, scene);
-        switch (templateScene) {
-            case API:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_API_FIELD;
-            case FUNCTIONAL:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_FUNCTIONAL_FIELD;
-            case UI:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_UI_FIELD;
-            case BUG:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_BUG_FIELD;
-            case TEST_PLAN:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_TEST_PLAN_FIELD;
-            default:
-                return null;
-        }
+        return switch (templateScene) {
+            case API -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_API_FIELD;
+            case FUNCTIONAL -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_FUNCTIONAL_FIELD;
+            case UI -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_UI_FIELD;
+            case BUG -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_BUG_FIELD;
+            case TEST_PLAN -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_TEST_PLAN_FIELD;
+            case null, default -> null;
+        };
     }
 
     public LogDTO updateLog(CustomFieldUpdateRequest request) {

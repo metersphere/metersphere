@@ -41,20 +41,14 @@ public class OrganizationTemplateLogService {
 
     public String getOperationLogModule(String scene) {
         TemplateScene templateScene = EnumValidator.validateEnum(TemplateScene.class, scene);
-        switch (templateScene) {
-            case API:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_API_TEMPLATE;
-            case FUNCTIONAL:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_FUNCTIONAL_TEMPLATE;
-            case UI:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_UI_TEMPLATE;
-            case BUG:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_BUG_TEMPLATE;
-            case TEST_PLAN:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_TEST_PLAN_TEMPLATE;
-            default:
-                return null;
-        }
+        return switch (templateScene) {
+            case API -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_API_TEMPLATE;
+            case FUNCTIONAL -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_FUNCTIONAL_TEMPLATE;
+            case UI -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_UI_TEMPLATE;
+            case BUG -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_BUG_TEMPLATE;
+            case TEST_PLAN -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_TEST_PLAN_TEMPLATE;
+            case null, default -> null;
+        };
     }
 
 
@@ -76,20 +70,14 @@ public class OrganizationTemplateLogService {
      */
     public String getDisableOrganizationTemplateModule(String scene) {
         TemplateScene templateScene = EnumValidator.validateEnum(TemplateScene.class, scene);
-        switch (templateScene) {
-            case API:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_API;
-            case FUNCTIONAL:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_FUNCTIONAL;
-            case UI:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_UI;
-            case BUG:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_BUG;
-            case TEST_PLAN:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_TEST_PLAN;
-            default:
-                return null;
-        }
+        return switch (templateScene) {
+            case API -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_API;
+            case FUNCTIONAL -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_FUNCTIONAL;
+            case UI -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_UI;
+            case BUG -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_BUG;
+            case TEST_PLAN -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_TEST_PLAN;
+            case null, default -> null;
+        };
     }
 
     public LogDTO updateLog(TemplateUpdateRequest request) {

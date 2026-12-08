@@ -41,20 +41,14 @@ public class ProjectTemplateLogService {
 
     public String getOperationLogModule(String scene) {
         TemplateScene templateScene = EnumValidator.validateEnum(TemplateScene.class, scene);
-        switch (templateScene) {
-            case API:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_API_TEMPLATE;
-            case FUNCTIONAL:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_FUNCTIONAL_TEMPLATE;
-            case UI:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_UI_TEMPLATE;
-            case BUG:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_BUG_TEMPLATE;
-            case TEST_PLAN:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_TEST_PLAN_TEMPLATE;
-            default:
-                return null;
-        }
+        return switch (templateScene) {
+            case API -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_API_TEMPLATE;
+            case FUNCTIONAL -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_FUNCTIONAL_TEMPLATE;
+            case UI -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_UI_TEMPLATE;
+            case BUG -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_BUG_TEMPLATE;
+            case TEST_PLAN -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_TEST_PLAN_TEMPLATE;
+            case null, default -> null;
+        };
     }
 
     public LogDTO updateLog(TemplateUpdateRequest request) {

@@ -75,11 +75,9 @@ public class ProjectStatusFlowSettingLogService {
 
     public String getOperationLogModule(String scene) {
         TemplateScene templateScene = EnumValidator.validateEnum(TemplateScene.class, scene);
-        switch (templateScene) {
-            case BUG:
-                return OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_BUG_WORKFLOW;
-            default:
-                return null;
-        }
+        return switch (templateScene) {
+            case BUG -> OperationLogModule.PROJECT_MANAGEMENT_TEMPLATE_BUG_WORKFLOW;
+            case null, default -> null;
+        };
     }
 }

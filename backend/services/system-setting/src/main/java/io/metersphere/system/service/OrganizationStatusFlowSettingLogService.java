@@ -75,11 +75,9 @@ public class OrganizationStatusFlowSettingLogService {
 
     public String getOperationLogModule(String scene) {
         TemplateScene templateScene = EnumValidator.validateEnum(TemplateScene.class, scene);
-        switch (templateScene) {
-            case BUG:
-                return OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_BUG_WORKFLOW;
-            default:
-                return null;
-        }
+        return switch (templateScene) {
+            case BUG -> OperationLogModule.SETTING_ORGANIZATION_TEMPLATE_BUG_WORKFLOW;
+            case null, default -> null;
+        };
     }
 }
