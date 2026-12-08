@@ -24,6 +24,7 @@ import org.mockserver.model.Header;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
@@ -36,6 +37,7 @@ import static io.metersphere.system.controller.result.SystemResultCode.SERVICE_I
 import static io.metersphere.system.service.ServiceIntegrationService.PLUGIN_IMAGE_GET_PATH;
 import static org.mockserver.model.HttpRequest.request;
 import static org.mockserver.model.HttpResponse.response;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * @author jianxing
@@ -44,6 +46,12 @@ import static org.mockserver.model.HttpResponse.response;
 @SpringBootTest(webEnvironment= SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@Sql(statements = """
+        INSERT INTO user_role_relation (id, user_id, role_id, source_id, organization_id, create_time, create_user)
+        VALUES ('integration-test-org-member', 'SYSTEM', 'org_member', '100001', '100001', 1684747668375, 'admin')
+        """, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
+@Sql(statements = "DELETE FROM user_role_relation WHERE id = 'integration-test-org-member'",
+        executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 public class ServiceIntegrationControllerTests extends BaseTest {
     private static final String BASE_PATH = "/service/integration/";
     private static final String LIST = "/list/{0}";
@@ -81,6 +89,24 @@ public class ServiceIntegrationControllerTests extends BaseTest {
         defaultOrg = organizationService.getDefault();
         // @@请求成功, 校验空数据，请求是否正常
         this.requestGetWithOkAndReturn(LIST, defaultOrg.getId());
+    }
+
+    @Test
+    @Order(8)
+    @Sql(statements = {"""
+            INSERT INTO user_role_permission (id, role_id, permission_id)
+            VALUES ('integration-test-org-read', 'SYSTEM', 'SYSTEM_SERVICE_INTEGRATION:READ')
+            """, """
+            INSERT INTO organization (id, name, enable, create_user, update_user, create_time, update_time)
+            VALUES ('integration-test-other-org', 'Integration test other org', TRUE, 'admin', 'admin', 0, 0)
+            """})
+    @Sql(statements = {
+            "DELETE FROM user_role_permission WHERE id = 'integration-test-org-read'",
+            "DELETE FROM organization WHERE id = 'integration-test-other-org'"
+    }, executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+    void listRequiresOrganizationMembership() throws Exception {
+        requestGetWithNoAdmin(LIST, "SYSTEM", defaultOrg.getId()).andExpect(status().isOk());
+        requestGetWithNoAdmin(LIST, "SYSTEM", "integration-test-other-org").andExpect(status().isInternalServerError());
     }
 
 
@@ -142,7 +168,7 @@ public class ServiceIntegrationControllerTests extends BaseTest {
         request.setEnable(false);
         request.setPluginId(basePluginTestService.getJiraPlugin().getId());
         request.setConfiguration(integrationConfigMap);
-        request.setOrganizationId(defaultOrg.getId());
+        request.setOrganizationId("default-organization-2");
         this.requestPostWithOk(DEFAULT_UPDATE, request);
         // 校验请求成功数据
         ServiceIntegration serviceIntegration = serviceIntegrationMapper.selectByPrimaryKey(request.getId());
