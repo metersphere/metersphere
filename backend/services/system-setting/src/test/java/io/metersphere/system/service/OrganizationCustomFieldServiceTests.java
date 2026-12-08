@@ -4,7 +4,10 @@ import io.metersphere.sdk.constants.SessionConstants;
 import io.metersphere.sdk.constants.TemplateScene;
 import io.metersphere.sdk.constants.TemplateScopeType;
 import io.metersphere.sdk.constants.UserRoleType;
+import io.metersphere.sdk.util.CommonBeanFactory;
 import io.metersphere.sdk.util.Translator;
+import io.metersphere.system.config.PermissionCache;
+import io.metersphere.system.config.PermissionConfig;
 import io.metersphere.system.domain.CustomField;
 import io.metersphere.system.domain.CustomFieldExample;
 import io.metersphere.system.domain.CustomFieldOption;
@@ -25,6 +28,7 @@ import org.apache.shiro.util.ThreadContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.springframework.context.MessageSource;
 import org.springframework.context.support.StaticMessageSource;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -37,6 +41,7 @@ import static io.metersphere.sdk.constants.PermissionConstants.ORGANIZATION_TEMP
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -57,11 +62,15 @@ class OrganizationCustomFieldServiceTests {
     private final OrganizationCustomFieldService service = new OrganizationCustomFieldService();
     private final CustomField field = new CustomField();
     private MessageSource previousMessages;
+    private MockedStatic<CommonBeanFactory> beans;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         previousMessages = (MessageSource) ReflectionTestUtils.getField(Translator.class, "messageSource");
         new Translator().setMessageSource(new StaticMessageSource());
+        PermissionCache cache = new PermissionConfig().permissionCache();
+        beans = mockStatic(CommonBeanFactory.class, CALLS_REAL_METHODS);
+        beans.when(() -> CommonBeanFactory.getBean(PermissionCache.class)).thenReturn(cache);
         ReflectionTestUtils.setField(service, "customFieldMapper", fieldMapper);
         ReflectionTestUtils.setField(service, "baseCustomFieldOptionService", optionService);
         ReflectionTestUtils.setField(service, "templateCustomFieldMapper", templateMapper);
@@ -79,6 +88,7 @@ class OrganizationCustomFieldServiceTests {
 
     @AfterEach
     void tearDown() {
+        beans.close();
         ThreadContext.unbindSubject();
         new Translator().setMessageSource(previousMessages);
     }
