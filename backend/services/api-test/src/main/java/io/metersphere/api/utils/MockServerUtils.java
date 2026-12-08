@@ -13,6 +13,7 @@ import org.apache.commons.lang3.Strings;
 import org.apache.shiro.web.servlet.ShiroHttpServletRequest;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.support.StandardMultipartHttpServletRequest;
+import org.springframework.web.util.UriUtils;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -173,10 +174,27 @@ public class MockServerUtils {
         return restParams;
     }
 
-    public static String getUrlSuffix(String mockUrlInfo, HttpServletRequest request) {
+    public static String getUrlSuffix(HttpServletRequest request, String... expectedSegments) {
         String requestUri = request.getRequestURI();
-        String[] urlParamArr = requestUri.split(mockUrlInfo);
-        return urlParamArr.length == 0 ? "" : urlParamArr[urlParamArr.length - 1];
+        String prefix = request.getContextPath() + "/mock-server";
+        if (!requestUri.startsWith(prefix)) {
+            return requestUri;
+        }
+
+        int suffixStart = prefix.length();
+        for (String expectedSegment : expectedSegments) {
+            if (suffixStart == requestUri.length() || requestUri.charAt(suffixStart) != '/') {
+                return requestUri;
+            }
+            int nextSlash = requestUri.indexOf('/', suffixStart + 1);
+            int segmentEnd = nextSlash < 0 ? requestUri.length() : nextSlash;
+            String rawSegment = requestUri.substring(suffixStart + 1, segmentEnd);
+            if (!expectedSegment.equals(UriUtils.decode(rawSegment, StandardCharsets.UTF_8))) {
+                return requestUri;
+            }
+            suffixStart = segmentEnd;
+        }
+        return requestUri.substring(suffixStart);
     }
 
     public static boolean checkUrlMatch(String apiDefinitionPath, String requestUrlSuffix) {

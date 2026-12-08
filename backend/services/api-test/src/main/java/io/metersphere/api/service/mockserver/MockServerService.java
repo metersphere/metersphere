@@ -73,13 +73,13 @@ public class MockServerService {
     public ResponseEntity<?> execute(String method, String projectNum, String apiNum, HttpServletRequest request) {
         var requestHeaderMap = MockServerUtils.getHttpRequestHeader(request);
         String url = request.getRequestURL().toString();
-        String requestUrlSuffix = MockServerUtils.getUrlSuffix(StringUtils.joinWith("/", "/mock-server", projectNum, apiNum), request);
+        String requestUrlSuffix = MockServerUtils.getUrlSuffix(request, projectNum, apiNum);
 
         // Try to find API definition based on projectNum and apiNum
         ApiDefinition apiDefinition = extApiDefinitionMapper.selectByProjectNumAndApiNum(projectNum, apiNum);
         if (apiDefinition == null) {
             // If not found, try to find API definition based on projectNum and requestUrlSuffix
-            requestUrlSuffix = MockServerUtils.getUrlSuffix(StringUtils.joinWith("/", "/mock-server", projectNum), request);
+            requestUrlSuffix = MockServerUtils.getUrlSuffix(request, projectNum);
             apiDefinition = selectByProjectNumAndUrl(projectNum, method, requestUrlSuffix);
         }
 
