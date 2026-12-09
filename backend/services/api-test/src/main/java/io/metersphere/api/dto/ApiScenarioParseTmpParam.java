@@ -40,7 +40,7 @@ public class ApiScenarioParseTmpParam {
      * key 为 uniqueId
      * value 为 步骤
      */
-    private Map<String, ApiScenarioStepCommonDTO> uniqueIdStepMap = new HashMap<>();
+    private Map<String, ApiScenarioStepCommonDTO<?>> uniqueIdStepMap = new HashMap<>();
     /**
      * 场景中所有的 MsCommonElement 列表
      */

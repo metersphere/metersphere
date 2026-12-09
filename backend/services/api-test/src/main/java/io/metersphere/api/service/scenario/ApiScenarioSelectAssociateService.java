@@ -7,7 +7,6 @@ import io.metersphere.api.domain.ApiScenarioCsvStep;
 import io.metersphere.api.domain.ApiTestCase;
 import io.metersphere.api.dto.definition.ApiTestCaseAssociateDTO;
 import io.metersphere.api.dto.scenario.ApiScenarioSelectAssociateDTO;
-import io.metersphere.api.dto.scenario.ApiScenarioStepCommonDTO;
 import io.metersphere.api.dto.scenario.ApiScenarioStepDTO;
 import io.metersphere.api.mapper.ExtApiDefinitionMapper;
 import io.metersphere.api.mapper.ExtApiScenarioMapper;
@@ -295,7 +294,7 @@ public class ApiScenarioSelectAssociateService {
     private void setStepCsvIds(List<String> scenarioIds, List<ApiScenarioStepDTO> allSteps) {
         List<String> refScenarioIds = allSteps.stream()
                 .filter(apiScenarioService::isRefOrPartialScenario)
-                .map(ApiScenarioStepCommonDTO::getResourceId)
+                .map(ApiScenarioStepDTO::getResourceId)
                 .collect(Collectors.toList());
         refScenarioIds.addAll(scenarioIds);
 

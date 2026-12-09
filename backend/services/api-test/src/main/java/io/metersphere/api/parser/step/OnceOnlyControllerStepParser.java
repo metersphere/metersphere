@@ -8,7 +8,7 @@ import io.metersphere.sdk.util.BeanUtils;
 
 public class OnceOnlyControllerStepParser extends StepParser {
     @Override
-    public AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO step, String resourceBlob, String stepDetail) {
+    public AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO<?> step, String resourceBlob, String stepDetail) {
         MsOnceOnlyController msOnceOnlyController = new MsOnceOnlyController();
         BeanUtils.copyBean(msOnceOnlyController, step);
         return msOnceOnlyController;

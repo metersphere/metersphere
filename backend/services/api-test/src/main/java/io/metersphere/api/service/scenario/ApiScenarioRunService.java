@@ -188,7 +188,7 @@ public class ApiScenarioRunService {
 
     public TaskRequestDTO executeRun(ApiScenario apiScenario,
                                      MsScenario msScenario,
-                                     List<? extends ApiScenarioStepCommonDTO> steps,
+                                     List<? extends ApiScenarioStepCommonDTO<?>> steps,
                                      ApiScenarioParseParam parseParam,
                                      ApiResourceRunRequest runRequest,
                                      String reportId,
@@ -505,11 +505,11 @@ public class ApiScenarioRunService {
      * @param steps
      * @param reportId
      */
-    public void initScenarioReportSteps(List<? extends ApiScenarioStepCommonDTO> steps, String reportId) {
+    public void initScenarioReportSteps(List<? extends ApiScenarioStepCommonDTO<?>> steps, String reportId) {
         initScenarioReportSteps(null, steps, reportId);
     }
 
-    public void initScenarioReportSteps(String parentId, List<? extends ApiScenarioStepCommonDTO> steps, String reportId) {
+    public void initScenarioReportSteps(String parentId, List<? extends ApiScenarioStepCommonDTO<?>> steps, String reportId) {
         List<ApiScenarioReportStep> scenarioReportSteps = getScenarioReportSteps(parentId, steps, reportId);
         apiScenarioReportService.insertApiScenarioReportStep(scenarioReportSteps);
     }
@@ -520,7 +520,7 @@ public class ApiScenarioRunService {
      * @param steps
      * @param reportId
      */
-    public List<ApiScenarioReportStep> getScenarioReportSteps(String parentId, List<? extends ApiScenarioStepCommonDTO> steps, String reportId) {
+    public List<ApiScenarioReportStep> getScenarioReportSteps(String parentId, List<? extends ApiScenarioStepCommonDTO<?>> steps, String reportId) {
         AtomicLong sort = new AtomicLong(1);
         List<ApiScenarioReportStep> scenarioReportSteps = new ArrayList<>();
         for (ApiScenarioStepCommonDTO<?> step : steps) {
@@ -539,7 +539,7 @@ public class ApiScenarioRunService {
         return scenarioReportSteps;
     }
 
-    private ApiScenarioReportStep getScenarioReportStep(ApiScenarioStepCommonDTO step, String reportId, long sort) {
+    private ApiScenarioReportStep getScenarioReportStep(ApiScenarioStepCommonDTO<?> step, String reportId, long sort) {
         ApiScenarioReportStep scenarioReportStep = new ApiScenarioReportStep();
         scenarioReportStep.setReportId(reportId);
         scenarioReportStep.setStepId(step.getUniqueId());
@@ -639,7 +639,7 @@ public class ApiScenarioRunService {
      * @return
      */
     public ApiScenarioParseTmpParam parse(MsScenario msScenario,
-                                          List<? extends ApiScenarioStepCommonDTO> steps,
+                                          List<? extends ApiScenarioStepCommonDTO<?>> steps,
                                           ApiScenarioParseParam parseParam) {
         // 记录引用的资源ID
         Map<String, List<String>> refResourceMap = new HashMap<>();
@@ -671,7 +671,7 @@ public class ApiScenarioRunService {
                                           Map<String, ApiDefinitionBlob> apiBlobMap,
                                           Map<String, ApiTestCaseBlob> apiTestCaseBlobMap,
                                           Map<String, ApiScenarioBlob> scenarioBlobMap,
-                                          List<? extends ApiScenarioStepCommonDTO> steps,
+                                          List<? extends ApiScenarioStepCommonDTO<?>> steps,
                                           ApiScenarioParseParam parseParam) {
         ApiScenarioParseTmpParam tmpParam = new ApiScenarioParseTmpParam();
 
@@ -720,7 +720,7 @@ public class ApiScenarioRunService {
         return tmpParam;
     }
 
-    private void buildRefResourceIdMap(List<? extends ApiScenarioStepCommonDTO> steps, Map<String, List<String>> refResourceIdMap) {
+    private void buildRefResourceIdMap(List<? extends ApiScenarioStepCommonDTO<?>> steps, Map<String, List<String>> refResourceIdMap) {
         for (ApiScenarioStepCommonDTO<?> step : steps) {
             if (apiScenarioService.isRefOrPartialRef(step.getRefType()) && BooleanUtils.isTrue(step.getEnable())) {
                 // 记录引用的步骤ID
@@ -734,7 +734,7 @@ public class ApiScenarioRunService {
         }
     }
 
-    private Map<String, String> getStepDetailMap(List<? extends ApiScenarioStepCommonDTO> steps, Map<String, Object> stepDetailsParam) {
+    private Map<String, String> getStepDetailMap(List<? extends ApiScenarioStepCommonDTO<?>> steps, Map<String, Object> stepDetailsParam) {
         List<String> needBlobStepIds = getHasDetailStepIds(steps, stepDetailsParam);
         Map<String, String> stepDetails = apiScenarioService.getStepBlobByIds(needBlobStepIds).stream()
                 .collect(Collectors.toMap(ApiScenarioStepBlob::getId, blob -> new String(blob.getContent())));
@@ -745,7 +745,7 @@ public class ApiScenarioRunService {
         return stepDetails;
     }
 
-    private List<String> getHasDetailStepIds(List<? extends ApiScenarioStepCommonDTO> steps, Map<String, Object> stepDetailsParam) {
+    private List<String> getHasDetailStepIds(List<? extends ApiScenarioStepCommonDTO<?>> steps, Map<String, Object> stepDetailsParam) {
         List<String> needBlobStepIds = new ArrayList<>();
         for (ApiScenarioStepCommonDTO<?> step : steps) {
             var children = step.getChildren();
@@ -827,7 +827,7 @@ public class ApiScenarioRunService {
      * @param uniqueIdStepMap
      * @param stepTypeHttpElementMap
      */
-    private void setApiDefinitionExecuteInfo(Map<String, ApiScenarioStepCommonDTO> uniqueIdStepMap, Map<String, List<MsHTTPElement>> stepTypeHttpElementMap) {
+    private void setApiDefinitionExecuteInfo(Map<String, ApiScenarioStepCommonDTO<?>> uniqueIdStepMap, Map<String, List<MsHTTPElement>> stepTypeHttpElementMap) {
         setApiDefinitionExecuteInfo(uniqueIdStepMap, stepTypeHttpElementMap.get(ApiScenarioStepType.API.name()), apiDefinitionService::getModuleInfoByIds);
         setApiDefinitionExecuteInfo(uniqueIdStepMap, stepTypeHttpElementMap.get(ApiScenarioStepType.API_CASE.name()), apiTestCaseService::getModuleInfoByIds);
     }
@@ -838,7 +838,7 @@ public class ApiScenarioRunService {
      * @param httpElements
      * @param getDefinitionInfoFunc
      */
-    public void setApiDefinitionExecuteInfo(Map<String, ApiScenarioStepCommonDTO> uniqueIdStepMap, List<MsHTTPElement> httpElements, Function<List<String>, List<ApiDefinitionExecuteInfo>> getDefinitionInfoFunc) {
+    public void setApiDefinitionExecuteInfo(Map<String, ApiScenarioStepCommonDTO<?>> uniqueIdStepMap, List<MsHTTPElement> httpElements, Function<List<String>, List<ApiDefinitionExecuteInfo>> getDefinitionInfoFunc) {
         if (org.apache.commons.collections.CollectionUtils.isNotEmpty(httpElements)) {
             List<String> resourceIds = httpElements.stream().map(MsHTTPElement::getResourceId).collect(Collectors.toList());
             // 获取接口模块信息
@@ -928,7 +928,7 @@ public class ApiScenarioRunService {
      * 将步骤解析成 MsTestElement 树结构
      */
     private void parseStep2MsElement(AbstractMsTestElement parentElement,
-                                     List<? extends ApiScenarioStepCommonDTO> steps,
+                                     List<? extends ApiScenarioStepCommonDTO<?>> steps,
                                      ApiScenarioParseTmpParam parseParam,
                                      String scenarioId) {
         if (CollectionUtils.isNotEmpty(steps)) {
@@ -1013,10 +1013,10 @@ public class ApiScenarioRunService {
      * @param msTestElement
      */
     private void setMsScenarioParam(ApiScenarioParseEnvInfo scenarioParseEnvInfo,
-                                    ApiScenarioStepCommonDTO step,
+                                    ApiScenarioStepCommonDTO<?> step,
                                     AbstractMsTestElement msTestElement) {
         // 引用的场景设置场景参数
-        if (!apiScenarioService.isScenarioStep(step.getStepType()) || !apiScenarioService.isRefOrPartialRef(step.getRefType())
+        if (!ApiScenarioService.isScenarioStep(step.getStepType()) || !apiScenarioService.isRefOrPartialRef(step.getRefType())
                 || !(msTestElement instanceof MsScenario msScenario)) {
             return;
         }

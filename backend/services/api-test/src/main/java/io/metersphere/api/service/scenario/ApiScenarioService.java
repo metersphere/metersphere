@@ -762,7 +762,7 @@ public class ApiScenarioService extends MoveNodeService {
         return !isRef(refType) || isRefApi(stepType, refType);
     }
 
-    private boolean hasDetail(ApiScenarioStepCommonDTO step) {
+    private boolean hasDetail(ApiScenarioStepCommonDTO<?> step) {
         return hasDetail(step.getStepType(), step.getRefType());
     }
 
@@ -770,7 +770,7 @@ public class ApiScenarioService extends MoveNodeService {
      * 解析步骤树结构
      * 获取待更新的 ApiScenarioStep 列表
      */
-    public List<ApiScenarioStep> getApiScenarioSteps(ApiScenarioStepCommonDTO parent,
+    public List<ApiScenarioStep> getApiScenarioSteps(ApiScenarioStepCommonDTO<?> parent,
                                                      List<ApiScenarioStepRequest> steps, List<ApiScenarioCsvStep> csvSteps) {
         if (CollectionUtils.isEmpty(steps)) {
             return Collections.emptyList();
@@ -830,24 +830,22 @@ public class ApiScenarioService extends MoveNodeService {
         Map<String, String> isNewApiCaseResourceMap = new HashMap<>();
 
         // 遍历步骤树
-        traversalStepTree(steps, (step) -> {
-            ApiScenarioStepRequest stepRequest = (ApiScenarioStepRequest) step;
-
+        traversalStepTree(steps, step -> {
             // 补充部分引用的 detail
             addPartialRefStepDetail(stepDetails, step);
 
             // 如果该步骤没有步骤详情
-            if (stepDetails.get(stepRequest.getId()) == null && hasDetail(step)) {
-                if (StringUtils.isNotBlank(stepRequest.getCopyFromStepId())) {
+            if (stepDetails.get(step.getId()) == null && hasDetail(step)) {
+                if (StringUtils.isNotBlank(step.getCopyFromStepId())) {
                     // 处理 copyFromStep 的情况
-                    if (stepDetails.containsKey(stepRequest.getCopyFromStepId())) {
+                    if (stepDetails.containsKey(step.getCopyFromStepId())) {
                         // 如果有传 copyFromStepId 的详情，优先使用
-                        stepDetails.put(step.getId(), stepDetails.get(stepRequest.getCopyFromStepId()));
+                        stepDetails.put(step.getId(), stepDetails.get(step.getCopyFromStepId()));
                     } else {
                         // 没有传，则记录ID，后续统一查库
-                        copyFromStepIdMap.put(stepRequest.getId(), stepRequest.getCopyFromStepId());
+                        copyFromStepIdMap.put(step.getId(), step.getCopyFromStepId());
                     }
-                } else if (isApiOrCase(step) && BooleanUtils.isTrue(((ApiScenarioStepRequest) step).getIsNew())) {
+                } else if (isApiOrCase(step) && BooleanUtils.isTrue(step.getIsNew())) {
                     // 处理 isNew 的用例步骤
                     if (isApi(step.getStepType())) {
                         isNewApiResourceMap.put(step.getId(), step.getResourceId());
@@ -919,25 +917,25 @@ public class ApiScenarioService extends MoveNodeService {
      * @param stepDetails
      * @param step
      */
-    private void addPartialRefStepDetail(Map<String, Object> stepDetails, ApiScenarioStepCommonDTO step) {
+    private void addPartialRefStepDetail(Map<String, Object> stepDetails, ApiScenarioStepCommonDTO<?> step) {
         if (isPartialRef(step)) {
             // 如果是部分引用，blob表保存启用的子步骤ID
             stepDetails.put(step.getId(), getPartialRefStepDetail(step.getChildren()));
         }
     }
 
-    private boolean isApiOrCase(ApiScenarioStepCommonDTO step) {
+    private boolean isApiOrCase(ApiScenarioStepCommonDTO<?> step) {
         return isApi(step.getStepType()) || isApiCase(step.getStepType());
     }
 
     /**
      * 遍历步骤树
      */
-    public void traversalStepTree(List<? extends ApiScenarioStepCommonDTO> steps, Function<ApiScenarioStepCommonDTO, Boolean> handleStepFunc) {
+    public <T extends ApiScenarioStepCommonDTO<T>> void traversalStepTree(List<T> steps, Function<? super T, Boolean> handleStepFunc) {
         if (CollectionUtils.isEmpty(steps)) {
             return;
         }
-        for (ApiScenarioStepCommonDTO step : steps) {
+        for (T step : steps) {
             Boolean isParseChild = handleStepFunc.apply(step);
             if (BooleanUtils.isTrue(isParseChild)) {
                 traversalStepTree(step.getChildren(), handleStepFunc);
@@ -948,14 +946,14 @@ public class ApiScenarioService extends MoveNodeService {
     /**
      * 获取步骤及子步骤中 enable 的步骤ID
      */
-    private PartialRefStepDetail getPartialRefStepDetail(List<? extends ApiScenarioStepCommonDTO> steps) {
+    private PartialRefStepDetail getPartialRefStepDetail(List<? extends ApiScenarioStepCommonDTO<?>> steps) {
         PartialRefStepDetail partialRefStepDetail = new PartialRefStepDetail();
         if (CollectionUtils.isEmpty(steps)) {
             return partialRefStepDetail;
         }
         Set<String> enableSteps = partialRefStepDetail.getEnableStepIds();
         Set<String> disableStepIds = partialRefStepDetail.getDisableStepIds();
-        for (ApiScenarioStepCommonDTO step : steps) {
+        for (ApiScenarioStepCommonDTO<?> step : steps) {
             if (BooleanUtils.isTrue(step.getEnable())) {
                 enableSteps.add(step.getId());
             } else {
@@ -1143,7 +1141,7 @@ public class ApiScenarioService extends MoveNodeService {
         return ServiceUtils.checkResourceExist(apiScenarioMapper.selectByPrimaryKey(id), "permission.system_api_scenario.name");
     }
 
-    public boolean isRequestStep(ApiScenarioStepCommonDTO step) {
+    public boolean isRequestStep(ApiScenarioStepCommonDTO<?> step) {
         ApiScenarioStepType scenarioStepType = EnumValidator.validateEnum(ApiScenarioStepType.class, step.getStepType());
         return scenarioStepType == null ? false : scenarioStepType.isRequest();
     }
@@ -1155,7 +1153,7 @@ public class ApiScenarioService extends MoveNodeService {
     /**
      * 设置单个部分引用的步骤的启用状态
      */
-    public void setPartialRefStepEnable(ApiScenarioStepCommonDTO step, Map<String, String> stepDetailMap) {
+    public void setPartialRefStepEnable(ApiScenarioStepCommonDTO<?> step, Map<String, String> stepDetailMap) {
         String stepDetail = stepDetailMap.get(step.getId());
         if (!isPartialRef(step) || StringUtils.isBlank(stepDetail)) {
             return;
@@ -1166,11 +1164,11 @@ public class ApiScenarioService extends MoveNodeService {
     /**
      * 设置部分引用的步骤的启用状态
      */
-    private void setChildPartialRefEnable(List<? extends ApiScenarioStepCommonDTO> steps, PartialRefStepDetail partialRefStepDetail) {
+    private void setChildPartialRefEnable(List<? extends ApiScenarioStepCommonDTO<?>> steps, PartialRefStepDetail partialRefStepDetail) {
         if (CollectionUtils.isEmpty(steps)) {
             return;
         }
-        for (ApiScenarioStepCommonDTO step : steps) {
+        for (ApiScenarioStepCommonDTO<?> step : steps) {
             if (Strings.CS.equals(step.getRefType(), ApiScenarioStepRefType.REF.name())) {
                 // 引用的启用不修改
                 continue;
@@ -1195,7 +1193,7 @@ public class ApiScenarioService extends MoveNodeService {
         }
     }
 
-    private boolean isPartialRef(ApiScenarioStepCommonDTO step) {
+    private boolean isPartialRef(ApiScenarioStepCommonDTO<?> step) {
         return isScenarioStep(step.getStepType()) &&
                 Strings.CS.equals(step.getRefType(), ApiScenarioStepRefType.PARTIAL_REF.name());
     }
@@ -1207,19 +1205,19 @@ public class ApiScenarioService extends MoveNodeService {
      * @return
      */
 
-    public Map<String, String> getPartialRefStepDetailMap(List<? extends ApiScenarioStepCommonDTO> steps) {
+    public Map<String, String> getPartialRefStepDetailMap(List<? extends ApiScenarioStepCommonDTO<?>> steps) {
         List<String> needBlobStepIds = steps.stream()
                 .filter(this::isPartialRef)
-                .map(ApiScenarioStepCommonDTO::getId)
+                .map(ApiScenarioStepCommonDTO<?>::getId)
                 .toList();
 
         return getStepBlobByIds(needBlobStepIds).stream()
                 .collect(Collectors.toMap(ApiScenarioStepBlob::getId, blob -> new String(blob.getContent())));
     }
 
-    public Map<String, String> getStepDetailMap(List<? extends ApiScenarioStepCommonDTO> steps) {
+    public Map<String, String> getStepDetailMap(List<? extends ApiScenarioStepCommonDTO<?>> steps) {
         List<String> stepIdList = steps.stream()
-                .map(ApiScenarioStepCommonDTO::getId).distinct()
+                .map(ApiScenarioStepCommonDTO<?>::getId).distinct()
                 .toList();
         return getStepBlobByIds(stepIdList).stream()
                 .collect(Collectors.toMap(ApiScenarioStepBlob::getId, blob -> new String(blob.getContent())));
@@ -1416,7 +1414,7 @@ public class ApiScenarioService extends MoveNodeService {
     private void setStepCsvIds(String scenarioId, List<ApiScenarioStepDTO> allSteps) {
         List<String> refScenarioIds = allSteps.stream()
                 .filter(this::isRefOrPartialScenario)
-                .map(ApiScenarioStepCommonDTO::getResourceId)
+                .map(ApiScenarioStepDTO::getResourceId)
                 .collect(Collectors.toList());
         refScenarioIds.add(scenarioId);
 
@@ -1436,11 +1434,11 @@ public class ApiScenarioService extends MoveNodeService {
     /**
      * 设置部分引用的步骤的启用状态
      */
-    public void setPartialRefStepsEnable(List<? extends ApiScenarioStepCommonDTO> steps, Map<String, String> stepDetailMap) {
+    public void setPartialRefStepsEnable(List<? extends ApiScenarioStepCommonDTO<?>> steps, Map<String, String> stepDetailMap) {
         if (CollectionUtils.isEmpty(steps)) {
             return;
         }
-        for (ApiScenarioStepCommonDTO step : steps) {
+        for (ApiScenarioStepCommonDTO<?> step : steps) {
             setPartialRefStepEnable(step, stepDetailMap);
             if (CollectionUtils.isNotEmpty(step.getChildren())) {
                 setPartialRefStepsEnable(step.getChildren(), stepDetailMap);

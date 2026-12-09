@@ -23,7 +23,7 @@ import java.util.List;
  */
 public class ApiStepParser extends StepParser {
     @Override
-    public AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO step, String resourceBlob, String stepDetail) {
+    public AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO<?> step, String resourceBlob, String stepDetail) {
         if (isRef(step.getRefType())) {
             return parseRefTestElement(resourceBlob, stepDetail);
         } else {

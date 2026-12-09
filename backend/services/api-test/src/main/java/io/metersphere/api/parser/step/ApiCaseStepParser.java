@@ -15,7 +15,7 @@ import org.apache.commons.lang3.StringUtils;
  */
 public class ApiCaseStepParser extends StepParser {
     @Override
-    public AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO step, String resourceBlob, String stepDetail) {
+    public AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO<?> step, String resourceBlob, String stepDetail) {
         if (isRef(step.getRefType())) {
             return StringUtils.isBlank(resourceBlob) ? null : parse2MsTestElement(resourceBlob);
         } else {

@@ -1361,18 +1361,17 @@ public class ApiScenarioControllerTests extends BaseTest {
         requestGetPermissionTest(PermissionConstants.PROJECT_API_SCENARIO_READ, STEP_RESOURCE_INFO, "aa", "bb");
     }
 
-    private void requestGetStepDetail(List<? extends ApiScenarioStepCommonDTO> steps) throws Exception {
+    private void requestGetStepDetail(List<ApiScenarioStepDTO> steps) throws Exception {
         if (CollectionUtils.isEmpty(steps)) {
             return;
         }
-        for (ApiScenarioStepCommonDTO step : steps) {
+        for (ApiScenarioStepDTO step : steps) {
             this.requestGet(STEP_GET, step.getId());
-            List<? extends ApiScenarioStepCommonDTO> children = step.getChildren();
-            requestGetStepDetail(children);
+            requestGetStepDetail(step.getChildren());
         }
     }
 
-    private void assertGetApiScenarioSteps(List<? extends ApiScenarioStepCommonDTO> addApiScenarioSteps, List<? extends ApiScenarioStepCommonDTO> steps) {
+    private void assertGetApiScenarioSteps(List<ApiScenarioStepRequest> addApiScenarioSteps, List<ApiScenarioStepDTO> steps) {
         if (addApiScenarioSteps == null || steps == null) {
             Assertions.assertEquals(addApiScenarioSteps, null);
             Assertions.assertEquals(steps, null);
@@ -1380,8 +1379,8 @@ public class ApiScenarioControllerTests extends BaseTest {
         }
         Assertions.assertEquals(addApiScenarioSteps.size(), steps.size());
         for (int i = 0; i < addApiScenarioSteps.size(); i++) {
-            ApiScenarioStepRequest stepRequest = (ApiScenarioStepRequest) addApiScenarioSteps.get(i);
-            ApiScenarioStepDTO stepDTO = (ApiScenarioStepDTO) steps.get(i);
+            ApiScenarioStepRequest stepRequest = addApiScenarioSteps.get(i);
+            ApiScenarioStepDTO stepDTO = steps.get(i);
             ApiScenarioCsvStepExample example = new ApiScenarioCsvStepExample();
             example.createCriteria().andStepIdEqualTo(stepDTO.getId());
             List<String> csvIds = apiScenarioCsvStepMapper.selectByExample(example).stream().map(ApiScenarioCsvStep::getFileId).collect(Collectors.toList());
@@ -1389,7 +1388,7 @@ public class ApiScenarioControllerTests extends BaseTest {
             if (stepDTO.getCsvIds() == null) {
                 stepDTO.setCsvIds(List.of());
             }
-            Assertions.assertEquals(BeanUtils.copyBean(new ApiScenarioStepCommonDTO(), stepRequest), BeanUtils.copyBean(new ApiScenarioStepCommonDTO(), stepDTO));
+            Assertions.assertEquals(BeanUtils.copyBean(new ApiScenarioStepCommonDTO<>(), stepRequest), BeanUtils.copyBean(new ApiScenarioStepCommonDTO<>(), stepDTO));
             assertGetApiScenarioSteps(stepRequest.getChildren(), stepDTO.getChildren());
         }
     }
