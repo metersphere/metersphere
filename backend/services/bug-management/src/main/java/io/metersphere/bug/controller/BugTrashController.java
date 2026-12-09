@@ -35,6 +35,7 @@ public class BugTrashController {
     @PostMapping("/page")
     @Operation(summary = "缺陷管理-回收站-获取缺陷列表")
     @RequiresPermissions(PermissionConstants.PROJECT_BUG_READ)
+    @CheckOwner(resourceId = "#request.getProjectId()", resourceType = "project")
     public Pager<List<BugDTO>> page(@Validated @RequestBody BugPageRequest request) {
         Page<Object> page = PageHelper.startPage(request.getCurrent(), request.getPageSize(),
                 StringUtils.isNotBlank(request.getSortString()) ? request.getSortString() : "delete_time desc, num asc");

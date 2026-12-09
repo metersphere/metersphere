@@ -6,6 +6,8 @@ import io.metersphere.plan.dto.response.TestPlanBugPageResponse;
 import io.metersphere.plan.service.TestPlanBugService;
 import io.metersphere.project.domain.Project;
 import io.metersphere.project.mapper.ProjectMapper;
+import io.metersphere.sdk.dto.CombineCondition;
+import io.metersphere.sdk.dto.CombineSearch;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.system.base.BaseTest;
 import io.metersphere.system.controller.handler.ResultHolder;
@@ -48,6 +50,12 @@ public class TestPlanBugControllerTests extends BaseTest {
 		request.setCurrent(1);
 		request.setPageSize(10);
 		request.initKeyword("oasis");
+		CombineCondition condition = new CombineCondition();
+		condition.setName("relationCaseCount");
+		condition.setOperator(CombineCondition.CombineConditionOperator.NOT_EMPTY.name());
+		CombineSearch search = new CombineSearch();
+		search.setConditions(List.of(condition));
+		request.setCombineSearch(search);
 		MvcResult mvcResult = this.requestPostWithOkAndReturn(TEST_PLAN_BUG_PAGE, request);
 		// 获取返回值
 		String returnData = mvcResult.getResponse().getContentAsString(StandardCharsets.UTF_8);
@@ -65,6 +73,15 @@ public class TestPlanBugControllerTests extends BaseTest {
 		TestPlanBugPageResponse bug = JSON.parseArray(JSON.toJSONString(pageData.getList()), TestPlanBugPageResponse.class).getFirst();
 		Assertions.assertTrue(Strings.CS.contains(bug.getTitle(), request.getKeyword())
 				|| Strings.CS.contains(bug.getNum(), request.getKeyword()));
+
+		request.setCombineSearch(null);
+		request.setProjectId("different-project");
+		MvcResult mismatchResult = this.requestPostWithOkAndReturn(TEST_PLAN_BUG_PAGE, request);
+		ResultHolder mismatchHolder = JSON.parseObject(mismatchResult.getResponse().getContentAsString(StandardCharsets.UTF_8), ResultHolder.class);
+		Pager<?> mismatchPage = JSON.parseObject(JSON.toJSONString(mismatchHolder.getData()), Pager.class);
+		Assertions.assertTrue(mismatchPage.getList().isEmpty());
+
+		request.setProjectId("100001100001");
 		// 数据为空
 		request.initKeyword("oasis-1");
 		request.setSort(Map.of("b.create_time", "asc"));
