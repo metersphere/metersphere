@@ -6,10 +6,7 @@ import io.metersphere.api.domain.ApiTestCase;
 import io.metersphere.bug.domain.BugRelationCase;
 import io.metersphere.bug.domain.BugRelationCaseExample;
 import io.metersphere.bug.dto.CaseRelateBugDTO;
-import io.metersphere.bug.mapper.BugMapper;
 import io.metersphere.bug.mapper.BugRelationCaseMapper;
-import io.metersphere.bug.mapper.ExtBugRelateCaseMapper;
-import io.metersphere.bug.service.BugStatusService;
 import io.metersphere.dto.BugProviderDTO;
 import io.metersphere.functional.constants.CaseFileSourceType;
 import io.metersphere.functional.domain.FunctionalCase;
@@ -85,8 +82,6 @@ public class TestPlanFunctionalCaseService extends TestPlanResourceService {
     @Resource
     private UserLoginService userLoginService;
     @Resource
-    private ExtBugRelateCaseMapper bugRelateCaseMapper;
-    @Resource
     private BugRelationCaseMapper bugRelationCaseMapper;
     @Resource
     private ExtTestPlanModuleMapper extTestPlanModuleMapper;
@@ -95,8 +90,6 @@ public class TestPlanFunctionalCaseService extends TestPlanResourceService {
     @Resource
     private BaseAssociateBugProvider baseAssociateBugProvider;
     @Resource
-    private BugMapper bugMapper;
-    @Resource
     private TestPlanCaseExecuteHistoryMapper testPlanCaseExecuteHistoryMapper;
     @Resource
     private ExtTestPlanCaseExecuteHistoryMapper extTestPlanCaseExecuteHistoryMapper;
@@ -104,8 +97,6 @@ public class TestPlanFunctionalCaseService extends TestPlanResourceService {
     private FunctionalCaseAttachmentService functionalCaseAttachmentService;
     @Resource
     private TestPlanSendNoticeService testPlanSendNoticeService;
-    @Resource
-    private BugStatusService bugStatusService;
     @Resource
     private TestPlanCollectionMapper testPlanCollectionMapper;
     @Resource

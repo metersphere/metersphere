@@ -24,7 +24,6 @@ import io.metersphere.project.dto.ModuleCountDTO;
 import io.metersphere.project.mapper.ExtBaseProjectVersionMapper;
 import io.metersphere.project.mapper.FileAssociationMapper;
 import io.metersphere.project.mapper.ProjectApplicationMapper;
-import io.metersphere.project.service.ProjectService;
 import io.metersphere.project.service.ProjectTemplateService;
 import io.metersphere.provider.BaseCaseProvider;
 import io.metersphere.sdk.constants.*;
@@ -174,8 +173,6 @@ public class FunctionalCaseService {
     private TestPlanCaseExecuteHistoryMapper testPlanCaseExecuteHistoryMapper;
     @Resource
     private FunctionalCaseCommentMapper functionalCaseCommentMapper;
-    @Resource
-    private ProjectService projectService;
     @Resource
     private FunctionalCaseNoticeService functionalCaseNoticeService;
     @Resource

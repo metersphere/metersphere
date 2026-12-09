@@ -55,7 +55,6 @@ import io.metersphere.system.dto.sdk.request.PosRequest;
 import io.metersphere.system.log.constants.OperationLogType;
 import io.metersphere.system.mapper.UserMapper;
 import io.metersphere.system.notice.constants.NoticeConstants;
-import io.metersphere.system.service.OperationHistoryService;
 import io.metersphere.system.uid.IDGenerator;
 import io.metersphere.system.uid.NumGenerator;
 import io.metersphere.system.utils.Pager;
@@ -151,8 +150,6 @@ public class ApiTestCaseControllerTests extends BaseTest {
     private ApiReportService apiReportService;
     @Resource
     private ProjectVersionMapper projectVersionMapper;
-    @Resource
-    private OperationHistoryService operationHistoryService;
     @Resource
     private BaseFileManagementTestService baseFileManagementTestService;
     @Resource

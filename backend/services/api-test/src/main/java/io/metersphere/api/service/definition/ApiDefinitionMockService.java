@@ -85,8 +85,6 @@ public class ApiDefinitionMockService {
     @Resource
     private EnvironmentMapper environmentMapper;
     @Resource
-    private ApiTestCaseService apiTestCaseService;
-    @Resource
     private SqlSessionFactory sqlSessionFactory;
     @Resource
     private ApiDefinitionMockLogService apiDefinitionMockLogService;

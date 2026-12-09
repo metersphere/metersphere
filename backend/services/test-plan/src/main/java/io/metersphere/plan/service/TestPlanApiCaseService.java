@@ -6,7 +6,6 @@ import io.metersphere.api.dto.definition.ApiModuleRequest;
 import io.metersphere.api.dto.definition.ApiTestCaseDTO;
 import io.metersphere.api.dto.definition.ApiTestCasePageRequest;
 import io.metersphere.api.mapper.ApiReportMapper;
-import io.metersphere.api.mapper.ApiTestCaseMapper;
 import io.metersphere.api.mapper.ExtApiDefinitionModuleMapper;
 import io.metersphere.api.mapper.ExtApiTestCaseMapper;
 import io.metersphere.api.service.ApiBatchRunBaseService;
@@ -108,8 +107,6 @@ public class TestPlanApiCaseService extends TestPlanResourceService {
     private SqlSessionFactory sqlSessionFactory;
     @Resource
     private ApiExecuteService apiExecuteService;
-    @Resource
-    private ApiTestCaseMapper apiTestCaseMapper;
     @Resource
     private TestPlanResourceLogService testPlanResourceLogService;
     @Resource

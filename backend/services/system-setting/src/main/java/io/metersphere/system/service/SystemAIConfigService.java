@@ -36,8 +36,6 @@ public class SystemAIConfigService {
     private ExtAiModelSourceMapper extAiModelSourceMapper;
     @Resource
     private AiChatBaseService aiChatBaseService;
-    @Resource
-    private PermissionCheckService permissionCheckService;
 
     private static final String DEFAULT_OWNER = "system";
 

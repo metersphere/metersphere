@@ -106,8 +106,6 @@ public class ApiTestCaseService extends MoveNodeService {
     @Resource
     private ApiTestCaseNoticeService apiTestCaseNoticeService;
     @Resource
-    private ExtApiReportMapper extApiReportMapper;
-    @Resource
     private FunctionalCaseTestMapper functionalCaseTestMapper;
     @Resource
     private UserMapper userMapper;

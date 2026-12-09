@@ -1,6 +1,5 @@
 package io.metersphere.project.controller;
 
-import io.metersphere.project.service.CleanupEnvironmentResourceService;
 import io.metersphere.sdk.domain.EnvironmentGroup;
 import io.metersphere.sdk.domain.EnvironmentGroupRelation;
 import io.metersphere.sdk.mapper.EnvironmentGroupMapper;
@@ -21,8 +20,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 @AutoConfigureMockMvc
 public class CleanupEnvironmentTests {
     private final ProjectServiceInvoker serviceInvoker;
-    @Resource
-    private CleanupEnvironmentResourceService cleanupEnvironmentResourceService;
     @Resource
     private EnvironmentGroupMapper environmentGroupMapper;
     @Resource
