@@ -19,14 +19,12 @@ import io.metersphere.system.domain.UserRoleRelationExample;
 import io.metersphere.system.dto.permission.PermissionDefinitionItem;
 import io.metersphere.system.dto.sdk.request.PermissionSettingUpdateRequest;
 import io.metersphere.system.mapper.UserRoleMapper;
-import io.metersphere.system.mapper.UserRolePermissionMapper;
 import io.metersphere.system.mapper.UserRoleRelationMapper;
 import io.metersphere.system.service.BaseUserRoleService;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.Strings;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,8 +52,6 @@ public class ProjectUserRoleService extends BaseUserRoleService {
     private UserRoleRelationMapper userRoleRelationMapper;
     @Resource
     private ExtProjectUserRoleMapper extProjectUserRoleMapper;
-	@Autowired
-	private UserRolePermissionMapper userRolePermissionMapper;
 
     public List<ProjectUserRoleDTO> list(ProjectUserRoleRequest request) {
         List<ProjectUserRoleDTO> roles = extProjectUserRoleMapper.list(request);

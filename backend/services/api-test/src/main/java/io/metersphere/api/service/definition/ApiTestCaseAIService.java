@@ -18,7 +18,6 @@ import io.metersphere.api.mapper.ApiDefinitionBlobMapper;
 import io.metersphere.api.mapper.ApiDefinitionMapper;
 import io.metersphere.api.mapper.ApiTestCaseBlobMapper;
 import io.metersphere.api.mapper.ApiTestCaseMapper;
-import io.metersphere.api.service.ApiCommonService;
 import io.metersphere.api.utils.ApiCasePromptTemplateCache;
 import io.metersphere.api.utils.ApiDataUtils;
 import io.metersphere.api.utils.ApiTestCaseDTOParser;
@@ -78,8 +77,6 @@ public class ApiTestCaseAIService {
     private ApiTestCaseBlobMapper apiTestCaseBlobMapper;
     @Resource
     private ApiDefinitionService apiDefinitionService;
-    @Resource
-    private ApiCommonService apiCommonService;
 
     public String generateApiTestCase(ApiTestCaseAIRequest request, AiModelSourceDTO module, String userId) {
         ApiDefinitionBlob blob = apiDefinitionBlobMapper.selectByPrimaryKey(request.getApiDefinitionId());

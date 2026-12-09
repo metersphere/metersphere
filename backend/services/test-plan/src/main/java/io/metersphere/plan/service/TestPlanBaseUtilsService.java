@@ -1,8 +1,6 @@
 package io.metersphere.plan.service;
 
 import io.metersphere.plan.dto.TestPlanResourceExecResultDTO;
-import io.metersphere.plan.mapper.ExtTestPlanMapper;
-import io.metersphere.plan.mapper.TestPlanMapper;
 import io.metersphere.sdk.constants.ModuleConstants;
 import io.metersphere.sdk.constants.ResultStatus;
 import io.metersphere.sdk.constants.TestPlanConstants;
@@ -26,13 +24,7 @@ import java.util.Map;
 public class TestPlanBaseUtilsService {
 
     @Resource
-    private TestPlanMapper testPlanMapper;
-    @Resource
     private TestPlanModuleMapper testPlanModuleMapper;
-    @Resource
-    private ExtTestPlanMapper extTestPlanMapper;
-    @Resource
-    private TestPlanResourceLogService testPlanResourceLogService;
 
     /**
      * 校验模块

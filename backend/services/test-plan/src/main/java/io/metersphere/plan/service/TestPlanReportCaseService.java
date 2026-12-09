@@ -3,9 +3,6 @@ package io.metersphere.plan.service;
 import io.metersphere.plan.domain.TestPlanReportApiCase;
 import io.metersphere.plan.domain.TestPlanReportApiScenario;
 import io.metersphere.plan.mapper.ExtTestPlanReportCaseMapper;
-import io.metersphere.plan.mapper.TestPlanReportApiCaseMapper;
-import io.metersphere.plan.mapper.TestPlanReportApiScenarioMapper;
-import io.metersphere.plan.mapper.TestPlanReportFunctionCaseMapper;
 import io.metersphere.sdk.constants.ResultStatus;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
@@ -20,15 +17,6 @@ import java.util.Map;
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class TestPlanReportCaseService {
-    @Resource
-    private TestPlanReportFunctionCaseMapper testPlanReportFunctionCaseMapper;
-
-    @Resource
-    private TestPlanReportApiCaseMapper testPlanReportApiCaseMapper;
-
-    @Resource
-    private TestPlanReportApiScenarioMapper testPlanReportApiScenarioMapper;
-
     @Resource
     private ExtTestPlanReportCaseMapper extTestPlanReportCaseMapper;
 

@@ -10,7 +10,6 @@ import io.metersphere.system.log.constants.OperationLogModule;
 import io.metersphere.system.log.constants.OperationLogType;
 import io.metersphere.system.mapper.BaseOperationHistoryMapper;
 import io.metersphere.system.mapper.OperationHistoryMapper;
-import io.metersphere.system.mapper.UserMapper;
 import io.metersphere.system.service.UserToolService;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
@@ -25,8 +24,6 @@ import java.util.Map;
 @Transactional(rollbackFor = Exception.class)
 public class BugHistoryService {
 
-    @Resource
-    private UserMapper userMapper;
     @Resource
     private UserToolService userToolService;
     @Resource

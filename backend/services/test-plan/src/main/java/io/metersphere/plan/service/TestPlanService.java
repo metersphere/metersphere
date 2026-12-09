@@ -110,8 +110,6 @@ public class TestPlanService extends TestPlanBaseUtilsService {
     private TestPlanReportService testPlanReportService;
     @Resource
     private TestPlanReportMapper testPlanReportMapper;
-    @Resource
-    private ExtTestPlanReportMapper extTestPlanReportMapper;
 
     public void autoUpdateFunctionalCase(String testPlanReportId) {
         TestPlanReport testPlanReport = testPlanReportMapper.selectByPrimaryKey(testPlanReportId);

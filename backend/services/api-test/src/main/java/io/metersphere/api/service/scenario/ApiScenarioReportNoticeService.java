@@ -7,7 +7,6 @@ import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.SubListUtils;
 import io.metersphere.system.domain.User;
 import io.metersphere.system.dto.sdk.ApiReportMessageDTO;
-import io.metersphere.system.mapper.UserMapper;
 import io.metersphere.system.notice.constants.NoticeConstants;
 import io.metersphere.system.service.CommonNoticeSendService;
 import jakarta.annotation.Resource;
@@ -23,8 +22,6 @@ public class ApiScenarioReportNoticeService {
 
     @Resource
     private ApiScenarioReportMapper apiScenarioReportMapper;
-    @Resource
-    private UserMapper userMapper;
     @Resource
     private CommonNoticeSendService commonNoticeSendService;
     @Resource

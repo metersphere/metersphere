@@ -24,7 +24,6 @@ import jakarta.validation.constraints.NotEmpty;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
-import org.apache.ibatis.session.SqlSessionFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,8 +33,6 @@ import java.util.stream.Collectors;
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class UserRoleRelationService {
-    @Resource
-    private SqlSessionFactory sqlSessionFactory;
     @Resource
     private UserRoleRelationMapper userRoleRelationMapper;
     @Resource

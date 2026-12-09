@@ -19,7 +19,6 @@ import io.metersphere.project.dto.ProjectTemplateOptionDTO;
 import io.metersphere.project.mapper.FileAssociationMapper;
 import io.metersphere.project.mapper.FileMetadataMapper;
 import io.metersphere.project.mapper.ProjectApplicationMapper;
-import io.metersphere.project.mapper.ProjectMapper;
 import io.metersphere.sdk.constants.DefaultRepositoryDir;
 import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.constants.StorageType;
@@ -107,8 +106,6 @@ public class BugControllerTests extends BaseTest {
     private BugSyncExtraService bugSyncExtraService;
     @Resource
     private BugService bugService;
-    @Resource
-    private ProjectMapper projectMapper;
     @Resource
     private ServiceIntegrationMapper serviceIntegrationMapper;
     @Resource

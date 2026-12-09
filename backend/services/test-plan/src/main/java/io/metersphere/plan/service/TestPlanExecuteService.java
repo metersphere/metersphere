@@ -84,8 +84,6 @@ public class TestPlanExecuteService {
     private ApiBatchRunBaseService apiBatchRunBaseService;
     @Resource
     private ApiReportRelateTaskMapper apiReportRelateTaskMapper;
-    @Resource
-    private ExtTestPlanReportMapper extTestPlanReportMapper;
 
     // 停止测试计划的执行
     public void stopTestPlanRunning(String testPlanReportId) {

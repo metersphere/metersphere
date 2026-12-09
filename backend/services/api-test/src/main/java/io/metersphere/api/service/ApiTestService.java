@@ -13,7 +13,6 @@ import io.metersphere.project.dto.CommonScriptInfo;
 import io.metersphere.project.dto.customfunction.CustomFunctionDTO;
 import io.metersphere.project.dto.environment.EnvironmentConfig;
 import io.metersphere.project.mapper.ExtEnvironmentMapper;
-import io.metersphere.project.mapper.ExtProjectMapper;
 import io.metersphere.project.service.CustomFunctionService;
 import io.metersphere.project.service.EnvironmentService;
 import io.metersphere.project.service.ProjectApplicationService;
@@ -75,8 +74,6 @@ public class ApiTestService {
     private ExtEnvironmentMapper extEnvironmentMapper;
     @Resource
     private EnvironmentService environmentService;
-    @Resource
-    private ExtProjectMapper extProjectMapper;
     @Resource
     private ProjectApplicationService projectApplicationService;
     @Resource
