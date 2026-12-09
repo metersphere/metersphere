@@ -128,6 +128,7 @@ public class BugController {
     @GetMapping("/check-exist/{id}")
     @Operation(summary = "缺陷管理-列表-校验缺陷是否存在")
     @RequiresPermissions(PermissionConstants.PROJECT_BUG_READ)
+    @CheckOwner(resourceId = "#id", resourceType = "bug")
     public boolean check(@PathVariable String id) {
         return bugService.checkExist(id);
     }
@@ -240,6 +241,7 @@ public class BugController {
     @GetMapping("/follow/{id}")
     @Operation(summary = "缺陷管理-详情-关注缺陷")
     @RequiresPermissions(PermissionConstants.PROJECT_BUG_READ)
+    @CheckOwner(resourceId = "#id", resourceType = "bug")
     public void follow(@PathVariable String id) {
         bugService.follow(id, SessionUtils.getUserId());
     }
@@ -247,6 +249,7 @@ public class BugController {
     @GetMapping("/unfollow/{id}")
     @Operation(summary = "缺陷管理-详情-取消关注缺陷")
     @RequiresPermissions(PermissionConstants.PROJECT_BUG_READ)
+    @CheckOwner(resourceId = "#id", resourceType = "bug")
     public void unfollow(@PathVariable String id) {
         bugService.unfollow(id, SessionUtils.getUserId());
     }
