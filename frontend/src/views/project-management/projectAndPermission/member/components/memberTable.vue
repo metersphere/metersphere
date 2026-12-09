@@ -11,7 +11,8 @@
       </div>
       <div>
         <a-select v-model="roleIds" @change="changeSelect">
-          <a-option v-for="item of userGroupAll" :key="item.id" :value="item.id">{{ t(item.name) }}</a-option>
+          <a-option value="">{{ t('common.all') }}</a-option>
+          <a-option v-for="item of userGroupOptions" :key="item.id" :value="item.id">{{ item.name }}</a-option>
           <template #prefix>
             <span>{{ t('project.member.tableColumnUserGroup') }}</span>
           </template>
@@ -247,18 +248,10 @@
     }
   );
 
-  const userGroupAll = ref<ProjectUserOption[]>([]);
   const userGroupOptions = ref<ProjectUserOption[]>([]);
 
   const initOptions = async () => {
     userGroupOptions.value = await getProjectUserGroup(appStore.currentProjectId);
-    userGroupAll.value = [
-      {
-        id: '',
-        name: '全部',
-      },
-      ...userGroupOptions.value,
-    ];
   };
 
   const roleIds = ref<string>('');

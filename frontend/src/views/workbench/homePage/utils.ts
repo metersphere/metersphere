@@ -117,7 +117,7 @@ export function getCommonBarOptions(
             paramsList = unAssign ? params.slice(0, 1) : params;
             testPlanHtml = unAssign
               ? ``
-              : `<div class="flex items-center justify-between">
+              : `<div class="flex items-center justify-between gap-[8px]">
                               <div class="flex items-center gap-[8px] text-[var(--color-text-2)]">
                                 <div style="background:#00C261;" class="flex items-center justify-center w-[11px] h-[11px] rounded-full text-[10px]">
                                   <span class="text-[var(--color-text-fff)] text-center">✓</span>
@@ -125,13 +125,17 @@ export function getCommonBarOptions(
                                    ${t('workbench.homePage.completeRate')}
                               </div>
                              
-                              <div class="text-[rgb(var(--success-6))] font-semibold">${params[0].data.passRate}</div>
+                              <div class="shrink-0 whitespace-nowrap text-[rgb(var(--success-6))] font-semibold">${
+                                params[0].data.passRate
+                              }</div>
                             </div>`;
           } else {
             paramsList = params;
           }
           const html = `
-        <div class="w-[186px] rounded ms-scroll-bar max-h-[236px] overflow-y-auto p-[16px] gap-[8px] flex flex-col bg-[var(--color-bg-5)]">
+        <div class="${
+          isTestPlan ? 'w-[224px]' : 'w-[186px]'
+        } rounded ms-scroll-bar max-h-[236px] overflow-y-auto p-[16px] gap-[8px] flex flex-col bg-[var(--color-bg-5)]">
         <div class="font-medium max-w-[150px] text-[var(--color-text-1)] one-line-text">
         ${params[0].axisValueLabel}
         </div>

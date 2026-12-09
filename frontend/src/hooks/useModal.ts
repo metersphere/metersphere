@@ -22,7 +22,6 @@ export interface DeleteModalOptions extends ModalConfig {
   title: string;
   content: string;
 }
-const { t } = useI18n();
 
 export default function useModal() {
   const beforeOkHandler = (options: any, done: (closed: boolean) => void, loading: Ref) => {
@@ -34,8 +33,10 @@ export default function useModal() {
   };
   return {
     openModal: (options: ModalOptions) => {
+      const { t } = useI18n();
       const okHandlerLoading = ref<boolean>(false);
       Modal[options.type]({
+        cancelText: t('common.cancel'),
         // 默认设置按钮属性，也可通过options传入覆盖
         okButtonProps: {
           type: options.mode === 'weak' ? 'text' : 'primary',
@@ -60,6 +61,7 @@ export default function useModal() {
       });
     },
     openDeleteModal: (options: DeleteModalOptions) => {
+      const { t } = useI18n();
       const deleteLoading = ref<boolean>(false);
       Modal.error({
         okText: t('common.confirmDelete'),

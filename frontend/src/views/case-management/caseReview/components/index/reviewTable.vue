@@ -64,6 +64,7 @@
       </template>
       <template #reviewPassRule="{ record }">
         <a-tag
+          class="review-mode-tag"
           :color="record.reviewPassRule === 'SINGLE' ? 'rgb(var(--success-2))' : 'rgb(var(--link-2))'"
           :class="record.reviewPassRule === 'SINGLE' ? '!text-[rgb(var(--success-6))]' : '!text-[rgb(var(--link-6))]'"
         >
@@ -811,4 +812,12 @@
   await tableStore.initColumn(TableKeyEnum.CASE_MANAGEMENT_REVIEW, columns, 'drawer', true);
 </script>
 
-<style lang="less" scoped></style>
+<style lang="less" scoped>
+  .review-mode-tag {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+</style>

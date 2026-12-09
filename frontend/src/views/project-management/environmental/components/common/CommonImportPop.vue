@@ -10,7 +10,13 @@
     @ok="confirmHandler"
   >
     <template #title>
-      <span>{{ t('common.import') + t(`project.environmental.${props.type}`) }}</span>
+      <span>{{
+        t(
+          props.type === EnvAuthTypeEnum.GLOBAL
+            ? 'project.environmental.importGlobalParams'
+            : 'project.environmental.importEnvironment'
+        )
+      }}</span>
     </template>
     <div>
       <div v-if="props.type === EnvAuthTypeEnum.GLOBAL" class="title">
@@ -22,14 +28,16 @@
         class="w-full"
         accept="json"
         size-unit="MB"
-        main-text="system.user.importModalDragText"
-        :sub-text="t('project.environmental.supportFormat', { size: appStore.getFileMaxSize })"
         :show-file-list="false"
         :auto-upload="false"
         :multiple="false"
         :disabled="confirmLoading"
         @change="handleChange"
-      />
+      >
+        <template #subText>
+          {{ t('project.environmental.supportFormat', { size: appStore.getFileMaxSize }) }}
+        </template>
+      </MsUpload>
     </div>
     <template #footer>
       <div class="flex items-center justify-between">
@@ -55,7 +63,7 @@
           </a-spin>
         </a-spin>
         <div>
-          <a-button type="secondary" @click="handleCancel(false)">{{ t('system.plugin.pluginCancel') }}</a-button>
+          <a-button type="secondary" @click="handleCancel(false)">{{ t('common.cancel') }}</a-button>
           <a-button class="ml-3" type="primary" :loading="confirmLoading" @click="confirmHandler">{{
             t('common.import')
           }}</a-button>

@@ -23,6 +23,7 @@ export default {
   'system.orgTemplate.TemplateManagement': 'Template',
   'system.orgTemplate.TemplateManagementList': 'Template',
   'system.orgTemplate.workflowSetup': 'Workflow',
+  'system.orgTemplate.workflow': 'Workflow',
   'system.orgTemplate.enable': 'Enable',
   'system.orgTemplate.update': 'Update Field',
   'system.orgTemplate.addField': 'Create Field',

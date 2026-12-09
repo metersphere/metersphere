@@ -32,7 +32,9 @@
       >
         <div v-for="element in couldCloseColumnExcludeSetting" :key="element.value" class="column-drag-item">
           <div class="flex w-[90%] items-center">
-            <span class="ml-[8px]">{{ t(element.label) }}</span>
+            <span class="ml-[8px]">{{
+              t(element.label === SSH_CONFIG_TAB_NAME ? 'project.environmental.ssh.config' : element.label)
+            }}</span>
           </div>
           <a-switch v-model="element.isShow" size="small" type="line" @change="handleSwitchChange" />
         </div>
@@ -51,6 +53,8 @@
   import useProjectEnvStore from '@/store/modules/setting/useProjectEnvStore';
 
   import { ContentTabItem } from '@/models/projectManagement/environmental';
+
+  import { SSH_CONFIG_TAB_NAME } from '../../sshLocale';
 
   const store = useProjectEnvStore();
   const { t } = useI18n();

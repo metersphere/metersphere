@@ -24,7 +24,11 @@
       {{ t('advanceFilter.filterTip') }}
     </a-alert>
     <a-form ref="formRef" :model="formModel" layout="vertical">
-      <a-select v-model="formModel.searchMode" :options="searchModeOptions" class="mb-[12px] w-[170px]">
+      <a-select
+        v-model="formModel.searchMode"
+        :options="searchModeOptions"
+        class="mb-[12px] !w-fit min-w-[170px] max-w-full"
+      >
         <template #prefix> {{ t('advanceFilter.meetTheFollowingConditions') }} </template>
       </a-select>
       <div

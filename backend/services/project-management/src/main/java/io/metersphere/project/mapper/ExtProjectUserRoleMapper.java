@@ -20,9 +20,11 @@ public interface ExtProjectUserRoleMapper {
      * 获取项目用户组列表
      *
      * @param request 请求参数
+     * @param matchingRoleIds 按当前语言名称匹配的内置用户组 ID
      * @return 项目用户组列表
      */
-    List<ProjectUserRoleDTO> list(@Param("request") ProjectUserRoleRequest request);
+    List<ProjectUserRoleDTO> list(@Param("request") ProjectUserRoleRequest request,
+                                  @Param("matchingRoleIds") List<String> matchingRoleIds);
 
     /**
      * 根据用户组ID获取用户组成员关系

@@ -62,6 +62,7 @@
   import { BugEditCustomField, BugOptionItem } from '@/models/bug-management';
   import { BugManagementRouteEnum } from '@/enums/routeEnum';
 
+  import severityMessages from '../myFollowed/locale/zh-CN';
   import { makeColumns } from '@/views/case-management/caseManagementFeature/components/utils';
 
   const props = defineProps<{
@@ -197,7 +198,13 @@
           item.showInTable = true;
           item.slotName = 'severity';
           item.filterConfig = {
-            options: item.options || [],
+            options: (item.options || []).map((option: BugOptionItem & { internal?: boolean }) => {
+              const key = `ms.workbench.myFollowed.bugSeverity.${option.value}` as keyof typeof severityMessages;
+              if (option.internal && severityMessages[key] === option.text) {
+                return { ...option, text: t(key) };
+              }
+              return option;
+            }),
             labelKey: 'text',
           };
         }

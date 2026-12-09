@@ -8,6 +8,13 @@
             and (
             ur.id like concat('%', #{request.keyword}, '%') or
             ur.name like concat('%', #{request.keyword}, '%')
+            <if test="!matchingRoleIds.isEmpty()">
+                or (ur.internal = true and ur.id in
+                <foreach collection="matchingRoleIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+                )
+            </if>
             )
         </if>
         order by ur.internal desc, ur.scope_id desc, ur.create_time

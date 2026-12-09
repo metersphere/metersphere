@@ -69,8 +69,8 @@
         <a-table-column
           v-for="(item, idx) in currentColumns"
           :key="idx"
-          :width="item.isTag || item.isStringTag ? 216 : item.width"
-          :min-width="item.isTag || item.isStringTag ? 216 : 80"
+          :width="getColumnWidth(item)"
+          :min-width="item.isTag || item.isStringTag ? 216 : Math.max(80, getOperationWidth(item))"
           :align="item.align"
           :fixed="item.fixed"
           :sortable="item.sortable"
@@ -140,7 +140,13 @@
             </div>
           </template>
           <template #cell="{ column, record, rowIndex }">
-            <div :class="{ 'flex w-full flex-row items-center': !item.isTag && !item.align }">
+            <div
+              v-measure-operation="getOperationKey(item)"
+              :class="{
+                'inline-flex w-max shrink-0 items-center whitespace-nowrap': getOperationKey(item),
+                'flex w-full flex-row items-center': !getOperationKey(item) && !item.isTag && !item.align,
+              }"
+            >
               <template v-if="item.dataIndex === SpecialColumnEnum.ENABLE">
                 <slot name="enable" v-bind="{ record }">
                   <a-switch
@@ -323,6 +329,7 @@
   import SelectALL from './select-all.vue';
 
   import { useI18n } from '@/hooks/useI18n';
+  import useLocale from '@/locale/useLocale';
   import { useAppStore, useTableStore } from '@/store';
   import { hasAnyPermission } from '@/utils/permission';
 
@@ -343,13 +350,71 @@
   import { getCurrentRecordChildrenIds } from './utils';
   import type { TableChangeExtra, TableColumnData, TableData } from '@arco-design/web-vue';
   import type { TableOperationColumn } from '@arco-design/web-vue/es/table/interface';
+  import type { Directive } from 'vue';
 
   const batchLeft = ref('10px');
   const { t } = useI18n();
+  const { currentLocale } = useLocale();
   const tableStore = useTableStore();
   const currentColumns = ref<MsTableColumn>([]);
   const appStore = useAppStore();
   const columnSelectorVisible = ref(false);
+
+  const operationWidths = reactive<Record<string, number>>({});
+  const operationCells = new WeakMap<Element, string>();
+  let operationObserver: ResizeObserver | undefined;
+
+  function getOperationKey(column: MsTableColumnData) {
+    if (
+      currentLocale.value === 'en-US' &&
+      (column.slotName === SpecialColumnEnum.OPERATION || column.slotName === SpecialColumnEnum.ACTION)
+    ) {
+      return column.dataIndex || column.slotName;
+    }
+    return undefined;
+  }
+
+  function getOperationWidth(column: MsTableColumnData) {
+    const key = getOperationKey(column);
+    return key ? operationWidths[key] || 0 : 0;
+  }
+
+  function getColumnWidth(column: MsTableColumnData) {
+    if (column.isTag || column.isStringTag) return 216;
+    const operationWidth = getOperationWidth(column);
+    return operationWidth ? Math.max(column.width || 0, operationWidth) : column.width;
+  }
+
+  function observeOperation(element: HTMLElement, key?: string) {
+    operationObserver?.unobserve(element);
+    operationCells.delete(element);
+    if (!key) return;
+
+    operationObserver ??= new ResizeObserver((entries) => {
+      entries.forEach(({ target, contentRect }) => {
+        const columnKey = operationCells.get(target);
+        const cell = target.closest('.arco-table-cell');
+        if (!columnKey || !cell || !contentRect.width) return;
+
+        const { paddingLeft, paddingRight } = getComputedStyle(cell);
+        const width = Math.ceil(contentRect.width + parseFloat(paddingLeft) + parseFloat(paddingRight));
+        // Keep the widest action set seen across pages so the column does not jump during pagination.
+        operationWidths[columnKey] = Math.max(operationWidths[columnKey] || 0, width);
+      });
+    });
+    operationCells.set(element, key);
+    operationObserver.observe(element);
+  }
+
+  const vMeasureOperation: Directive<HTMLElement, string | undefined> = {
+    mounted: (element, { value }) => observeOperation(element, value),
+    updated: (element, { value, oldValue }) => {
+      if (value !== oldValue) observeOperation(element, value);
+    },
+    unmounted: (element) => observeOperation(element),
+  };
+
+  onBeforeUnmount(() => operationObserver?.disconnect());
 
   const props = defineProps<{
     selectedKeys: Set<string>;
