@@ -161,6 +161,7 @@ public class ApiTestController {
             PermissionConstants.PROJECT_API_DEBUG_READ,
             PermissionConstants.PROJECT_API_SCENARIO_READ
     }, logical = Logical.OR)
+    @CheckOwner(resourceId = "#scriptId", resourceType = "custom_function")
     public CommonScriptInfo getCommonScriptInfo(@PathVariable String scriptId) {
         return apiTestService.getCommonScriptInfo(scriptId);
     }
