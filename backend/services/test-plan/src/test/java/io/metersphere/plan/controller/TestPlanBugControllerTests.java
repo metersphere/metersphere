@@ -79,7 +79,7 @@ public class TestPlanBugControllerTests extends BaseTest {
 		MvcResult mismatchResult = this.requestPostWithOkAndReturn(TEST_PLAN_BUG_PAGE, request);
 		ResultHolder mismatchHolder = JSON.parseObject(mismatchResult.getResponse().getContentAsString(StandardCharsets.UTF_8), ResultHolder.class);
 		Pager<?> mismatchPage = JSON.parseObject(JSON.toJSONString(mismatchHolder.getData()), Pager.class);
-		Assertions.assertTrue(mismatchPage.getList().isEmpty());
+		Assertions.assertEquals(List.of(), mismatchPage.getList());
 
 		request.setProjectId("100001100001");
 		// 数据为空
