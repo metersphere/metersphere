@@ -17,7 +17,7 @@
         @click="addStatus"
         >{{ t('system.orgTemplate.addState') }}</a-button
       >
-      <span v-else class="mr-2 font-medium text-[var(--color-text-1)]">工作流</span>
+      <span v-else class="mr-2 font-medium text-[var(--color-text-1)]">{{ t('system.orgTemplate.workflow') }}</span>
       <a-popover title="" position="right">
         <MsButton class="!mr-1">{{ t('system.orgTemplate.example') }}</MsButton>
         <template #content>

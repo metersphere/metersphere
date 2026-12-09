@@ -12,10 +12,13 @@
 
   import MsFormCreate from '@/components/pure/ms-form-create/formCreate.vue';
 
+  import { useI18n } from '@/hooks/useI18n';
+  import useLocale from '@/locale/useLocale';
   import useProjectEnvStore from '@/store/modules/setting/useProjectEnvStore';
 
   import { EnvPluginScript } from '@/models/projectManagement/environmental';
 
+  import { localizeSshFormRules, SSH_CONFIG_TAB_NAME } from '../../sshLocale';
   import type { Api } from '@form-create/arco-design';
 
   const props = defineProps<{
@@ -26,8 +29,16 @@
   const fApi = ref<Api>();
 
   const store = useProjectEnvStore();
+  const { t } = useI18n();
+  const { currentLocale } = useLocale();
 
-  const currentPluginScript = computed(() => props.script?.script || []);
+  const currentPluginScript = computed(() => {
+    const rules = props.script?.script || [];
+    if (props.script?.tabName === SSH_CONFIG_TAB_NAME && currentLocale.value === 'en-US') {
+      return localizeSshFormRules(rules, t);
+    }
+    return rules;
+  });
   const currentPluginOptions = computed(() => props.script?.options || {});
 
   const innerParams = defineModel<Record<string, any>>({ default: () => ({}) });
@@ -70,7 +81,7 @@
 
   watch(
     () => innerParams.value,
-    (val) => {
+    () => {
       setPluginFormData();
     },
     {

@@ -97,6 +97,7 @@ export default {
   'workbench.homePage.passRate': '通过率',
   'workbench.homePage.coverRate': '覆盖率',
   'workbench.homePage.executeRate': '执行率',
+  'workbench.homePage.compactExecuteRate': '执行率',
   'workbench.homePage.completeRate': '完成率',
   'workbench.homePage.legacyRate': '遗留率',
   'workbench.homePage.unit': '单位：个',

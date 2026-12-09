@@ -24,6 +24,7 @@ export default {
   'caseManagement.featureCase.renameSuccess': 'Rename successful',
   'caseManagement.featureCase.nameNotNullTip': 'The name can not be null',
   'caseManagement.featureCase.deleteTipTitle': 'Do you want to delete: {name} use case?',
+  'caseManagement.featureCase.moduleDeleteTipTitle': 'Delete the "{name}" module?',
   'caseManagement.featureCase.deleteCaseTipContent':
     'After the node is deleted, all resources under the node will be deleted. Exercise caution when performing this operation.',
   'caseManagement.featureCase.deleteConfirm': 'Confirm',

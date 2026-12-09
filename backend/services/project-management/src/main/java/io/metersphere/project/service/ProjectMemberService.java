@@ -79,6 +79,7 @@ public class ProjectMemberService {
         UserRoleExample example = new UserRoleExample();
         example.createCriteria().andTypeEqualTo(UserRoleType.PROJECT.name());
         List<UserRole> roles = userRoleMapper.selectByExample(example);
+        roles.forEach(role -> role.setName(ProjectUserRoleService.getRoleDisplayName(role)));
         Map<String, UserRole> roleMap = roles.stream().collect(Collectors.toMap(UserRole::getId, role -> role));
         List<ProjectUserDTO> projectUsers = new ArrayList<>();
         userRoleRelateMap.forEach((k, v) -> {
@@ -147,7 +148,9 @@ public class ProjectMemberService {
         example.createCriteria().andTypeEqualTo(UserRoleType.PROJECT.name())
                 .andScopeIdIn(Arrays.asList(projectId, UserRoleEnum.GLOBAL.toString()));
         List<UserRole> userRoles = userRoleMapper.selectByExample(example);
-        return userRoles.stream().map(userRole -> new OptionDTO(userRole.getId(), userRole.getName())).toList();
+        return userRoles.stream()
+                .map(role -> new OptionDTO(role.getId(), ProjectUserRoleService.getRoleDisplayName(role)))
+                .toList();
     }
 
     /**

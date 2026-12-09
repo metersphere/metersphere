@@ -31,12 +31,24 @@ export default {
   'apiScenario.params.convention': 'Conventional Parameters',
   'apiScenario.params.csv': 'CSV Parameters',
   'apiScenario.params.csvName': 'CSV name',
+  'apiScenario.params.csvNameNotNull': 'CSV name is required',
   'apiScenario.params.csvScoped': 'Scope',
   'apiScenario.params.file': 'File',
   'apiScenario.params.csvScopedTip1':
     'Scenario level: Load CSV before executing the scenario. Data can be read from CSV in any step of the current scenario.',
   'apiScenario.params.csvScopedTip2':
     'Step level: The CSV needs to be added to the scenario step. The CSV is loaded when executing this loop step, and the scope is the request within the loop step.',
+  'apiScenario.params.config': 'Configure',
+  'apiScenario.params.csvConfig': 'CSV configuration',
+  'apiScenario.params.csvParamName': 'Parameter names',
+  'apiScenario.params.csvParamNamePlaceholder': 'Separate parameter names with commas',
+  'apiScenario.params.csvFileCode': 'File encoding',
+  'apiScenario.params.csvSplitChar': 'Delimiter',
+  'apiScenario.params.csvIgnoreFirstLine': 'Ignore first line',
+  'apiScenario.params.csvIsRandom': 'Read rows randomly',
+  'apiScenario.params.csvQuoteAllow': 'Allow quoted values',
+  'apiScenario.params.csvRecycle': 'Restart at end of file',
+  'apiScenario.params.csvStop': 'Stop thread at end of file',
   'apiScenario.params.searchPlaceholder': 'Search by name/tag',
   'apiScenario.params.priority':
     'Variable Priority: Temporary Parameters > Scenario Parameters > Environment Parameters; Note: Avoid using variables with the same name. In case of same name variables, scenario-level CSV has the highest priority.',
@@ -236,6 +248,7 @@ export default {
   'apiScenario.quoteTreeNoData': 'No quotable data available, switch projects to retrieve data',
   'apiScenario.quoteTreeSearchTip': 'Enter module name to search',
   'apiScenario.quoteTableSearchTip': 'Search by path or name',
+  'apiScenario.quoteTableSearchTip2': 'Search by name',
 
   'apiScenario.scriptOperationName': 'Name',
   'apiScenario.scriptOperationNamePlaceholder': 'Please enter script operation name',

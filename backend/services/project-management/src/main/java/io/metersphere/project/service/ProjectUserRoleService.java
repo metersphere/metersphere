@@ -24,6 +24,7 @@ import io.metersphere.system.service.BaseUserRoleService;
 import io.metersphere.system.uid.IDGenerator;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,9 @@ import static io.metersphere.system.controller.result.SystemResultCode.NO_PROJEC
 @Transactional(rollbackFor = Exception.class)
 public class ProjectUserRoleService extends BaseUserRoleService {
 
+    private static final List<String> BUILT_IN_PROJECT_ROLE_IDS = List.of(
+            InternalUserRole.PROJECT_ADMIN.getValue(), InternalUserRole.PROJECT_MEMBER.getValue());
+
     @Resource
     private ProjectMapper projectMapper;
     @Resource
@@ -54,7 +58,12 @@ public class ProjectUserRoleService extends BaseUserRoleService {
     private ExtProjectUserRoleMapper extProjectUserRoleMapper;
 
     public List<ProjectUserRoleDTO> list(ProjectUserRoleRequest request) {
-        List<ProjectUserRoleDTO> roles = extProjectUserRoleMapper.list(request);
+        List<String> matchingRoleIds = StringUtils.isEmpty(request.getKeyword())
+                ? List.of()
+                : BUILT_IN_PROJECT_ROLE_IDS.stream()
+                .filter(roleId -> Strings.CI.contains(Translator.get(roleId), request.getKeyword()))
+                .toList();
+        List<ProjectUserRoleDTO> roles = extProjectUserRoleMapper.list(request, matchingRoleIds);
         if (CollectionUtils.isEmpty(roles)) {
             return new ArrayList<>();
         }
@@ -74,7 +83,15 @@ public class ProjectUserRoleService extends BaseUserRoleService {
                 role.setMemberCount(0);
             });
         }
+        roles.forEach(role -> role.setName(getRoleDisplayName(role)));
         return roles;
+    }
+
+    static String getRoleDisplayName(UserRole role) {
+        if (Boolean.TRUE.equals(role.getInternal()) && BUILT_IN_PROJECT_ROLE_IDS.contains(role.getId())) {
+            return Translator.get(role.getId(), role.getName());
+        }
+        return role.getName();
     }
 
     @Override

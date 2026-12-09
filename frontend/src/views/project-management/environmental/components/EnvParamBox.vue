@@ -29,7 +29,7 @@
       </a-form>
       <MsTab
         v-model:active-key="activeKey"
-        :content-tab-list="contentTabList"
+        :content-tab-list="localizedContentTabList"
         :get-text-func="getTabBadge"
         class="no-content relative mb-[16px] border-b"
         @change="handleTabChange"
@@ -94,6 +94,7 @@
   import { ResponseAssertionType } from '@/enums/apiEnum';
   import { EnvTabTypeEnum } from '@/enums/envEnum';
 
+  import { SSH_CONFIG_TAB_NAME } from '../sshLocale';
   import {
     defaultHeaderParamsItem,
     jsonPathDefaultParamItem,
@@ -143,6 +144,11 @@
   const envKeyword = ref('');
 
   const contentTabList = ref<ContentTabItem[]>([]);
+  const localizedContentTabList = computed(() =>
+    contentTabList.value.map((item) =>
+      item.label === SSH_CONFIG_TAB_NAME ? { ...item, label: t('project.environmental.ssh.config') } : item
+    )
+  );
   const isDisabled = computed(() => !hasAnyPermission(['PROJECT_ENVIRONMENT:READ+UPDATE']));
 
   const settingList = [

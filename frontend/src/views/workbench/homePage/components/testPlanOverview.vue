@@ -241,7 +241,7 @@
 
     options.value = getSeriesData(legendContentList, detail.value, testPlanColor, true);
 
-    execOptions.value.title.text = t('workbench.homePage.executeRate');
+    execOptions.value.title.text = t('workbench.homePage.compactExecuteRate');
     execOptions.value.title.subtext = hasPermission.value ? `${detail.value?.caseCountMap?.executeRate ?? 0}%` : '-';
 
     const totalCount = detail.value?.caseCountMap?.totalCount ?? 0;

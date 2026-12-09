@@ -5,4 +5,8 @@ export default {
   'ms.workbench.myFollowed.feature.API_CASE': '接口用例',
   'ms.workbench.myFollowed.feature.API_SCENARIO': '接口场景',
   'ms.workbench.myFollowed.feature.BUG': '缺陷',
+  'ms.workbench.myFollowed.bugSeverity.suggestive': '提示',
+  'ms.workbench.myFollowed.bugSeverity.general': '一般',
+  'ms.workbench.myFollowed.bugSeverity.severity': '严重',
+  'ms.workbench.myFollowed.bugSeverity.deadly': '致命',
 };

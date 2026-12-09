@@ -94,7 +94,7 @@
             :max="600000"
           />
         </a-form-item>
-        <a-button type="outline" class="w-[88px]" @click="testConnection">
+        <a-button type="outline" class="min-w-[88px]" @click="testConnection">
           {{ t('project.environmental.database.testConnection') }}
         </a-button>
       </a-form>

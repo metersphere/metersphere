@@ -126,6 +126,7 @@ export default {
   'testPlan.executeHistory.executionStartAndEndTime': 'Execution start and end time',
   'testPlan.executeHistory.testPlanHasTimedOut': 'Test plan has timed out',
   'testPlan.testPlanGroup.seeArchived': 'Only see archived',
+  'testPlan.testPlanGroup.module': 'Module',
   'testPlan.testPlanGroup.planNamePlaceholder': 'Please enter the name of the test plan group',
   'testPlan.testPlanGroup.name': 'Group Name',
   'testPlan.testPlanGroup.newPlanGroupTitle': 'New Project group',

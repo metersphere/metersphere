@@ -1,6 +1,7 @@
 package io.metersphere.project.controller;
 
 import io.metersphere.project.dto.ProjectUserRoleDTO;
+import io.metersphere.project.request.ProjectMemberRequest;
 import io.metersphere.project.request.ProjectUserRoleEditRequest;
 import io.metersphere.project.request.ProjectUserRoleMemberEditRequest;
 import io.metersphere.project.request.ProjectUserRoleMemberRequest;
@@ -25,6 +26,7 @@ import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,11 +38,13 @@ import java.io.Serial;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import static io.metersphere.system.controller.result.SystemResultCode.NO_GLOBAL_USER_ROLE_PERMISSION;
 import static io.metersphere.system.controller.result.SystemResultCode.NO_PROJECT_USER_ROLE_PERMISSION;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(webEnvironment= SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -65,6 +69,39 @@ public class ProjectUserRoleControllerTests extends BaseTest {
     public static final String PROJECT_USER_ROLE_REMOVE_MEMBER = "/user/role/project/remove-member";
     @Resource
     UserRoleRelationMapper userRoleRelationMapper;
+
+    @Test
+    public void testBuiltInProjectRoleNamesInEnglish() throws Exception {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(SessionConstants.HEADER_TOKEN, sessionId);
+        headers.set(SessionConstants.CSRF_TOKEN, csrfToken);
+        headers.set(HttpHeaders.ACCEPT_LANGUAGE, Locale.US.toLanguageTag());
+
+        ProjectUserRoleRequest roleRequest = new ProjectUserRoleRequest();
+        roleRequest.setProjectId(DEFAULT_PROJECT_ID);
+        roleRequest.setCurrent(1);
+        roleRequest.setPageSize(10);
+        roleRequest.initKeyword("project admin");
+        mockMvc.perform(MockMvcRequestBuilders.post(PROJECT_USER_ROLE_LIST).headers(headers).locale(Locale.US)
+                        .contentType(MediaType.APPLICATION_JSON).content(JSON.toJSONString(roleRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.list[0].id").value(InternalUserRole.PROJECT_ADMIN.getValue()))
+                .andExpect(jsonPath("$.data.list[0].name").value("Project admin"));
+
+        ProjectMemberRequest memberRequest = new ProjectMemberRequest();
+        memberRequest.setProjectId(DEFAULT_PROJECT_ID);
+        memberRequest.setCurrent(1);
+        memberRequest.setPageSize(10);
+        mockMvc.perform(MockMvcRequestBuilders.post(ProjectMemberControllerTests.LIST_MEMBER).headers(headers).locale(Locale.US)
+                        .contentType(MediaType.APPLICATION_JSON).content(JSON.toJSONString(memberRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.list[*].userRoles[*].name", hasItem("Project admin")));
+
+        mockMvc.perform(MockMvcRequestBuilders.get(ProjectMemberControllerTests.GET_ROLE + "/" + DEFAULT_PROJECT_ID)
+                        .headers(headers).locale(Locale.US))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[*].name", hasItem("Project member")));
+    }
 
     @Test
     @Order(0)

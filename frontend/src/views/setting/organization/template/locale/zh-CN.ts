@@ -23,6 +23,7 @@ export default {
   'system.orgTemplate.TemplateManagement': '模板',
   'system.orgTemplate.TemplateManagementList': '模板列表',
   'system.orgTemplate.workflowSetup': '工作流设置',
+  'system.orgTemplate.workflow': '工作流',
   'system.orgTemplate.enable': '启用项目模板',
   'system.orgTemplate.update': '更新字段',
   'system.orgTemplate.addField': '新增字段',
