@@ -337,9 +337,9 @@ public class TestResourcePoolService {
             resourcePoolNodeMetric.setConcurrentNumber(concurrentNumber);
             resourcePoolNodeMetric.setOccupiedConcurrentNumber(occupiedConcurrentNumber);
         } else {
-            resourcePoolNodeMetric = getNodeMetric(request.getIp(), request.getPort());
             for (TestResourceNodeDTO testResourceNodeDTO : testResourceDTO.getNodesList()) {
                 if (Strings.CS.equals(testResourceNodeDTO.getIp(), request.getIp()) && Strings.CS.equals(testResourceNodeDTO.getPort(), request.getPort())) {
+                    resourcePoolNodeMetric = getNodeMetric(testResourceNodeDTO.getIp(), testResourceNodeDTO.getPort());
                     resourcePoolNodeMetric.setConcurrentNumber(testResourceNodeDTO.getConcurrentNumber());
                     break;
                 }
