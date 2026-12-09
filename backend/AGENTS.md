@@ -9,7 +9,7 @@
 
 ## 接口测试执行链路
 
-接口测试由 MeterSphere 调度、`task-runner` 执行、`result-hub` 处理结果。修改任务下发、脚本与资源读取、报告回传或队列续跑时，参阅[接口测试执行链路](../doc/api-test-execution.md)。
+接口测试由 MeterSphere 调度、`task-runner` 执行、`result-hub` 处理结果。修改任务下发、脚本与资源读取、报告回传或队列续跑时，参阅[接口测试执行链路](services/api-test/api-test-execution.md)。
 
 ## 构建与测试
 
