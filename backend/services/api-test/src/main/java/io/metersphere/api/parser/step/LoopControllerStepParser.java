@@ -8,7 +8,7 @@ import io.metersphere.plugin.api.spi.AbstractMsTestElement;
 public class LoopControllerStepParser extends StepParser {
 
     @Override
-    public AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO step, String resourceBlob, String stepDetail) {
+    public AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO<?> step, String resourceBlob, String stepDetail) {
         return parseConfig2TestElement(step, MsLoopController.class);
     }
 

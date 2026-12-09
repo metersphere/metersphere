@@ -28,7 +28,7 @@ public abstract class StepParser {
      * @param stepDetail   步骤详情
      * @return
      */
-    public abstract AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO step, String resourceBlob, String stepDetail);
+    public abstract AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO<?> step, String resourceBlob, String stepDetail);
 
     /**
      * 将步骤解析为步骤详情
@@ -68,7 +68,7 @@ public abstract class StepParser {
         }
         return null;
     }
-    public <T extends AbstractMsTestElement> T parseConfig2TestElement(ApiScenarioStepCommonDTO step, Class<T> clazz) {
+    public <T extends AbstractMsTestElement> T parseConfig2TestElement(ApiScenarioStepCommonDTO<?> step, Class<T> clazz) {
         AbstractMsTestElement testElement = parseConfig2TestElement(step.getConfig(), clazz);
         if (testElement == null) {
             return null;

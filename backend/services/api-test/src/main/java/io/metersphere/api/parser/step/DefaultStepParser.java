@@ -13,7 +13,7 @@ import io.metersphere.plugin.api.spi.AbstractMsTestElement;
 public class DefaultStepParser extends StepParser {
 
     @Override
-    public AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO step, String resourceBlob, String stepDetail) {
+    public AbstractMsTestElement parseTestElement(ApiScenarioStepCommonDTO<?> step, String resourceBlob, String stepDetail) {
         return parse2MsTestElement(stepDetail);
     }
 
