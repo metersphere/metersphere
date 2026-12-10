@@ -166,8 +166,12 @@
   );
 
   onBeforeMount(async () => {
-    await initProtocolList();
+    if (!props.notShowOperation) {
+      await initProtocolList();
+    }
     isExpandApi.value = getLocalStorage(`${props.protocolKey}_EXPAND_API`) === 'true';
+    if (props.notShowOperation) return;
+
     const protocols = getLocalStorage<string[]>(props.protocolKey);
     if (!protocols) {
       selectedProtocols.value = allProtocolList.value;
