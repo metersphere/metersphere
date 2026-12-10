@@ -90,8 +90,8 @@
             @change="() => emit('change')"
           />
         </div>
-        <div class="flex items-center justify-between p-[12px]">
-          <div class="flex items-center">
+        <div class="flex flex-wrap items-center justify-between gap-y-[8px] p-[12px]">
+          <div class="flex min-w-0 items-center">
             <a-tooltip v-if="condition.name" :content="condition.name">
               <div class="script-name-container">
                 <div class="one-line-text mr-[4px] max-w-[110px] font-medium text-[var(--color-text-1)]">
@@ -137,7 +137,7 @@
               </template>
             </a-popover>
           </div>
-          <div class="flex items-center gap-[8px]">
+          <div class="ml-auto flex max-w-full flex-wrap items-center justify-end gap-[8px]">
             <a-button
               :disabled="props.disabled"
               type="outline"

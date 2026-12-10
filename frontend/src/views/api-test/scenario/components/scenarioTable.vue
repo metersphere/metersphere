@@ -25,11 +25,16 @@
       @drag-change="changeHandler"
     >
       <template #num="{ record }">
-        <div class="flex items-center">
-          <MsButton type="text" class="float-left" style="margin-right: 4px" @click="openScenarioTab(record)">
+        <div class="flex flex-wrap items-center">
+          <MsButton
+            type="text"
+            class="shrink-0 whitespace-nowrap"
+            style="margin-right: 4px"
+            @click="openScenarioTab(record)"
+          >
             {{ record.num }}
           </MsButton>
-          <div v-if="record.scheduleConfig && record.scheduleConfig.enable" class="float-right">
+          <div v-if="record.scheduleConfig && record.scheduleConfig.enable" class="shrink-0">
             <a-tooltip position="top">
               <template #content>
                 <span>
@@ -52,7 +57,7 @@
               </a-tag>
             </a-tooltip>
           </div>
-          <div v-if="record.scheduleConfig && !record.scheduleConfig.enable" class="float-right">
+          <div v-if="record.scheduleConfig && !record.scheduleConfig.enable" class="shrink-0">
             <a-tooltip :content="t('apiScenario.schedule.table.tooltip.disable')" position="top">
               <a-tag
                 style="border-color: var(--color-text-n8); color: var(--color-text-1); background-color: transparent"
@@ -658,7 +663,7 @@
         sortDirections: ['ascend', 'descend'],
         sorter: true,
       },
-      width: operationWidth(160, 140),
+      width: operationWidth(200, 180),
       showTooltip: false,
       columnSelectorDisabled: true,
     },

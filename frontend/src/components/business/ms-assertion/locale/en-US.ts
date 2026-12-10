@@ -7,6 +7,7 @@ export default {
   'ms.assertion.param': 'variable',
   'ms.assertion.noValidation': 'uncheck',
   'ms.assertion.matchCondition': 'Matching condition',
+  'ms.assertion.matchValue': 'Matching value',
   'ms.assertion.variableName': 'Variable name',
   'ms.assertion.jsonPath': 'JSONPath',
   'ms.assertion.xpath': 'XPath',
