@@ -272,7 +272,7 @@
   });
 
   const innerCardList = defineModel<configItem[]>('cardList', {
-    default: [],
+    default: () => [],
   });
 
   const detail = ref<PlanReportDetail>({ ...cloneDeep(defaultReportDetail) });

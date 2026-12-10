@@ -56,11 +56,11 @@
   const fileList = ref([]);
 
   const form = defineModel<defaultBugField>('defaultForm', {
-    default: defaultTemplateBugDetail,
+    default: () => defaultTemplateBugDetail,
   });
 
   const uploadImgFileIds = defineModel<string[]>('uploadImgFileIds', {
-    default: [],
+    default: () => [],
   });
 
   // 富文本附件ID

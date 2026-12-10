@@ -38,12 +38,10 @@
     (e: 'change', filed: string): void;
   }>();
 
-  const formApi = defineModel<Api>('api', {
-    default: undefined,
-  });
+  const formApi = defineModel<Api>('api', {});
 
   const formRules = defineModel<FormRule | undefined>('rule', {
-    default: {},
+    default: () => ({}),
   });
 
   watch(

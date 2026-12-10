@@ -135,7 +135,7 @@
     required: true,
   });
   const responseDefinition = defineModel<ResponseItem[]>('responseDefinition', {
-    default: [],
+    default: () => [],
   });
   const innerIsExpanded = defineModel<boolean>('isExpanded', {
     default: true,

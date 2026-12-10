@@ -51,7 +51,7 @@
                   </slot>
                   <slot></slot>
                 </a-layout-content>
-                <Footer v-if="footer" />
+                <Footer v-if="footer" text="MeterSphere" />
               </div>
             </a-spin>
           </a-layout>

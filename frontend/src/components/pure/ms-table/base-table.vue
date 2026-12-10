@@ -469,8 +469,8 @@
   }>();
   const attrs = useAttrs();
 
-  const expandedKeys = defineModel<string[]>('expandedKeys', { default: [] });
-  const originalSelectedKeys = defineModel<(string | number)[]>('originalSelectedKeys', { default: [] });
+  const expandedKeys = defineModel<string[]>('expandedKeys', { default: () => [] });
+  const originalSelectedKeys = defineModel<(string | number)[]>('originalSelectedKeys', { default: () => [] });
 
   // 编辑按钮的Active状态
   const editActiveKey = ref<string>('');

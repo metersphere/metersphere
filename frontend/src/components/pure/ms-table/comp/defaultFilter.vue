@@ -142,7 +142,7 @@
   const visible = ref(false);
 
   const checkedList = defineModel<string[]>('checkedList', {
-    default: [],
+    default: () => [],
   });
 
   const handleFilterReset = () => {

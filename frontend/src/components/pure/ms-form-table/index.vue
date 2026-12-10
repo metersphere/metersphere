@@ -353,8 +353,8 @@
   const { t } = useI18n();
   const tableStore = useTableStore();
 
-  const expandedKeys = defineModel<string[]>('expandedKeys', { default: [] });
-  const originalSelectedKeys = defineModel<(string | number)[]>('originalSelectedKeys', { default: [] });
+  const expandedKeys = defineModel<string[]>('expandedKeys', { default: () => [] });
+  const originalSelectedKeys = defineModel<(string | number)[]>('originalSelectedKeys', { default: () => [] });
 
   const filterData = ref<Record<string, any>>({});
 
