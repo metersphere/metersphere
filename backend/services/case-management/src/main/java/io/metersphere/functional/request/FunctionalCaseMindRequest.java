@@ -21,7 +21,7 @@ public class FunctionalCaseMindRequest {
     @Schema(description = "模块ID", requiredMode = Schema.RequiredMode.REQUIRED)
     private String moduleId;
 
-    @Min(value = 1, message = "当前页码必须大于0")
+    @Min(value = 1, message = "{pagination.page.min}")
     @Schema(description =  "当前页码")
     private int current;
 

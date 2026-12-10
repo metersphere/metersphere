@@ -227,7 +227,7 @@
                   >
                     {{ t('system.user.num') }}
                     <div class="mx-[4px] font-medium">{{ key }}</div>
-                    {{ t('system.user.line') }}：
+                    {{ t('system.user.lineSuffix') }}
                     {{ importErrorMessages[key] }}
                   </div>
                 </div>
@@ -276,7 +276,7 @@
         <div class="mr-[8px] h-[6px] w-[6px] rounded-full bg-[var(--color-text-input-border)]"></div>
         {{ t('system.user.num') }}
         <div class="mx-[4px] font-medium">{{ key }}</div>
-        {{ t('system.user.line') }}：
+        {{ t('system.user.lineSuffix') }}
         {{ importErrorMessages[key] }}
       </div>
     </div>

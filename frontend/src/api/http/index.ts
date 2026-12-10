@@ -106,7 +106,7 @@ const transform: AxiosTransform = {
     // // errorMessageMode=‘modal’的时候会显示modal错误弹窗，而不是消息提示，用于一些比较重要的错误
     // // errorMessageMode='none' 一般是调用时明确表示不希望自动弹出错误提示
     // if (options.errorMessageMode === 'modal') {
-    //   Modal.error({ title: t('api.errorTip'), content: timeoutMsg });
+    //   Modal.error({ title: t('message.errorTip'), content: timeoutMsg });
     // } else if (options.errorMessageMode === 'message') {
     //   Message.error(timeoutMsg);
     // }
@@ -165,7 +165,7 @@ const transform: AxiosTransform = {
 
       if (errMessage) {
         if (errorMessageMode === 'modal') {
-          Modal.error({ title: t('api.errorTip'), content: errMessage });
+          Modal.error({ title: t('message.errorTip'), content: errMessage });
         } else if (errorMessageMode === 'message') {
           Message.error({ content: errMessage, duration: 5000 });
         }

@@ -36,4 +36,5 @@ export default {
   'user.businessCreateUsersLimitThirty': '系统用户数已达到最大用户数限制5人 (社区版)，如需添加/启用更多用户，可申请',
   'user.businessCreateUsersLimitMax': '系统用户数已达到最大用户订阅数 {count} 人，如需添加/启用更多用户，可申请',
   'user.businessScaling': '企业版扩容',
+  'message.switchingLanguage': '语言切换中...',
 };

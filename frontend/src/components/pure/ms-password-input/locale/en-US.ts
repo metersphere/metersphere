@@ -1,7 +1,7 @@
 export default {
-  'ms.passwordInput.passwordPlaceholder': 'Please enter password',
-  'ms.passwordInput.passwordTipTitle': 'Passwords must match both, and only the following rules are supported:',
-  'ms.passwordInput.passwordLengthRule': 'Length is 8-32 bits',
+  'ms.passwordInput.passwordPlaceholder': 'Enter password',
+  'ms.passwordInput.passwordTipTitle': 'Passwords must meet all of these rules:',
+  'ms.passwordInput.passwordLengthRule': '8–32 characters',
   'ms.passwordInput.passwordWordRule':
-    'Must contain numbers and letters, Chinese or spaces are not allowed, The range of special symbols allowed to be entered: {symbol}',
+    'Use letters and numbers. No Chinese characters or spaces. Allowed symbols: {symbol}',
 };

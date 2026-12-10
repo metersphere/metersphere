@@ -20,6 +20,7 @@ import io.metersphere.sdk.constants.HttpMethodConstants;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
@@ -44,7 +45,7 @@ public class HarParserApiScenario implements ApiScenarioImportParser {
         }
 
         if (ObjectUtils.isEmpty(har)) {
-            throw new MSException("解析失败，请确认是否是正确的文件");
+            throw new MSException(Translator.get("api.import.file_invalid"));
         }
 
         ApiScenarioImportParseResult scenarioImport = new ApiScenarioImportParseResult();

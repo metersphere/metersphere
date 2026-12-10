@@ -158,7 +158,7 @@
     {
       key: 'WE_COM',
       title: t('project.messageManagement.WE_COM'),
-      description: '为企业打造的专业办公管理工具',
+      description: t('system.config.qr.weComDescription'),
       enable: false,
       valid: false,
       logo: 'icon-logo_wechat-work',
@@ -168,7 +168,7 @@
     {
       key: 'DING_TALK',
       title: t('project.messageManagement.DING_TALK'),
-      description: '企业级智能移动办公平台',
+      description: t('system.config.qr.dingTalkDescription'),
       enable: false,
       valid: false,
       logo: 'icon-logo_dingtalk',
@@ -178,7 +178,7 @@
     {
       key: 'LARK',
       title: t('project.messageManagement.LARK'),
-      description: '先进企业合作与管理平台',
+      description: t('system.config.qr.larkDescription'),
       enable: false,
       valid: false,
       logo: 'icon-logo_lark',
@@ -188,7 +188,7 @@
     {
       key: 'LARK_SUITE',
       title: t('project.messageManagement.LARK_SUITE'),
-      description: '先进企业合作与管理平台',
+      description: t('system.config.qr.larkDescription'),
       enable: false,
       valid: false,
       logo: 'icon-logo_lark',

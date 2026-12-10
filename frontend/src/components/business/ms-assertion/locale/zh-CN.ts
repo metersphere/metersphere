@@ -25,5 +25,5 @@ export default {
   'ms.assertion.openGlobal': '启用全局（环境）断言',
   'ms.assertion.openGlobalTip': '默认开启，关闭则运行该接口时不执行全局断言',
   'ms.assertion.closeGlobalTip': '默认关闭，关闭则运行该接口时不执行全局断言',
-  'ms.assertion.expectedValueTitle': `特殊字符"$ ( ) * + . [ ]{ } \\^ |"需转义为"\\特殊字符"，如"$"转义后为"\\$`,
+  'ms.assertion.expectedValueTitle': `正则表达式中的 $ ( ) * + . [ ] {'{'} {'}'} ^ {'|'} 需要转义，例如用 \\$ 表示 $`,
 };

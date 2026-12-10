@@ -4,9 +4,9 @@ export default {
   'project.userGroup.name': 'User Group Name',
   'project.userGroup.memberCount': 'Member Count',
   'project.userGroup.viewAuth': 'View Auth',
-  'project.userGroup.deleteName': 'Are you sure to delete: {name}?',
+  'project.userGroup.deleteName': 'Delete: {name}?',
   'project.userGroup.removeTip': 'Delete it, you`ll lose project auth',
-  'project.userGroup.deleteTip':
-    'After deletion, the user group data under the project will be deleted together, please operate with caution!',
+  'project.userGroup.deleteTip': "Deleting this also removes the project's user group data.",
+  'project.userGroup.addRequired': 'Enter a user group name',
   'project.userGroup.addUserGroup': 'Add User Group',
 };

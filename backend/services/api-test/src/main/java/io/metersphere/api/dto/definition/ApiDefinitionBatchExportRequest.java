@@ -1,5 +1,6 @@
 package io.metersphere.api.dto.definition;
 
+import io.metersphere.sdk.util.Translator;
 import com.google.common.base.CaseFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -53,7 +54,7 @@ public class ApiDefinitionBatchExportRequest extends ApiDefinitionBatchRequest i
                 .collect(Collectors.joining(","));
 
         if (checkSqlInjection(orderStr)) {
-            throw new IllegalArgumentException("排序字段存在SQL注入风险");
+            throw new IllegalArgumentException(Translator.get("sort.field.unsafe"));
         }
 
         return orderStr;

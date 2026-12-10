@@ -39,7 +39,7 @@ export default {
   'system.organization.phone': '手机',
   'system.organization.addSuccess': '添加成功',
   'system.organization.deleteTip': '删除组织同时将该组织下的项目数据一起删除，请谨慎操作！',
-  'system.organization.revokeDeleteToolTip': '该组织将与 30 天后自动删除',
+  'system.organization.revokeDeleteToolTip': '该组织将在 {count} 天后自动删除',
   'system.organization.createOrganizationSuccess': '创建组织成功',
   'system.organization.enableTitle': '开启组织',
   'system.organization.endTitle': '关闭组织',

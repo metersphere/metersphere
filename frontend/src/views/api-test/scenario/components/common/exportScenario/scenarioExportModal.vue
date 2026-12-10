@@ -9,7 +9,7 @@
     <div class="mb-[16px] flex items-center gap-[8px]">
       <a-switch v-model:model-value="exportTypeRadio" size="small"></a-switch>
       {{ t('apiScenario.export.type.all') }}
-      <a-tooltip :content="t('apiScenario.export.simple.tooltip')" position="tl">
+      <a-tooltip position="tl">
         <icon-question-circle
           class="ml-[4px] text-[var(--color-text-4)] hover:text-[rgb(var(--primary-5))]"
           size="16"

@@ -1,3 +1,3 @@
 export default {
-  'ms.select.optionsNotExits': 'Options not exist',
+  'ms.select.optionsNotExits': 'Option not found',
 };

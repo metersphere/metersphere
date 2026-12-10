@@ -339,7 +339,7 @@
   const platFormList = ref<{ value: string; label: string }[]>([
     {
       value: 'zental',
-      label: '禅道',
+      label: t('caseManagement.featureCase.zentao'),
     },
     {
       value: 'JIRA',

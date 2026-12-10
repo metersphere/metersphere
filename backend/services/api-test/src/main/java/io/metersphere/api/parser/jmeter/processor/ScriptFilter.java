@@ -3,6 +3,7 @@ package io.metersphere.api.parser.jmeter.processor;
 import io.metersphere.project.constants.ScriptLanguageType;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.sdk.util.Translator;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -76,7 +77,7 @@ public class ScriptFilter {
                     break;
             }
             if (StringUtils.isNotEmpty(buffer.toString())) {
-                String message = "脚本内包含敏感函数：【" + buffer.substring(0, buffer.toString().length() - 1) + "】";
+                String message = Translator.getWithArgs("api.script.restricted_functions", buffer.substring(0, buffer.length() - 1));
                 if (StringUtils.isNotEmpty(label)) {
                     message = label + "," + message;
                 }

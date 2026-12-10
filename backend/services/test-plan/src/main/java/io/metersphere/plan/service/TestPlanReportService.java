@@ -1162,7 +1162,7 @@ public class TestPlanReportService {
                 fileCopyRequest.setFileName(fileName);
                 fileSize = defaultRepository.getFileSize(fileCopyRequest);
             } catch (Exception e) {
-                throw new MSException("读取富文本临时文件失败");
+                throw new MSException(Translator.get("test_plan_report.content_read_failed"));
             }
             attachment.setSize(fileSize);
             attachment.setCreateUser(userId);

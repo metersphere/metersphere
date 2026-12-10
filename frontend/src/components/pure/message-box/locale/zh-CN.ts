@@ -10,4 +10,6 @@ export default {
   'messageBox.userCenter': '用户中心',
   'messageBox.userSettings': '用户设置',
   'messageBox.logout': '登出登录',
+  'messageBox.active': '已开通',
+  'messageBox.expiringSoon': '即将到期',
 };

@@ -1,9 +1,9 @@
 export default {
-  system: {
+  'system': {
     userGroup: {
       addUserGroupSuccess: 'Add user group success',
       updateUserGroupSuccess: 'Update user group success',
-      searchHolder: 'Please input user group name',
+      searchHolder: 'Enter user group name',
       systemUserGroup: 'System user group',
       inSystem: 'In system',
       customUserGroup: 'Custom user group',
@@ -13,8 +13,7 @@ export default {
       addMember: 'Add member',
       createUserGroup: 'Create user group',
       createUserGroupTip: 'This user group will be available system-wide',
-      emptyUserGroup:
-        'There are currently no custom user groups available. Please click "Create" or "+" above to create a user group',
+      emptyUserGroup: 'No custom user groups. Click Create or + to add one.',
       rename: 'Rename',
       changeAuthScope: 'Change auth scope',
       delete: 'Delete',
@@ -25,16 +24,17 @@ export default {
       userGroupName: 'User group name',
       authScope: 'Auth scope',
       auth: 'Auth',
-      deleteSuccess: 'Delete success',
+      deleteSuccess: 'Deleted',
       revokeSuccess: 'Revoke success',
       revoke: 'revoke',
-      pleaseSelectUser: 'Please select user',
-      pleaseInputUserGroupName: 'Please input user group name,and not equal to system user group name',
-      userGroupNameIsExist: `{name} is exist, Please change it`,
-      pleaseSelectAuthScope: 'Please select auth scope',
-      userGroupNameIsNotNone: 'User group name is not none',
-      authScopeIsNotNone: 'Auth scope is not none',
-      userIsNotNone: 'User is not none',
+      pleaseSelectUserGroup: 'Select a user group',
+      pleaseSelectUser: 'Select user',
+      pleaseInputUserGroupName: 'Enter user group name,and not equal to system user group name',
+      userGroupNameIsExist: '{name} already exists',
+      pleaseSelectAuthScope: 'Select auth scope',
+      userGroupNameIsNotNone: 'User group name is required',
+      authScopeIsNotNone: 'Select a scope',
+      userIsNotNone: 'Select a user',
       confirm: 'Confirm',
       global: 'Global',
       searchPlaceholder: 'Search by ID/Name',
@@ -50,8 +50,7 @@ export default {
       LOAD_TEST: 'Performance test',
       PERSONAL: 'Personal',
       isDeleteUserGroup: 'Delete or not: {name}?',
-      beforeDeleteUserGroup:
-        'After deletion, the project data under the organization will be deleted together. Please operate with caution!',
+      beforeDeleteUserGroup: 'This also deletes project data under the organization.',
       confirmDelete: 'Confirm delete',
       function: 'Function',
       operationObject: 'Operation object',
@@ -67,7 +66,7 @@ export default {
       remove: 'Remove',
       quickAddUser: 'Quick add user',
       removeName: 'Confirm to remove {name} this user',
-      removeTip: 'After removal, the User Group permission will be lost',
+      removeTip: 'Removing the member revokes user group permissions.',
       custom: 'Custom user group',
       projectUserGroup: 'Project user group',
       orgUserGroup: 'Organization user group',
@@ -76,7 +75,7 @@ export default {
       addProjectUserGroup: 'Add project user group',
     },
   },
-  permission: {
+  'permission': {
     system_user_role: {
       name: 'User role',
       read: 'Read',
@@ -100,4 +99,7 @@ export default {
       recover: 'Recover',
     },
   },
+  'org.userGroup.beforeDeleteUserGroup': "This will also delete the organization's user group data.",
+  'project.userGroup.beforeDeleteUserGroup': "This will also delete the project's user group data.",
+  'system.userGroup.createGroup': 'Create {group}',
 };

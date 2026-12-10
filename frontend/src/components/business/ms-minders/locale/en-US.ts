@@ -1,13 +1,13 @@
 export default {
   // 功能用例脑图文案
   'ms.minders.allModule': 'All Modules',
-  'ms.minders.precondition': 'Pre-condition',
+  'ms.minders.precondition': 'Precondition',
   'ms.minders.stepDesc': 'Step Description',
   'ms.minders.stepExpect': 'Expected Result',
   'ms.minders.textDesc': 'Text Description',
   'ms.minders.remark': 'Remark Information',
   'ms.minders.caseName': 'Test Case Name',
-  'ms.minders.caseNameNotNull': 'Test Case Name cannot be empty',
+  'ms.minders.caseNameNotNull': 'Test Case Name is required',
   'ms.minders.commentTotal': '{num} Comments in Total',
   'ms.minders.text': 'Text',
   'ms.minders.leaveUnsavedTip': 'The mind map has unsaved changes, are you sure you want to exit?',
@@ -17,8 +17,7 @@ export default {
   'ms.minders.createChildCase': 'Insert child Case',
   'ms.minders.moreCase': 'More Cases...',
   'ms.minders.moreModule': 'More Modules...',
-  'ms.minders.moduleNewTip':
-    'The module node to which the current use case belongs has not been saved. Please save the mind map first',
+  'ms.minders.moduleNewTip': 'Save the mind map before editing a case in this module.',
   // 测试规划脑图文案
   'ms.minders.failStop': 'Failure stop',
   'ms.minders.failRetry': 'Retry on failure',

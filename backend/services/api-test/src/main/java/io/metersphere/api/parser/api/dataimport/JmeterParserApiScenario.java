@@ -23,6 +23,7 @@ import io.metersphere.plugin.api.spi.AbstractMsTestElement;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
@@ -54,7 +55,7 @@ public class JmeterParserApiScenario implements ApiScenarioImportParser {
             }};
         } catch (Exception e) {
             LogUtils.error(e);
-            throw new MSException("当前JMX版本不兼容");
+            throw new MSException(Translator.get("api.import.jmx_incompatible"));
         }
     }
 

@@ -1,8 +1,8 @@
 export default {
   'ms.upload.changeFile': 'Change file',
-  'ms.upload.overSize': 'The file size limit is {size} {unit}, please reselect the file',
+  'ms.upload.overSize': 'Choose a file no larger than {size} {unit}',
   'ms.upload.importModalDragText': 'Drag or click this area to select a file',
-  'ms.upload.importModalFileTip': 'Only {type} format files are supported, and the file size does not exceed {size} MB',
+  'ms.upload.importModalFileTip': 'Only {type} files up to {size} MB',
   'ms.upload.waiting': 'Waiting',
   'ms.upload.waiting_save': 'Waiting save',
   'ms.upload.reUpload': 'Reupload',
@@ -14,9 +14,9 @@ export default {
   'ms.upload.uploadSuccess': 'Upload successful',
   'ms.upload.uploadFail': 'Upload failed',
   'ms.upload.all': 'All',
-  'ms.upload.uploading': 'Waiting/Uploading',
+  'ms.upload.uploading': 'Pending/Uploading',
   'ms.upload.success': 'Success',
   'ms.upload.detail': 'Detail',
   'ms.upload.fileTypeValidate': 'Only files in {type} format are supported',
-  'ms.upload.overLimit': 'The number of files exceeds the limit, the maximum number of uploads is {limit}',
+  'ms.upload.overLimit': 'Upload up to {limit} files',
 };

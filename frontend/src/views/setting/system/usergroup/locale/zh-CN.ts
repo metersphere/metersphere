@@ -1,5 +1,5 @@
 export default {
-  system: {
+  'system': {
     userGroup: {
       addUserGroupSuccess: '添加用户组成功',
       updateUserGroupSuccess: '更新用户组成功',
@@ -75,7 +75,7 @@ export default {
       addProjectUserGroup: '添加项目用户组',
     },
   },
-  permission: {
+  'permission': {
     system_user_role: {
       name: '系统用户',
       read: '读取',
@@ -99,14 +99,15 @@ export default {
       recover: '恢复',
     },
   },
-  org: {
+  'org': {
     userGroup: {
       beforeDeleteUserGroup: '删除后，组织下用户组数据将一起删除，请谨慎操作！',
     },
   },
-  project: {
+  'project': {
     userGroup: {
       beforeDeleteUserGroup: '删除后，项目下用户组数据将一起删除，请谨慎操作！',
     },
   },
+  'system.userGroup.createGroup': '创建{group}',
 };

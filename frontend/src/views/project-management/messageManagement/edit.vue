@@ -61,11 +61,7 @@
           </div>
           <div class="ml-[8px] flex items-center whitespace-nowrap text-[rgb(var(--warning-6))]">
             <icon-exclamation-circle class="mr-[4px] text-[rgb(var(--warning-6))]" />
-            {{
-              currentLocale === 'zh-CN'
-                ? '引用消息变量格式为：${变量名称}'
-                : 'The format of the reference message variable is: ${variable name}'
-            }}
+            {{ t('project.messageManagement.variableSyntax', { example: '${name}' }) }}
           </div>
         </div>
         <div class="flex-1 overflow-hidden rounded-[var(--border-radius-small)] bg-[var(--color-text-n9)] p-[16px]">
@@ -145,7 +141,6 @@
   } from '@/api/modules/project-management/messageManagement';
   import useContainerShadow from '@/hooks/useContainerShadow';
   import { useI18n } from '@/hooks/useI18n';
-  import useLocale from '@/locale/useLocale';
   import useAppStore from '@/store/modules/app';
   import useUserStore from '@/store/modules/user';
   import { sleep } from '@/utils';
@@ -157,7 +152,6 @@
   const appStore = useAppStore();
   const userStore = useUserStore();
   const { t } = useI18n();
-  const { currentLocale } = useLocale();
 
   const fieldListRef = ref<HTMLElement | null>(null);
   const { isInitListener, containerStatusClass, setContainer, initScrollListener } = useContainerShadow({

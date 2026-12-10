@@ -23,6 +23,7 @@ import com.thoughtworks.xstream.mapper.CachingMapper;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.CommonBeanFactory;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.service.PluginLoadService;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -107,7 +108,7 @@ public class MsSaveService {
                             }
                         }
                     }
-                    throw new MSException("无法解析：" + alias);
+                    throw new MSException(Translator.getWithArgs("api.import.element_invalid", alias));
                 }
 
                 // Translate to alias and then delegate to wrapped class

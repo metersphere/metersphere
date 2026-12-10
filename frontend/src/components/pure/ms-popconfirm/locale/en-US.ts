@@ -1,4 +1,4 @@
 export default {
-  'popConfirm.nameNotNull': 'The name can not be null!',
+  'popConfirm.nameNotNull': 'Name is required',
   'popConfirm.nameExist': 'The name already exists!',
 };

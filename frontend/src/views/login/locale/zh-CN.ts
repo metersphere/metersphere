@@ -19,4 +19,8 @@ export default {
   'login.form.username': '用户名',
   'login.form.password': '密码',
   'login.form.loading': '登录中',
+  'login.auth_not_enable': '该登录方式未启用',
+  'login.qr.dingTalk': '钉钉登录',
+  'login.qr.feishu': '飞书登录',
+  'login.qr.lark': '国际飞书登录',
 };

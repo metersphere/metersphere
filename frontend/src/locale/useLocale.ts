@@ -2,6 +2,7 @@ import { ref, unref } from 'vue';
 import { Message } from '@arco-design/web-vue';
 import dayjs from 'dayjs';
 
+import { useI18n } from '@/hooks/useI18n';
 import { i18n } from '@/locale';
 import { loadLocalePool } from '@/locale/helper';
 
@@ -38,7 +39,7 @@ async function changeLocale(locale: LocaleType) {
     setI18nLanguage(locale); // 初始化的时候需要设置一次本地语言
     return locale;
   }
-  Message.loading(currentLocale === 'zh-CN' ? '语言切换中...' : 'Language switching...');
+  Message.loading(useI18n().t('message.switchingLanguage'));
 
   if (loadLocalePool.includes(locale)) {
     setI18nLanguage(locale);

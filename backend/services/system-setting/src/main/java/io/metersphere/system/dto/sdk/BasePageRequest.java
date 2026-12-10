@@ -16,12 +16,12 @@ import java.util.Map;
 
 @Data
 public class BasePageRequest extends BaseCondition {
-    @Min(value = 1, message = "当前页码必须大于0")
+    @Min(value = 1, message = "{pagination.page.min}")
     @Schema(description =  "当前页码")
     private int current;
 
-    @Min(value = 5, message = "每页显示条数必须不小于5")
-    @Max(value = 500, message = "每页显示条数不能大于500")
+    @Min(value = 5, message = "{pagination.page_size.min}")
+    @Max(value = 500, message = "{pagination.page_size.max}")
     @Schema(description =  "每页显示条数")
     private int pageSize;
 

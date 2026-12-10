@@ -1208,7 +1208,7 @@ public class ApiScenarioService extends MoveNodeService {
     public Map<String, String> getPartialRefStepDetailMap(List<? extends ApiScenarioStepCommonDTO<?>> steps) {
         List<String> needBlobStepIds = steps.stream()
                 .filter(this::isPartialRef)
-                .map(ApiScenarioStepCommonDTO<?>::getId)
+                .map(ApiScenarioStepCommonDTO::getId)
                 .toList();
 
         return getStepBlobByIds(needBlobStepIds).stream()
@@ -1217,7 +1217,7 @@ public class ApiScenarioService extends MoveNodeService {
 
     public Map<String, String> getStepDetailMap(List<? extends ApiScenarioStepCommonDTO<?>> steps) {
         List<String> stepIdList = steps.stream()
-                .map(ApiScenarioStepCommonDTO<?>::getId).distinct()
+                .map(ApiScenarioStepCommonDTO::getId).distinct()
                 .toList();
         return getStepBlobByIds(stepIdList).stream()
                 .collect(Collectors.toMap(ApiScenarioStepBlob::getId, blob -> new String(blob.getContent())));
@@ -2448,7 +2448,7 @@ public class ApiScenarioService extends MoveNodeService {
             }
             return getStepDetail(getDetailRequest);
         }
-        throw new MSException("步骤已存在，请调用 /api/scenario/step/get/{stepId} 接口获取详情");
+        throw new MSException(Translator.getWithArgs("api.scenario.step_exists", "/api/scenario/step/get/{stepId}"));
     }
 
     public Map<String, String> copyStepFile(ApiScenarioStepFileCopyRequest request) {
@@ -2474,7 +2474,7 @@ public class ApiScenarioService extends MoveNodeService {
                 sourceDir = DefaultRepositoryDir.getApiCaseDir(apiTestCase.getProjectId(),
                         apiTestCase.getId());
             } else {
-                throw new MSException("不支持的步骤类型");
+                throw new MSException(Translator.get("api.scenario.step_unsupported"));
             }
         }
 

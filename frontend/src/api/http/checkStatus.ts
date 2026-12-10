@@ -139,7 +139,7 @@ export default function checkStatus(
 
   if (errMessage) {
     if (errorMessageMode === 'modal') {
-      Modal.error({ title: t('api.errorTip'), content: errMessage });
+      Modal.error({ title: t('message.errorTip'), content: errMessage });
     } else if (errorMessageMode === 'message') {
       Message.error(errMessage);
     }

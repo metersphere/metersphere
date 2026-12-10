@@ -94,4 +94,5 @@ export default {
   'project.messageManagement.unsetReceiversTip': '配置模板前请先设置消息接收人',
   'project.messageManagement.noMatchField': '暂无匹配字段',
   'project.messageManagement.saveContinueText': '保存并继续创建',
+  'project.messageManagement.variableSyntax': '引用消息变量格式为：{example}',
 };

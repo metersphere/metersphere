@@ -111,4 +111,5 @@ export default {
   'workbench.homePage.commitDefects': '提交缺陷',
   'workbench.homePage.closedDefect': '关闭缺陷',
   'workbench.homePage.planUnExecutor': '未分配',
+  'workbench.homePage.total': '总数(个)',
 };

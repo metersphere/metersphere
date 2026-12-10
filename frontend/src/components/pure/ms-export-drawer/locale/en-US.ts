@@ -5,5 +5,5 @@ export default {
   'ms-export-drawer.systemFiled': 'System Fields',
   'ms-export-drawer.customFiled': 'Custom Fields',
   'ms-export-drawer.otherFiled': 'Other Fields',
-  'ms-export-drawer.otherTip': 'Other fields are system-generated fields and cannot be imported after export',
+  'ms-export-drawer.otherTip': 'System-generated fields cannot be re-imported.',
 };

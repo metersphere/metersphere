@@ -1,9 +1,11 @@
 export default {
   'organization.service.searchPlugin': 'Search by plug-in name',
   'system.service.statusEnableTip': 'Open: Projects can be integrated with the platform',
+  'organization.service.statusEnableTip': 'On: Projects can integrate with this platform.',
   'organization.service.statusJiraEnableTip':
     'Open: can integrate with the platform and generate default templates for the platform',
   'system.service.statusDisableTip': 'Off: Projects cannot integrate with the platform',
+  'organization.service.statusDisableTip': 'Off: Projects cannot integrate with this platform.',
   'organization.service.statusJiraDisableTip':
     'Off: The project cannot be integrated with the platform and the platform default template is not available',
   'organization.service.headerTip': 'Service integration usage guidelines',
@@ -14,8 +16,7 @@ export default {
   'organization.service.configPlugin': 'Configuring the plugin',
   'organization.service.downPlugin': 'Download',
   'organization.service.developmentDoc': 'development documentation',
-  'organization.service.description':
-    'Download third-party project management platform plug-ins that need to be integrated; you can also develop your own relevant project management platform plug-ins',
+  'organization.service.description': 'Download or build plugins for external project management platforms.',
   'organization.service.configDescription':
     'Downloaded or developed plug-ins need to be uploaded to plug-in, upload, you can configure the current page',
   'organization.service.jumpPlugin': 'Jump to plugin',
@@ -27,7 +28,7 @@ export default {
   'organization.service.edit': 'Edit',
   'organization.service.reset': 'Reset',
   'organization.service.unconfiguredTip': 'Not configured yet. Configure and open on the edit page',
-  'organization.service.resetConfigTip': 'Reset Successfully ！',
+  'organization.service.resetConfigTip': 'Reset',
   'organization.service.tableEnable': 'Enabled',
   'organization.service.tableDisable': 'Disabled',
   'organization.service.tableColunmEmail': 'Email',
@@ -39,13 +40,13 @@ export default {
   'organization.service.tableColunmActions': 'Actions',
   'organization.service.Confirm': 'Confirm',
   'organization.service.Cancel': 'Cancel',
-  'system.user.deleteUserTip': 'Are you sure to delete the user {name} ?',
+  'system.user.deleteUserTip': 'Delete user {name}?',
   'organization.service.deleteMemberConfirm': 'Delete',
   'organization.service.project': 'Project',
   'organization.service.confirmReset': 'Reset',
   'organization.service.resetServiceTip': 'Confirm reset  {name}  this service integration?',
   'organization.service.resetServiceContentTip':
-    'After the Reset, the integration information will be cleared, the project can not integrate with the platform and the platform default template is not available, be careful!',
+    'Resetting clears the integration. Projects lose access to the platform and its default template.',
   'organization.service.searchService': 'Search by plug-in name',
   'organization.service.successMessage': 'The test connection was successful!',
   'organization.service.enableSuccess': 'Enable successfully',

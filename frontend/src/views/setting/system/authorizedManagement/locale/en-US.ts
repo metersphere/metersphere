@@ -14,7 +14,7 @@ export default {
   'system.authorized.authorization': 'Accredit',
   'system.authorized.license': 'License',
   'system.authorized.licenseCode': 'License Code',
-  'system.authorized.licenseSuccessTip': 'Authorized Successfully！',
+  'system.authorized.licenseSuccessTip': 'License activated',
   'system.authorized.LicenseIsRequired': 'License Code is required',
   'system.authorized.LicenseExpirationPromptLessThanThirty':
     'The remaining {day} of system authorization expires. In order not to affect your use, please contact the staff as soon as possible',

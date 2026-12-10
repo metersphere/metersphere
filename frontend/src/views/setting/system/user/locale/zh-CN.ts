@@ -115,7 +115,7 @@ export default {
   'system.user.importErrorMessageTitle': '部分用户信息导入失败',
   'system.user.seeMore': '查看更多',
   'system.user.num': '第',
-  'system.user.line': '行',
+  'system.user.lineSuffix': '行：',
   'system.user.closeTip': '您的更改尚未保存，是否要继续关闭窗口？',
   'system.user.userName': '用户名',
 };

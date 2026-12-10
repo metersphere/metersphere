@@ -66,7 +66,7 @@
           message.success(t('common.deleteSuccess'));
           initData(props.bugId);
         } catch (error) {
-          message.error(t('common.deleteFail'));
+          message.error(t('common.deleteFailed'));
           // eslint-disable-next-line no-console
           console.error(error);
         }

@@ -144,4 +144,5 @@ export default {
   'project.environmental.http.selectModule': '请选择模块',
   'script.delete.confirm': '删除后无法恢复, 请谨慎操作！',
   'project.environmental.env.existNewEnvTip': '当前新增环境未保存，是否保存？',
+  'project.environmental.http.domainList': '域名列表',
 };

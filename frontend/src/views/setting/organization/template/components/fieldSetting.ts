@@ -54,11 +54,11 @@ export const dateOptions: { label: string; value: FormItemType }[] = [
 // 字段类型- 数字
 export const numberTypeOptions: { label: string; value: FormItemType }[] = [
   {
-    label: '整数',
+    label: t('system.orgTemplate.integer'),
     value: 'INT',
   },
   {
-    label: '保留小数',
+    label: t('system.orgTemplate.decimal'),
     value: 'FLOAT',
   },
 ];

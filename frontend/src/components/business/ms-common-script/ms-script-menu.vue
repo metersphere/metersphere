@@ -43,7 +43,6 @@
 
 <script setup lang="ts">
   import { useVModel } from '@vueuse/core';
-  import { Message } from '@arco-design/web-vue';
 
   import { Language, LanguageEnum } from '@/components/pure/ms-code-editor/types';
 
@@ -150,17 +149,6 @@ StandardJMeterEngine.stopThreadNow(ctx.getThread().getThreadName());
         return;
       }
     } else {
-      if (innerLanguageType.value !== LanguageEnum.BEANSHELL && innerLanguageType.value !== LanguageEnum.GROOVY) {
-        if (
-          obj.title === t('api_test.request.processor.code_add_report_length') ||
-          obj.title === t('api_test.request.processor.code_hide_report_length')
-        ) {
-          Message.warning(
-            `${t('commons.no_corresponding')} ${innerLanguageType.value} ${t('commons.code_template')}！`
-          );
-          return;
-        }
-      }
       code = obj.value;
     }
     handleCodeTemplate(code);
