@@ -298,6 +298,7 @@ public class ProjectCustomFieldControllerTests extends BaseTest {
         // @@校验内置字段删除异常
         CustomFieldExample example = new CustomFieldExample();
         example.createCriteria()
+                .andScopeIdEqualTo(DEFAULT_PROJECT_ID)
                 .andInternalEqualTo(true);
         CustomField internalCustomField = customFieldMapper.selectByExample(example).getFirst();
         assertErrorCode(this.requestGet(DEFAULT_DELETE, internalCustomField.getId()), INTERNAL_CUSTOM_FIELD_PERMISSION);

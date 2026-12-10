@@ -1,5 +1,7 @@
 package io.metersphere.project.service;
 
+import io.metersphere.project.domain.Project;
+import io.metersphere.sdk.constants.PermissionConstants;
 import io.metersphere.sdk.constants.TemplateScene;
 import io.metersphere.sdk.util.EnumValidator;
 import io.metersphere.system.log.dto.LogDTO;
@@ -24,9 +26,10 @@ public class ProjectCustomFieldLogService {
     private ProjectCustomFieldService projectCustomFieldService;
 
     public LogDTO addLog(CustomFieldUpdateRequest request) {
+        Project project = projectCustomFieldService.checkProjectPermission(request.getScopeId(), PermissionConstants.PROJECT_TEMPLATE_ADD);
         LogDTO dto = new LogDTO(
-                null,
-                null,
+                project.getId(),
+                project.getOrganizationId(),
                 null,
                 null,
                 OperationLogType.ADD.name(),
@@ -49,10 +52,11 @@ public class ProjectCustomFieldLogService {
     }
 
     public LogDTO updateLog(CustomFieldUpdateRequest request) {
-        CustomField customField = projectCustomFieldService.getWithCheck(request.getId());
+        CustomField customField = projectCustomFieldService.checkResourceExist(request.getId());
+        Project project = projectCustomFieldService.checkFieldProjectPermission(customField, PermissionConstants.PROJECT_TEMPLATE_UPDATE);
         LogDTO dto = new LogDTO(
-                null,
-                null,
+                project.getId(),
+                project.getOrganizationId(),
                 customField.getId(),
                 null,
                 OperationLogType.UPDATE.name(),
@@ -63,10 +67,11 @@ public class ProjectCustomFieldLogService {
     }
 
     public LogDTO deleteLog(String id) {
-        CustomField customField = projectCustomFieldService.getWithCheck(id);
+        CustomField customField = projectCustomFieldService.checkResourceExist(id);
+        Project project = projectCustomFieldService.checkFieldProjectPermission(customField, PermissionConstants.PROJECT_TEMPLATE_DELETE);
         LogDTO dto = new LogDTO(
-                null,
-                null,
+                project.getId(),
+                project.getOrganizationId(),
                 customField.getId(),
                 null,
                 OperationLogType.DELETE.name(),
