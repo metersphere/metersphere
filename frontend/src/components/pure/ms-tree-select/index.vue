@@ -44,7 +44,7 @@
         <template #content>
           <MsTree
             v-model:checked-keys="checkedKeys"
-            v-model:halfCheckedKeys="halfCheckedKeys"
+            v-model:half-checked-keys="halfCheckedKeys"
             v-model:focus-node-key="focusNodeKey"
             :data="treeData"
             :selectable="false"
@@ -133,7 +133,7 @@
 
   const viewSelectOptionVisible = ref(false);
 
-  const selectValue = defineModel<Array<string | number>>('modelValue', { required: true, default: [] });
+  const selectValue = defineModel<Array<string | number>>('modelValue', { required: true, default: () => [] });
   const treeData = defineModel<TreeNodeData[]>('data', { required: true });
   const selectedModuleProps = ref({
     modulesTree: treeData.value,

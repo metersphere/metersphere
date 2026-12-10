@@ -67,7 +67,7 @@
     }
   );
 
-  const currentValue = defineModel<(string | number)[]>('modelValue', { default: [] });
+  const currentValue = defineModel<(string | number)[]>('modelValue', { default: () => [] });
   const innerValue = ref<MsUserSelectorOption[]>([]);
   const loading = ref(true);
 

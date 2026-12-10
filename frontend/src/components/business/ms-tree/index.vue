@@ -50,7 +50,7 @@
         </div>
       </template>
       <template v-if="$slots['drag-icon']" #drag-icon="_props">
-        <slot name="title" v-bind="_props"></slot>
+        <slot name="drag-icon" v-bind="_props"></slot>
       </template>
       <template v-if="$slots['extra'] || props.nodeMoreActions" #extra="_props">
         <div class="sticky right-0 flex items-center justify-between">
@@ -169,6 +169,14 @@
     }
   );
 
+  defineSlots<{
+    'title'?: (slotProps: any) => any;
+    'drag-icon'?: (slotProps: any) => any;
+    'extra'?: (slotProps: any) => any;
+    'extraEnd'?: (slotProps: any) => any;
+    'empty'?: () => any;
+  }>();
+
   const emit = defineEmits<{
     (e: 'select', selectedKeys: Array<string | number>, node: MsTreeNodeData): void;
     (
@@ -188,13 +196,13 @@
     required: true,
   });
   const selectedKeys = defineModel<(string | number)[]>('selectedKeys', {
-    default: [],
+    default: () => [],
   });
   const checkedKeys = defineModel<(string | number)[]>('checkedKeys', {
-    default: [],
+    default: () => [],
   });
   const halfCheckedKeys = defineModel<(string | number)[]>('halfCheckedKeys', {
-    default: [],
+    default: () => [],
   });
   const focusNodeKey = defineModel<string | number>('focusNodeKey', {
     default: '',

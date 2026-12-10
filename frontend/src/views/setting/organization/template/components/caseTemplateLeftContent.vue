@@ -24,7 +24,7 @@
         :editable="!props.isDisabled"
       />
     </a-form-item>
-    <StepDescription v-model:caseEditType="form.caseEditType" />
+    <StepDescription v-model:case-edit-type="form.caseEditType" />
     <!-- 步骤描述 -->
     <div v-if="form.caseEditType === 'STEP'" class="mb-[20px] w-full">
       <AddStep v-model:step-list="stepData" :is-disabled="props.isDisabled" />
@@ -95,10 +95,10 @@
   }>();
 
   const form = defineModel<defaultCaseField>('defaultForm', {
-    default: defaultTemplateCaseDetail,
+    default: () => defaultTemplateCaseDetail,
   });
   const uploadImgFileIds = defineModel<string[]>('uploadImgFileIds', {
-    default: [],
+    default: () => [],
   });
 
   const fileList = ref([]);

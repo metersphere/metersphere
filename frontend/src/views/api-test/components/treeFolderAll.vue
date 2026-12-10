@@ -1,6 +1,6 @@
 <template>
   <MsFolderAll
-    v-model:isExpandAll="isExpandAll"
+    v-model:is-expand-all="isExpandAll"
     :active-folder="props.activeFolder"
     :folder-name="props.folderName"
     :all-count="props.allCount"
@@ -95,11 +95,9 @@
 
   const isExpandAll = defineModel<boolean | undefined>('isExpandAll', {
     required: false,
-    default: undefined,
   });
   const isExpandApi = defineModel<boolean>('isExpandApi', {
     required: false,
-    default: undefined,
   });
   const selectedProtocols = ref<string[]>([]);
 

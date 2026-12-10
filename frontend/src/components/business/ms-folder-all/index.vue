@@ -40,7 +40,6 @@
 
   const isExpandAll = defineModel<boolean>('isExpandAll', {
     required: false,
-    default: undefined,
   });
 
   const emit = defineEmits<{

@@ -92,9 +92,7 @@
   const selectedKeys = defineModel<(string | number)[]>('selectedKeys', {
     required: true,
   });
-  const step = defineModel<ScenarioStepItem>('step', {
-    default: undefined,
-  });
+  const step = defineModel<ScenarioStepItem>('step', {});
 
   const { handleCreateStep, buildInsertStepInfos } = useCreateActions();
 

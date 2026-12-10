@@ -95,9 +95,9 @@
   const detailInfo = ref<Record<string, any>>({ match: [] }); // 存储当前详情信息，通过loadBug 获取
   const fApi = ref<any>(null);
 
-  const innerFormRules = defineModel<FormItem[]>('formRule', { default: [] });
-  const innerFormItem = defineModel<FormRuleItem[]>('formItem', { default: [] });
-  const innerTags = defineModel<string[]>('tags', { default: [] });
+  const innerFormRules = defineModel<FormItem[]>('formRule', { default: () => [] });
+  const innerFormItem = defineModel<FormRuleItem[]>('formItem', { default: () => [] });
+  const innerTags = defineModel<string[]>('tags', { default: () => [] });
   // 表单配置项
   const options = {
     resetBtn: false, // 不展示默认配置的重置和提交

@@ -42,7 +42,7 @@
     (e: 'action'): void;
   }>();
 
-  const innerExpandedKeys = defineModel<string[]>('expandedKeys', { default: [] });
+  const innerExpandedKeys = defineModel<string[]>('expandedKeys', { default: () => [] });
 
   const getIconClass = computed(() => {
     if (hasAnyPermission(props.permission || [])) {
