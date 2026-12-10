@@ -5,12 +5,14 @@
   <a-popover class="bug-content-popover" title="" position="right" style="width: 480px">
     <span class="ml-1 text-[rgb(var(--primary-5))]">{{ t('caseManagement.featureCase.preview') }}</span>
     <template #content>
-      <div v-dompurify-html="props.content" class="markdown-body bug-content"> </div>
+      <MsRichTextHtml :html="props.content" class="markdown-body bug-content" />
     </template>
   </a-popover>
 </template>
 
 <script setup lang="ts">
+  import MsRichTextHtml from '@/components/pure/ms-rich-text/MsRichTextHtml.vue';
+
   import { useI18n } from '@/hooks/useI18n';
 
   const { t } = useI18n();

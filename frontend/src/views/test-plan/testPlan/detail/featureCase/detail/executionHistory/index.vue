@@ -32,7 +32,12 @@
             </div>
           </div>
         </div>
-        <div class="markdown-body" style="margin-left: 48px" v-html="item.contentText"></div>
+        <MsRichTextHtml
+          class="markdown-body"
+          style="margin-left: 48px"
+          :html="item.contentText"
+          :hide-case-images="props.sharedReport"
+        />
         <div v-if="props.showStepResult" class="ml-[48px] mt-[8px]">
           <StepDetail
             :step-list="getStepData(item.stepsExecResult)"
@@ -63,6 +68,7 @@
 
   import MsAvatar from '@/components/pure/ms-avatar/index.vue';
   import MsEmpty from '@/components/pure/ms-empty/index.vue';
+  import MsRichTextHtml from '@/components/pure/ms-rich-text/MsRichTextHtml.vue';
   import StepDetail from '@/views/case-management/caseManagementFeature/components/addStep.vue';
   import StepDetailTrigger from '@/views/case-management/caseManagementFeature/components/stepDetailTrigger.vue';
 
@@ -76,6 +82,7 @@
   const props = defineProps<{
     executeList: ExecuteHistoryItem[];
     loading: boolean;
+    sharedReport?: boolean;
     showStepResult?: boolean; // 是否展示执行步骤
     height?: string;
     showStepDetailTrigger?: boolean; // 是否展示步骤详情

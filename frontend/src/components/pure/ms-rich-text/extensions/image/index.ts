@@ -4,6 +4,7 @@ import ImageView from './ImageView.vue';
 
 import { useI18n } from '@/hooks/useI18n';
 
+import { caseAttachmentPath, loadCaseAttachment } from '../../caseAttachmentImages';
 import type { ExtensionOptions, NodeBubbleMenu } from '../../types';
 import { deleteNode } from './delete';
 import {
@@ -175,9 +176,27 @@ const Image = TiptapImage.extend<ExtensionOptions & ImageOptions>({
                   })
                 ),
                 title: t('editor.extensions.image.open_link'),
-                action: () => {
+                action: async () => {
+                  const source = editor.getAttributes(Image.name).src;
                   const newWindow = window.open('');
-                  newWindow?.document.write(`<img src="${editor.getAttributes(Image.name).src}">`);
+                  if (!newWindow) return;
+                  const path = caseAttachmentPath(source);
+                  try {
+                    const url = path ? await loadCaseAttachment(path) : source;
+                    if (!url) return;
+                    if (newWindow.closed) {
+                      if (path) URL.revokeObjectURL(url);
+                      return;
+                    }
+                    if (path) {
+                      newWindow.addEventListener('pagehide', () => URL.revokeObjectURL(url), { once: true });
+                    }
+                    const image = newWindow.document.createElement('img');
+                    image.src = url;
+                    newWindow.document.body.appendChild(image);
+                  } catch {
+                    // 图片暂不可读时留在原页面。
+                  }
                 },
               },
             },

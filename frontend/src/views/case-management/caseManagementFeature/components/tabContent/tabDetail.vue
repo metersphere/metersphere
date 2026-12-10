@@ -29,12 +29,11 @@
           class="mt-2"
         />
 
-        <div
+        <MsRichTextHtml
           v-else
-          v-dompurify-html="detailForm?.prerequisite || '-'"
+          :html="detailForm?.prerequisite || '-'"
           class="markdown-body list-item-css !break-words break-all"
-        >
-        </div>
+        />
       </a-form-item>
       <StepDescription v-model:caseEditType="detailForm.caseEditType" :is-test-plan="props.isTestPlan" />
       <!-- 步骤描述 -->
@@ -55,12 +54,11 @@
         :upload-image="handleUploadImage"
         :preview-url="`${PreviewEditorImageUrl}/${currentProjectId}`"
       />
-      <div
+      <MsRichTextHtml
         v-if="detailForm.caseEditType === 'TEXT' && !isEditPreposition"
-        v-dompurify-html="detailForm.textDescription || '-'"
+        :html="detailForm.textDescription || '-'"
         class="markdown-body !break-words break-all"
-      >
-      </div>
+      />
       <a-form-item
         v-if="detailForm.caseEditType === 'TEXT'"
         field="remark"
@@ -74,11 +72,7 @@
           :upload-image="handleUploadImage"
           :preview-url="`${PreviewEditorImageUrl}/${currentProjectId}`"
         />
-        <div
-          v-else
-          v-dompurify-html="detailForm.expectedResult || '-'"
-          class="markdown-body !break-words break-all"
-        ></div>
+        <MsRichTextHtml v-else :html="detailForm.expectedResult || '-'" class="markdown-body !break-words break-all" />
       </a-form-item>
       <a-form-item field="description" :label="t('caseManagement.featureCase.remark')">
         <MsRichText
@@ -88,7 +82,7 @@
           :upload-image="handleUploadImage"
           :preview-url="`${PreviewEditorImageUrl}/${currentProjectId}`"
         />
-        <div v-else v-dompurify-html="detailForm.description || '-'" class="markdown-body !break-words break-all"></div>
+        <MsRichTextHtml v-else :html="detailForm.description || '-'" class="markdown-body !break-words break-all" />
       </a-form-item>
       <div v-if="isEditPreposition" class="flex justify-end">
         <a-button type="secondary" @click="handleCancel">{{ t('common.cancel') }}</a-button>
@@ -291,6 +285,7 @@
   import MsButton from '@/components/pure/ms-button/index.vue';
   import type { FormRuleItem } from '@/components/pure/ms-form-create/types';
   import MsRichText from '@/components/pure/ms-rich-text/MsRichText.vue';
+  import MsRichTextHtml from '@/components/pure/ms-rich-text/MsRichTextHtml.vue';
   import MsFileList from '@/components/pure/ms-upload/fileList.vue';
   import MsUpload from '@/components/pure/ms-upload/index.vue';
   import type { MsFileItem } from '@/components/pure/ms-upload/types';

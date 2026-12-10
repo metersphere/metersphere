@@ -35,7 +35,7 @@
             :preview-url="`${EditorPreviewFileUrl}/${appStore.currentProjectId}`"
             auto-height
           />
-          <div v-else v-dompurify-html="form?.description || '-'" class="markdown-body"></div>
+          <MsRichTextHtml v-else :html="form?.description || '-'" class="markdown-body" />
         </div>
         <div v-if="contentEditAble" class="mt-[8px] flex justify-end">
           <a-button type="secondary" @click="handleCancel">{{ t('common.cancel') }}</a-button>
@@ -62,7 +62,7 @@
                 :upload-image="handleUploadImage"
                 :preview-url="`${EditorPreviewFileUrl}/${appStore.currentProjectId}`"
               />
-              <div v-else v-dompurify-html="item?.defaultValue || '-'" class="markdown-body"></div>
+              <MsRichTextHtml v-else :html="item?.defaultValue || '-'" class="markdown-body" />
             </div>
           </div>
         </div>
@@ -246,6 +246,7 @@
   import MsButton from '@/components/pure/ms-button/index.vue';
   import MsIconfont from '@/components/pure/ms-icon-font/index.vue';
   import MsRichText from '@/components/pure/ms-rich-text/MsRichText.vue';
+  import MsRichTextHtml from '@/components/pure/ms-rich-text/MsRichTextHtml.vue';
   import MsFileList from '@/components/pure/ms-upload/fileList.vue';
   import MsUpload from '@/components/pure/ms-upload/index.vue';
   import { MsFileItem } from '@/components/pure/ms-upload/types';

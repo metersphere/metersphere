@@ -13,7 +13,7 @@
       <MsComment
         :upload-image="handleUploadImage"
         :comment-list="commentList"
-        :preview-url="PreviewEditorImageUrl"
+        :preview-url="`${PreviewEditorImageUrl}/${appStore.currentProjectId}`"
         :permissions="['FUNCTIONAL_CASE:READ+COMMENT']"
         @delete="handleDelete"
         @update-or-add="handleUpdateOrAdd"
@@ -52,11 +52,13 @@
   import { PreviewEditorImageUrl } from '@/api/requrls/case-management/featureCase';
   import { useI18n } from '@/hooks/useI18n';
   import useModal from '@/hooks/useModal';
+  import useAppStore from '@/store/modules/app';
   import useFeatureCaseStore from '@/store/modules/case/featureCase';
 
   import { CaseManagementRouteEnum, TestPlanRouteEnum } from '@/enums/routeEnum';
 
   const featureCaseStore = useFeatureCaseStore();
+  const appStore = useAppStore();
   const router = useRouter();
   const route = useRoute();
   const { openModal } = useModal();

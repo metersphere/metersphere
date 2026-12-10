@@ -6,7 +6,7 @@
         {{ creatorInfo.name }}
         <span v-if="props.element.replyUser">{{ t('ms.comment.reply') }} {{ replyUserName }}</span>
       </div>
-      <div v-dompurify-html="props.element.content" class="markdown-body mt-[4px] break-words break-all"></div>
+      <MsRichTextHtml :html="props.element.content" class="markdown-body mt-[4px] break-words break-all" />
 
       <div class="mt-[8px] flex items-center justify-between">
         <div class="text-[12px] leading-[16px] text-[var(--color-text-4)]">
@@ -42,6 +42,7 @@
 
   import MsAvatar from '@/components/pure/ms-avatar/index.vue';
   import MsIconfont from '@/components/pure/ms-icon-font/index.vue';
+  import MsRichTextHtml from '@/components/pure/ms-rich-text/MsRichTextHtml.vue';
   import MoreAction from '@/components/pure/ms-table-more-action/index.vue';
   import { ActionsItem } from '@/components/pure/ms-table-more-action/types';
 

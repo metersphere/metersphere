@@ -49,7 +49,7 @@
               {{ t('common.fail') }}
             </div>
           </div>
-          <div class="markdown-body mt-[4px]" v-html="item.contentText"></div>
+          <MsRichTextHtml class="markdown-body mt-[4px]" :html="item.contentText" />
           <div class="mt-[8px] flex text-[12px] leading-[16px] text-[var(--color-text-4)]">
             {{ dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss') }}
             <div v-if="props.activeComment === 'reviewComment'">
@@ -96,6 +96,7 @@
 
   import MSAvatar from '@/components/pure/ms-avatar/index.vue';
   import MsEmpty from '@/components/pure/ms-empty/index.vue';
+  import MsRichTextHtml from '@/components/pure/ms-rich-text/MsRichTextHtml.vue';
   import { CommentItem } from '@/components/business/ms-comment/types';
   import StepDetailTrigger from '@/views/case-management/caseManagementFeature/components/stepDetailTrigger.vue';
 

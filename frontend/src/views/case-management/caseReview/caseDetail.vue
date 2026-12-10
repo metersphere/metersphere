@@ -240,7 +240,7 @@
                           {{ t('caseManagement.caseReview.reReview') }}
                         </div>
                       </div>
-                      <div class="markdown-body ml-[48px]" v-html="item.contentText"></div>
+                      <MsRichTextHtml class="markdown-body ml-[48px]" :html="item.contentText" />
                       <div class="mt-[8px] text-[12px] leading-[16px] text-[var(--color-text-4)]">
                         {{ dayjs(item.createTime).format('YYYY-MM-DD HH:mm:ss') }}
                       </div>
@@ -299,6 +299,7 @@
   import MsEmpty from '@/components/pure/ms-empty/index.vue';
   import MsIcon from '@/components/pure/ms-icon-font/index.vue';
   import MsPagination from '@/components/pure/ms-pagination/index';
+  import MsRichTextHtml from '@/components/pure/ms-rich-text/MsRichTextHtml.vue';
   import caseLevel from '@/components/business/ms-case-associate/caseLevel.vue';
   import type { CaseLevel } from '@/components/business/ms-case-associate/types';
   import ReviewStatusTrigger from '@/components/business/ms-minders/caseReviewMinder/components/reviewStatusTrigger.vue';

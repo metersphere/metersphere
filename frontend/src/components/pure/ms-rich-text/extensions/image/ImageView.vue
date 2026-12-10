@@ -1,8 +1,9 @@
 <script lang="ts" setup>
-  import { computed, onMounted, ref } from 'vue';
+  import { computed, onMounted, ref, watch } from 'vue';
 
   import { useI18n } from '@/hooks/useI18n';
 
+  import { caseAttachmentPath, loadCaseAttachment } from '../../caseAttachmentImages';
   import Image from './index';
   import type { Decoration, Editor, Node, Node as ProseMirrorNode } from '@halo-dev/richtext-editor';
   import { NodeViewWrapper } from '@halo-dev/richtext-editor';
@@ -38,6 +39,35 @@
       props.updateAttributes({ alt: newAlt });
     },
   });
+
+  const imagePath = computed(() => caseAttachmentPath(src.value));
+  const objectUrl = ref<string>();
+  const displaySrc = computed(() => (imagePath.value ? objectUrl.value : src.value));
+
+  watch(
+    imagePath,
+    async (path, _, onCleanup) => {
+      objectUrl.value = undefined;
+      if (!path) return;
+      const controller = new AbortController();
+      let url: string | undefined;
+      onCleanup(() => {
+        controller.abort();
+        if (url) URL.revokeObjectURL(url);
+      });
+      try {
+        url = await loadCaseAttachment(path, controller.signal);
+        if (!controller.signal.aborted) {
+          objectUrl.value = url;
+        } else if (url) {
+          URL.revokeObjectURL(url);
+        }
+      } catch {
+        // 图片读取失败时保留编辑器中的原始地址。
+      }
+    },
+    { immediate: true }
+  );
 
   const href = computed({
     get: () => {
@@ -135,7 +165,14 @@
         height: node.attrs.height,
       }"
     >
-      <img :src="src" :title="node.attrs.title" :alt="alt" :href="href" class="h-full w-full" @load="onImageLoaded" />
+      <img
+        :src="displaySrc"
+        :title="node.attrs.title"
+        :alt="alt"
+        :href="href"
+        class="h-full w-full"
+        @load="onImageLoaded"
+      />
     </div>
   </node-view-wrapper>
 </template>

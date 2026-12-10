@@ -38,7 +38,12 @@
       unmount-on-close
     >
       <div class="p-[16px]">
-        <ExecutionHistory show-step-result :loading="executeLoading" :execute-list="executeList" />
+        <ExecutionHistory
+          show-step-result
+          :loading="executeLoading"
+          :execute-list="executeList"
+          :shared-report="!!props.shareId"
+        />
       </div>
     </MsDrawer>
   </div>
