@@ -459,19 +459,8 @@ public class SimpleUserService {
             }
             request.setOrganizationId(project.getOrganizationId());
 
-            // 校验角色归属: 仅允许邀请分配当前项目(或全局)的项目级角色, 防止通过邀请越权提升为系统/组织级角色
-            if (request.getUserRoleIds() != null && !request.getUserRoleIds().isEmpty()) {
-                UserRoleExample userRoleExample = new UserRoleExample();
-                userRoleExample.createCriteria().andIdIn(request.getUserRoleIds());
-                var inviteRoles = userRoleMapper.selectByExample(userRoleExample);
-                boolean hasInvalidRole = inviteRoles.stream().anyMatch(role ->
-                        !UserRoleType.PROJECT.name().equals(role.getType())
-                        || !(Strings.CS.equals(role.getScopeId(), request.getProjectId())
-                             || Strings.CS.equals(role.getScopeId(), UserRoleEnum.GLOBAL.toString())));
-                if (hasInvalidRole) {
-                    throw new MSException(SystemResultCode.NO_PROJECT_USER_ROLE_PERMISSION);
-                }
-            }
+            // 只能邀请当前项目下的用户组，防止api调用其他的项目的用户组，需要校验userRoleIds
+            this.checkProjectUserRoleValid(request.getUserRoleIds(), project.getId());
 
             logProjectId = project.getId();
             logOrgId = project.getOrganizationId();
@@ -483,6 +472,24 @@ public class SimpleUserService {
         userLogService.addEmailInviteLog(inviteList, logProjectId, logOrgId, inviteUser.getId());
         this.sendInviteEmail(inviteList, inviteUser.getName());
         return new UserInviteResponse(inviteList);
+    }
+
+    /**
+     * 校验邀请的用户组必须属于当前项目(或全局), 防止通过接口邀请其他项目的用户组。
+     *
+     * @param userRoleIds 用户组ID集合
+     * @param projectId   项目ID
+     */
+    private void checkProjectUserRoleValid(List<String> userRoleIds, String projectId) {
+        UserRoleExample userRoleExample = new UserRoleExample();
+        List<String> scopeIds = Arrays.asList(UserRoleEnum.GLOBAL.toString(), projectId);
+        userRoleExample.createCriteria().andIdIn(userRoleIds)
+                .andTypeEqualTo(UserRoleType.PROJECT.name())
+                .andScopeIdIn(scopeIds);
+        List<UserRole> userRoles = userRoleMapper.selectByExample(userRoleExample);
+        if (userRoles.size() != new HashSet<>(userRoleIds).size()) {
+            throw new MSException(SystemResultCode.NO_PROJECT_USER_ROLE_PERMISSION);
+        }
     }
 
     private void sendInviteEmail(List<UserInvite> inviteList, String inviteUser) {
