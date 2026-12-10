@@ -92,7 +92,7 @@ public class UserLoginService {
                 // Shiro 可能在认证后轮换会话 ID，令牌以最终会话为准
                 SessionUser sessionUser = SessionUtils.getUser();
                 String sessionId = SessionUtils.getSessionId();
-                if (!StringUtils.equals(sessionUser.getSessionId(), sessionId)) {
+                if (!Strings.CS.equals(sessionUser.getSessionId(), sessionId)) {
                     sessionUser = SessionUser.fromUser(sessionUser, sessionId);
                 }
                 autoSwitch(sessionUser);

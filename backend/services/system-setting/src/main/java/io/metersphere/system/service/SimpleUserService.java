@@ -512,7 +512,7 @@ public class SimpleUserService {
     }
 
     public void sendInviteEmailTemporary(HashMap<String, String> hashMap) throws Exception {
-        JavaMailSenderImpl javaMailSender = null;
+        JavaMailSenderImpl javaMailSender;
         try {
             javaMailSender = mailNoticeSender.getMailSender(hashMap);
             javaMailSender.testConnection();
@@ -525,9 +525,8 @@ public class SimpleUserService {
         MimeMessage mimeMessage = javaMailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
         String username = javaMailSender.getUsername();
-        String email = username;
         InternetAddress from = new InternetAddress();
-        from.setAddress(email);
+        from.setAddress(username);
         from.setPersonal(username);
         helper.setFrom(from);
         helper.setSubject("MeterSphere邀请注册");

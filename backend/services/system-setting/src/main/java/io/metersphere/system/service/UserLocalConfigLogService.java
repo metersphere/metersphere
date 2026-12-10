@@ -24,7 +24,7 @@ public class UserLocalConfigLogService {
     public LogDTO updateLog(UserLocalConfigUpdateRequest request) {
         UserLocalConfig userLocalConfig = userLocalConfigMapper.selectByPrimaryKey(request.getId());
         if (userLocalConfig != null) {
-            LogDTO dto = LogDTOBuilder.builder()
+            return LogDTOBuilder.builder()
                     .projectId(OperationLogConstants.SYSTEM)
                     .organizationId(OperationLogConstants.SYSTEM)
                     .type(OperationLogType.UPDATE.name())
@@ -35,7 +35,6 @@ public class UserLocalConfigLogService {
                     .content(userLocalConfig.getUserUrl())
                     .originalValue(JSON.toJSONBytes(userLocalConfig))
                     .build().getLogDTO();
-            return dto;
         }
         return null;
     }
@@ -43,7 +42,7 @@ public class UserLocalConfigLogService {
     public LogDTO enableLog(String id) {
         UserLocalConfig userLocalConfig = userLocalConfigMapper.selectByPrimaryKey(id);
         if (userLocalConfig != null) {
-            LogDTO dto = LogDTOBuilder.builder()
+            return LogDTOBuilder.builder()
                     .projectId(OperationLogConstants.SYSTEM)
                     .organizationId(OperationLogConstants.SYSTEM)
                     .type(OperationLogType.UPDATE.name())
@@ -54,7 +53,6 @@ public class UserLocalConfigLogService {
                     .content(userLocalConfig.getUserUrl())
                     .originalValue(JSON.toJSONBytes(userLocalConfig))
                     .build().getLogDTO();
-            return dto;
         }
         return null;
     }
@@ -62,7 +60,7 @@ public class UserLocalConfigLogService {
     public LogDTO disableLog(String id) {
         UserLocalConfig userLocalConfig = userLocalConfigMapper.selectByPrimaryKey(id);
         if (userLocalConfig != null) {
-            LogDTO dto = LogDTOBuilder.builder()
+            return LogDTOBuilder.builder()
                     .projectId(OperationLogConstants.SYSTEM)
                     .organizationId(OperationLogConstants.SYSTEM)
                     .type(OperationLogType.UPDATE.name())
@@ -73,7 +71,6 @@ public class UserLocalConfigLogService {
                     .content(userLocalConfig.getUserUrl())
                     .originalValue(JSON.toJSONBytes(userLocalConfig))
                     .build().getLogDTO();
-            return dto;
         }
         return null;
     }
