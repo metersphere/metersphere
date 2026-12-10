@@ -69,7 +69,7 @@
                 <MsThumbnailCard
                   :mode="detail.storage === 'GIT' ? 'default' : 'hover'"
                   :type="detail.fileType || ''"
-                  :url="`${CompressImgUrl}/${userStore.id}/${detail.id}`"
+                  :url="`${CompressImgUrl}/${userStore.id}/${detail.id}?version=${detail.updateTime}`"
                   :footer-text="detail.storage === 'GIT' ? undefined : t('project.fileManagement.replaceFile')"
                   :use-upload="detail.storage !== 'GIT'"
                   @change="handleFileChange"
@@ -120,7 +120,11 @@
                         direction="vertical"
                         class="mx-[8px] min-h-[12px] rounded-[var(--border-radius-small)]"
                       />
-                      <MsButton class="ml-0" @click="previewVisible = true">
+                      <MsButton
+                        class="ml-0"
+                        :loading="previewVisible && !originalPreviewSrc"
+                        @click="previewVisible = true"
+                      >
                         {{ t('common.preview') }}
                       </MsButton>
                     </template>
@@ -206,7 +210,7 @@
           </div>
         </div>
       </div>
-      <a-image-preview v-model:visible="previewVisible" :src="`${OriginImgUrl}/${userStore.id}/${detail.id}`" />
+      <a-image-preview v-if="originalPreviewSrc" v-model:visible="previewVisible" :src="originalPreviewSrc" />
     </template>
   </MsDetailDrawer>
 </template>
@@ -240,6 +244,7 @@
   } from '@/api/modules/project-management/fileManagement';
   import { CompressImgUrl, OriginImgUrl } from '@/api/requrls/project-management/fileManagement';
   import { associateFileSourceLocaleMap } from '@/config/fileManagement';
+  import useFilePreview from '@/hooks/useFilePreview';
   import { useI18n } from '@/hooks/useI18n';
   import useLocale from '@/locale/useLocale';
   import router from '@/router';
@@ -269,6 +274,7 @@
   const appStore = useAppStore();
 
   const innerVisible = ref(false);
+  const previewVisible = ref(false);
   const fileDescriptions = ref<Description[]>([]);
   const detailDrawerRef = ref<InstanceType<typeof MsDetailDrawer>>();
   const innerFileId = ref(props.fileId);
@@ -283,6 +289,9 @@
   watch(
     () => innerVisible.value,
     (val) => {
+      if (!val) {
+        previewVisible.value = false;
+      }
       emit('update:visible', val);
     }
   );
@@ -342,7 +351,16 @@
     }
   }
 
-  const previewVisible = ref(false);
+  const originalPreviewSrc = useFilePreview(
+    () =>
+      innerVisible.value && previewVisible.value && innerFileId.value
+        ? `${OriginImgUrl}/${userStore.id}/${innerFileId.value}`
+        : undefined,
+    () => fileType.value.toLowerCase() === 'svg',
+    () => {
+      previewVisible.value = false;
+    }
+  );
 
   async function addFileTag(val: string, item: Description) {
     await updateFile({
