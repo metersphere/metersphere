@@ -15,8 +15,8 @@
           <MsTableMoreAction :list="props.moreActions" @select="handleMoreActionSelect" />
         </div>
         <a-image
-          v-if="fileType === 'image'"
-          :src="props.url"
+          v-if="previewSrc"
+          :src="previewSrc"
           fit="contain"
           class="absolute top-0 h-full w-full"
           :preview="false"
@@ -40,8 +40,8 @@
           <MsTableMoreAction :list="props.moreActions" @select="handleMoreActionSelect" />
         </div>
         <a-image
-          v-if="fileType === 'image'"
-          :src="props.url"
+          v-if="previewSrc"
+          :src="previewSrc"
           fit="contain"
           class="absolute top-0 h-full w-full"
           :preview="false"
@@ -74,6 +74,8 @@
   import MsUpload from '@/components/pure/ms-upload/index.vue';
   import { MsFileItem } from '@/components/pure/ms-upload/types';
 
+  import useFilePreview from '@/hooks/useFilePreview';
+
   import { UploadStatus } from '@/enums/uploadEnum';
 
   const props = withDefaults(
@@ -101,6 +103,11 @@
     }
     return 'unknown';
   });
+
+  const previewSrc = useFilePreview(
+    () => (fileType.value === 'image' ? props.url : undefined),
+    () => props.type.toLowerCase() === 'svg'
+  );
 
   function handleCardClick() {
     emit('click');

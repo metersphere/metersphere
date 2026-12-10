@@ -88,6 +88,10 @@ export function downloadFile(id: string) {
   return MSR.get({ url: DownloadFileUrl, params: id, responseType: 'blob' }, { isTransformResponse: false });
 }
 
+export function getFilePreview(url: string, signal: AbortSignal) {
+  return MSR.get<Blob>({ url, responseType: 'blob', signal }, { isTransformResponse: false, ignoreCancelToken: true });
+}
+
 // 批量下载文件
 export function batchDownloadFile(data: BatchFileApiParams) {
   return MSR.post({ url: BatchDownloadFileUrl, data, responseType: 'blob' }, { isTransformResponse: false });

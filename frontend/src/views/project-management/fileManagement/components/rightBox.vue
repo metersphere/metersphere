@@ -153,7 +153,7 @@
         <template #item="{ item, index }">
           <MsThumbnailCard
             :type="item.fileType"
-            :url="`${CompressImgUrl}/${userStore.id}/${item.id}`"
+            :url="`${CompressImgUrl}/${userStore.id}/${item.id}?version=${item.updateTime}`"
             :footer-text="item.name"
             :more-actions="item.fileType === 'jar' ? getJarFileActions(item) : normalFileActions"
             @click="openFileDetail(item.id, index)"
