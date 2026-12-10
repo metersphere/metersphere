@@ -49,8 +49,9 @@ public class TestPlanExecuteController {
     public String startExecute(@Validated @RequestBody TestPlanExecuteRequest request) {
         testPlanManagementService.checkModuleIsOpen(request.getExecuteId(), TestPlanResourceConfig.CONFIG_TEST_PLAN, Collections.singletonList(TestPlanResourceConfig.CONFIG_TEST_PLAN));
         String reportId = IDGenerator.nextStr();
+        String userId = SessionUtils.getUserId();
         Thread.startVirtualThread(() ->
-                testPlanExecuteService.singleExecuteTestPlan(request, reportId, SessionUtils.getUserId())
+                testPlanExecuteService.singleExecuteTestPlan(request, reportId, userId)
         );
         return reportId;
     }
