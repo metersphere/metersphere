@@ -50,9 +50,16 @@ public class OrganizationCustomFieldService extends BaseCustomFieldService {
     }
 
     CustomField getWithPermission(String id, String permission) {
+        CustomField customField = getOrganizationField(id);
+        if (!SessionUtils.hasPermission(customField.getScopeId(), null, permission)) {
+            throw new UnauthorizedException(Translator.get("check_owner_case"));
+        }
+        return customField;
+    }
+
+    CustomField getOrganizationField(String id) {
         CustomField customField = checkResourceExist(id);
-        if (!TemplateScopeType.ORGANIZATION.name().equals(customField.getScopeType())
-                || !SessionUtils.hasPermission(customField.getScopeId(), null, permission)) {
+        if (!TemplateScopeType.ORGANIZATION.name().equals(customField.getScopeType())) {
             throw new UnauthorizedException(Translator.get("check_owner_case"));
         }
         return customField;
@@ -93,7 +100,7 @@ public class OrganizationCustomFieldService extends BaseCustomFieldService {
 
     @Override
     public CustomField update(CustomField customField, List<CustomFieldOptionRequest> options) {
-        CustomField originCustomField = getWithCheck(customField.getId());
+        CustomField originCustomField = getOrganizationField(customField.getId());
         if (originCustomField.getInternal()) {
             // 内置字段不能修改名字
             customField.setName(null);

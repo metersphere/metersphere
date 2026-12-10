@@ -51,7 +51,7 @@ public class OrganizationCustomFieldLogService {
     }
 
     public LogDTO updateLog(CustomFieldUpdateRequest request) {
-        CustomField customField = organizationCustomFieldService.getWithCheck(request.getId());
+        CustomField customField = organizationCustomFieldService.getOrganizationField(request.getId());
         LogDTO dto = new LogDTO(
                 OperationLogConstants.ORGANIZATION,
                 null,
