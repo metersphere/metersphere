@@ -185,7 +185,9 @@
   });
 
   const title = computed(() => {
-    return props.showType === 'preposition' ? '添加前置用例' : '添加后置用例';
+    return props.showType === 'preposition'
+      ? t('caseManagement.featureCase.addPresetCase')
+      : t('caseManagement.featureCase.addPostCase');
   });
 
   const caseTree = ref<ModuleTreeNode[]>([]);

@@ -345,7 +345,7 @@ export function getPieCharOptions() {
   return {
     title: {
       show: true,
-      text: '总数(个)',
+      text: t('workbench.homePage.total'),
       left: 85,
       top: '30%',
       textStyle: {

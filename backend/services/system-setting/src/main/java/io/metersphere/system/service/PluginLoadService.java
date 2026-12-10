@@ -11,6 +11,7 @@ import io.metersphere.sdk.plugin.MsPluginManager;
 import io.metersphere.sdk.util.JSON;
 import io.metersphere.sdk.util.LogUtils;
 import io.metersphere.sdk.util.MsFileUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.controller.handler.result.CommonResultCode;
 import io.metersphere.system.domain.Plugin;
 import io.metersphere.system.domain.PluginExample;
@@ -109,7 +110,7 @@ public class PluginLoadService {
                     .saveFile(file, getLocalRepositoryFileRequest(file.getOriginalFilename()));
         } catch (Exception e) {
             LogUtils.error(e);
-            throw new MSException("文件上传异常", e);
+            throw new MSException(Translator.get("file_upload_fail"), e);
         }
     }
 
@@ -124,7 +125,7 @@ public class PluginLoadService {
                     .saveFile(file, getDefaultRepositoryFileRequest(file.getOriginalFilename()));
         } catch (Exception e) {
             LogUtils.error(e);
-            throw new MSException("文件上传异常", e);
+            throw new MSException(Translator.get("file_upload_fail"), e);
         }
     }
 
@@ -141,7 +142,7 @@ public class PluginLoadService {
                     .saveFile(inputStream, getLocalRepositoryFileRequest(fileName));
         } catch (Exception e) {
             LogUtils.error(e);
-            throw new MSException("下载插件异常", e);
+            throw new MSException(Translator.get("plugin.download_failed"), e);
         }
     }
 
@@ -186,7 +187,7 @@ public class PluginLoadService {
             return scripts;
         } catch (Exception e) {
             LogUtils.error(e);
-            throw new MSException("获取脚本异常", e);
+            throw new MSException(Translator.get("plugin.script_read_failed"), e);
         }
     }
 

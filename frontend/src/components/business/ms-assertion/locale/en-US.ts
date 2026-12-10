@@ -23,10 +23,8 @@ export default {
   'ms.assertion.addChild': 'Add subfield',
   'ms.assertion.validateChild': 'Additive check',
   'ms.assertion.openGlobal': 'Enable global (environment) assertions',
-  'ms.assertion.openGlobalTip':
-    'It is enabled by default. If it is disabled, the global assertion will not be executed when running this interface.',
-  'ms.assertion.closeGlobalTip':
-    'It is closed by default. If it is disabled, the global assertion will not be executed when running this interface.',
+  'ms.assertion.openGlobalTip': 'Runs global assertions by default. Disable to skip them for this API.',
+  'ms.assertion.closeGlobalTip': 'Skips global assertions by default. Enable to run them for this API.',
   'ms.assertion.expectedValueTitle':
-    'The special characters $() * +. "[]{}^ |" to escape as the "special characters", such as "$" escaped"$',
+    "Escape special regex characters such as $ ( ) * + . [ ] {'{'} {'}'} ^ and {'|'}. Example: \\$.",
 };

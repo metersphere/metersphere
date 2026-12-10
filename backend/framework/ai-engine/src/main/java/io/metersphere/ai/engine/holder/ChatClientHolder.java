@@ -1,5 +1,6 @@
 package io.metersphere.ai.engine.holder;
 
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.ai.engine.common.AIChatClient;
 import io.metersphere.ai.engine.common.AIChatOptions;
 import io.metersphere.ai.engine.common.AIModelType;
@@ -60,7 +61,7 @@ public class ChatClientHolder {
     public static ChatClient getChatClient(String modelType, AIChatOptions options) {
         AIChatClient model = MODEL_MAP.get(modelType);
         if (model == null) {
-            throw new IllegalArgumentException("不支持的聊天模型类型: " + modelType);
+            throw new IllegalArgumentException(Translator.getWithArgs("ai.model.unsupported", modelType));
         }
 
         return model.chatClient(options);

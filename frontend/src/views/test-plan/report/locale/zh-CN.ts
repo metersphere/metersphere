@@ -65,4 +65,27 @@ export default {
   'report.detail.batchExportPdfSuccess': '批量导出 PDF 报告已完成',
   'report.detail.batchExportingPdf': '导出进度：{current}/{total}',
   'report.requestTime': '耗时(s)',
+  'report.summary.group':
+    '包含 {plans} 个子计划，其中 {passed} 个通过，{failed} 个未通过。功能、接口和场景用例共 {cases} 条，执行 {executed} 条，通过 {success} 条，通过率 {rate}%。共关联缺陷 {bugs} 个。',
+  'report.summary.child':
+    '{name} 子计划包含功能、接口和场景用例共 {cases} 条，执行 {executed} 条，通过 {success} 条，通过率 {rate}%，{result}通过阈值（{threshold}%）。',
+  'report.summary.plan':
+    '{name} 包含功能、接口和场景用例共 {cases} 条，执行 {executed} 条，通过 {success} 条，通过率 {rate}%，{result}通过阈值（{threshold}%）。{name} {release}发布要求。',
+  'report.summary.case':
+    '▪ {type}共 {total} 条，已执行 {executed} 条，未执行 {pending} 条，执行率 {executionRate}，通过 {success} 条，通过率 {passRate}。共关联缺陷 {bugs} 个。',
+  'report.summary.thresholdMet': '达到',
+  'report.summary.thresholdMissed': '未达到',
+  'report.summary.releaseMet': '满足',
+  'report.summary.releaseMissed': '不满足',
+  'report.summary.functional': '功能测试用例',
+  'report.summary.api': '接口测试用例',
+  'report.summary.scenario': '场景测试用例',
+  'report.preview.subplan': '子计划明细_示例数据',
+  'report.preview.functional': '用例明细_示例数据',
+  'report.preview.bug': '缺陷明细_示例数据',
+  'report.preview.api': '接口明细_示例数据',
+  'report.preview.scenario': '场景明细_示例数据',
+  'report.preview.module': '未规划模块',
+  'report.preview.tester': '社恐程序员',
+  'report.preview.newBug': '新建',
 };

@@ -8,7 +8,7 @@ import lombok.Data;
 @Data
 public class PersonalLocaleRequest {
     @Schema(description = "国际化", requiredMode = Schema.RequiredMode.REQUIRED)
-    @Pattern(regexp = "(zh-CN)|(en-US)", message = "locale格式不正确")
+    @Pattern(regexp = "(zh-CN)|(en-US)", message = "{user.locale.invalid}")
     @NotEmpty
     private String language;
 }

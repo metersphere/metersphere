@@ -21,7 +21,7 @@
     <div class="qrcode">
       <div class="title">
         <MsIcon type="icon-logo_dingtalk" size="24"></MsIcon>
-        钉钉登录
+        {{ t('login.qr.dingTalk') }}
       </div>
       <ding-talk-qr v-if="activeName === 'DING_TALK'" />
     </div>
@@ -30,7 +30,7 @@
     <div class="qrcode">
       <div class="title">
         <MsIcon type="icon-logo_lark" size="24"></MsIcon>
-        飞书登录
+        {{ t('login.qr.feishu') }}
       </div>
       <lark-qr-code v-if="activeName === 'LARK'" />
     </div>
@@ -39,7 +39,7 @@
     <div class="qrcode">
       <div class="title">
         <MsIcon type="icon-logo_lark" size="24"></MsIcon>
-        国际飞书登录
+        {{ t('login.qr.lark') }}
       </div>
       <lark-suite-qr-code v-if="activeName === 'LARK_SUITE'" />
     </div>

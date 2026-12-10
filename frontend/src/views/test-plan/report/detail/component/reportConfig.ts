@@ -1,6 +1,7 @@
 import type { MsTableColumn } from '@/components/pure/ms-table/type';
 
 import { defaultCount } from '@/config/testPlan';
+import { useI18n } from '@/hooks/useI18n';
 
 import { ApiOrScenarioCaseItem, ReportBugItem } from '@/models/testPlan/report';
 import type { configItem } from '@/models/testPlan/testPlanReport';
@@ -78,9 +79,13 @@ interface NamedItem {
   name?: string;
   title?: string;
   testPlanName?: string;
+  moduleName?: string;
+  status?: string;
+  executeUser?: string;
 }
 
 export function createData<T extends NamedItem>(listItem: T): T[] {
+  const { t } = useI18n();
   const list = [];
   for (let index = 0; index < 10; index++) {
     const numIndex = index + 1;
@@ -88,9 +93,12 @@ export function createData<T extends NamedItem>(listItem: T): T[] {
       id: `Example_${index}`,
       ...listItem,
       num: numIndex,
-      name: `${listItem.name}_${numIndex}`,
-      title: `${listItem.title}_${numIndex}`,
-      testPlanName: `${listItem.testPlanName}_${numIndex}`,
+      ...(listItem.name ? { name: `${t(listItem.name)}_${numIndex}` } : {}),
+      ...(listItem.title ? { title: `${t(listItem.title)}_${numIndex}` } : {}),
+      ...(listItem.testPlanName ? { testPlanName: `${t(listItem.testPlanName)}_${numIndex}` } : {}),
+      ...(listItem.moduleName ? { moduleName: `/${t(listItem.moduleName)}` } : {}),
+      ...(listItem.status ? { status: t(listItem.status) } : {}),
+      ...(listItem.executeUser ? { executeUser: t(listItem.executeUser) } : {}),
     };
     list.push(item);
   }
@@ -101,8 +109,8 @@ export function createData<T extends NamedItem>(listItem: T): T[] {
 // 子计划报告
 const subPlanList: PlanReportDetail = {
   id: 'Example_738373617320062',
-  name: '子计划明细_示例数据',
-  testPlanName: '子计划明细_示例数据',
+  name: 'report.preview.subplan',
+  testPlanName: 'report.preview.subplan',
   createTime: 1719374179322,
   startTime: 0,
   endTime: 0,
@@ -133,8 +141,8 @@ const subPlanList: PlanReportDetail = {
 const functionalList: ApiOrScenarioCaseItem = {
   id: 'Example_738373617320062',
   num: 1,
-  name: '用例明细_示例数据',
-  moduleName: '/未规划模块',
+  name: 'report.preview.functional',
+  moduleName: 'report.preview.module',
   priority: 'P1',
   executeResult: 'SUCCESS',
   executeUser: 'admin',
@@ -146,8 +154,8 @@ const functionalList: ApiOrScenarioCaseItem = {
 const bugList: ReportBugItem = {
   id: 'Example_738373617320062',
   num: 1,
-  title: '缺陷明细_示例数据',
-  status: '新建',
+  title: 'report.preview.bug',
+  status: 'report.preview.newBug',
   handleUserName: 'admin',
   relationCaseCount: 0,
 };
@@ -155,8 +163,8 @@ const bugList: ReportBugItem = {
 const apiCaseList: ApiOrScenarioCaseItem = {
   id: 'Example_738373617320062',
   num: 1,
-  name: '接口明细_示例数据',
-  moduleName: '/未规划模块',
+  name: 'report.preview.api',
+  moduleName: 'report.preview.module',
   priority: 'P0',
   executeResult: 'SUCCESS',
   executeUser: 'admin',
@@ -169,23 +177,33 @@ const apiCaseList: ApiOrScenarioCaseItem = {
 const scenarioCaseList: ApiOrScenarioCaseItem = {
   id: 'Example_738373617320062',
   num: 1,
-  name: '场景明细_示例数据',
-  moduleName: '/未规划模块',
+  name: 'report.preview.scenario',
+  moduleName: 'report.preview.module',
   priority: 'P2',
   executeResult: 'SUCCESS',
   requestTime: 0,
-  executeUser: '社恐程序员',
+  executeUser: 'report.preview.tester',
   bugCount: 0,
   reportId: '718255970852864',
   projectId: '718255970852864',
 };
 
 export const detailTableExample: Record<string, any> = {
-  [ReportCardTypeEnum.SUB_PLAN_DETAIL]: createData<PlanReportDetail>(subPlanList),
-  [ReportCardTypeEnum.FUNCTIONAL_DETAIL]: createData<ApiOrScenarioCaseItem>(functionalList),
-  [ReportCardTypeEnum.BUG_DETAIL]: createData<ReportBugItem>(bugList),
-  [ReportCardTypeEnum.API_CASE_DETAIL]: createData<ApiOrScenarioCaseItem>(apiCaseList),
-  [ReportCardTypeEnum.SCENARIO_CASE_DETAIL]: createData<ApiOrScenarioCaseItem>(scenarioCaseList),
+  get [ReportCardTypeEnum.SUB_PLAN_DETAIL]() {
+    return createData<PlanReportDetail>(subPlanList);
+  },
+  get [ReportCardTypeEnum.FUNCTIONAL_DETAIL]() {
+    return createData<ApiOrScenarioCaseItem>(functionalList);
+  },
+  get [ReportCardTypeEnum.BUG_DETAIL]() {
+    return createData<ReportBugItem>(bugList);
+  },
+  get [ReportCardTypeEnum.API_CASE_DETAIL]() {
+    return createData<ApiOrScenarioCaseItem>(apiCaseList);
+  },
+  get [ReportCardTypeEnum.SCENARIO_CASE_DETAIL]() {
+    return createData<ApiOrScenarioCaseItem>(scenarioCaseList);
+  },
 };
 
 export const iconTypeStatus: Record<string, any> = {

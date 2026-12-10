@@ -4,7 +4,7 @@ export default {
   'ms.message.all': 'All messages',
   'ms.message.bug': 'Bug',
   'ms.message.case': 'Case',
-  'ms.message.api': 'Api',
+  'ms.message.api': 'API',
   'ms.message.list.all': 'All',
   'ms.message.list.me': '{var}My',
   'ms.message.list.unRead': 'Unread',

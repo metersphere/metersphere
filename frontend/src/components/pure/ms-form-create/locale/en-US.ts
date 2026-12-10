@@ -1,4 +1,4 @@
 export default {
-  'formCreate.PleaseEnter': 'Default value',
+  'formCreate.PleaseEnter': 'Enter value',
   'formCreate.PleaseSelect': 'Please select',
 };

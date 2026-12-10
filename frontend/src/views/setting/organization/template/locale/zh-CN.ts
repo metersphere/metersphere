@@ -206,4 +206,8 @@ export default {
   'system.orgTemplate.selectThirdPlatType': '请选择三方平台',
   'system.orgTemplate.orgNameTip': '组织名称不正确',
   'system.orgTemplate.notAllowEditView': '当前为模板预览,不可编辑',
+  'system.orgTemplate.integer': '整数',
+  'system.orgTemplate.decimal': '保留小数',
+  'system.orgTemplate.allowsMultiple': '{type}（允许添加多个）',
+  'system.orgTemplate.defaultOrg': '默认组织',
 };
