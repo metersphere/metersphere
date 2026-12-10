@@ -2,12 +2,11 @@
   <slot name="header" :project-name="shareDetailInfo?.projectName"></slot>
   <MsCard simple no-content-padding auto-height>
     <div class="h-[calc(100vh-80px)]">
-      <MsSplitBox :size="300" :max="0.5">
+      <MsSplitBox v-if="canLoadShareContent" :size="300" :max="0.5">
         <template #first>
           <div class="flex flex-col">
             <div class="p-[16px]">
               <moduleTree
-                v-if="canLoadShareContent"
                 ref="moduleTreeRef"
                 :active-node-id="activeNodeId"
                 :doc-share-id="docShareId"
@@ -23,7 +22,6 @@
         </template>
         <template #second>
           <ApiSharePreview
-            v-if="canLoadShareContent"
             :selected-protocols="protocols"
             :api-info="currentNode"
             :doc-share-id="docShareId"
@@ -141,6 +139,7 @@
     password: '',
   });
   const sharePassword = ref('');
+  let verifiedPassword = '';
   const shareDetailLoaded = ref(false);
 
   const validatePassword = (value: string | undefined, callback: (error?: string) => void) => {
@@ -178,11 +177,13 @@
   }
   const formRef = ref<FormInstance>();
 
-  // 关闭分享
+  // 等密码弹窗关闭动画结束后再挂载分享内容
   function closeShareHandler() {
-    checkPsdModal.value = false;
-    formRef.value?.resetFields();
     checkForm.value.password = '';
+    if (verifiedPassword) {
+      sharePassword.value = verifiedPassword;
+      verifiedPassword = '';
+    }
   }
 
   const protocols = ref<any[]>([]);
@@ -266,13 +267,13 @@
   // 校验密码
   function handleCheckPsd() {
     formRef.value?.validate(async (errors) => {
-      if (!errors) {
+      if (!errors && checkPsdModal.value && !checkLoading.value) {
         try {
           checkLoading.value = true;
-          const res = await checkSharePsd(checkForm.value);
+          const form = { ...checkForm.value };
+          const res = await checkSharePsd(form);
           if (res) {
-            sharePassword.value = checkForm.value.password;
-            closeShareHandler();
+            verifiedPassword = form.password;
             checkPsdModal.value = false;
           } else {
             Message.error(t('apiTestManagement.apiSharePsdError'));
