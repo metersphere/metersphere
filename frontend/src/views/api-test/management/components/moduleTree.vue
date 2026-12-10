@@ -28,8 +28,8 @@
       <TreeFolderAll
         v-if="!props.readOnly"
         ref="treeFolderAllRef"
-        v-model:isExpandApi="isExpandApi"
-        v-model:isExpandAll="isExpandAll"
+        v-model:is-expand-api="isExpandApi"
+        v-model:is-expand-all="isExpandAll"
         :protocol-key="ProtocolKeyEnum.API_MODULE_TREE_PROTOCOL"
         :folder-name="t('apiTestManagement.allApi')"
         :all-count="allFileCount"
@@ -555,6 +555,8 @@
 
   function selectedProtocolsChange() {
     emit('changeProtocol', selectedProtocols.value);
+    if (props.docShareId) return;
+
     lastModuleCountParam.value.protocols = selectedProtocols.value;
     initModules();
   }
