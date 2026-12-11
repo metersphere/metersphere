@@ -34,6 +34,8 @@
 </template>
 
 <script setup lang="ts">
+  import { escape } from 'lodash-es';
+
   import MsRichText from '@/components/pure/ms-rich-text/MsRichText.vue';
   import MsFormItemSub from '@/components/business/ms-form-item-sub/index.vue';
 
@@ -93,6 +95,24 @@
     return `<strong><span style="color: ${color}" color="${color}" fontsize="">${text}</span></strong>`;
   }
 
+  function formatSummaryCase(type: string, detail: ReturnType<typeof getSummaryDetail>, bugs: number) {
+    if (!detail.caseTotal) return '';
+    return t('report.summary.case', {
+      type: t(type),
+      total: detail.caseTotal,
+      executed: detail.hasExecutedCase,
+      pending: detail.pending,
+      executionRate: detail.apiExecutedRate,
+      success: detail.success,
+      passRate: detail.successRate,
+      bugs,
+    });
+  }
+
+  function formatThresholdResult(isPass: boolean) {
+    return getResultText(isPass, t(isPass ? 'report.summary.thresholdMet' : 'report.summary.thresholdMissed'));
+  }
+
   const summaryContent = computed(() => {
     const { functionalCount, apiCaseCount, apiScenarioCount } = props.detail;
     const functionalCaseDetail = getSummaryDetail(functionalCount);
@@ -102,48 +122,56 @@
     const allHasExecutedCase =
       functionalCaseDetail.hasExecutedCase + apiCaseDetail.hasExecutedCase + apiScenarioDetail.hasExecutedCase;
     const allSuccessCase = functionalCaseDetail.success + apiCaseDetail.success + apiScenarioDetail.success;
-
-    // 通过率
     const allSuccessCount = (allSuccessCase / allCaseTotal) * 100;
-    const allSuccessRate = `${Number.isNaN(allSuccessCount) ? 0 : allSuccessCount.toFixed(2)}`;
+    const allSuccessRate = Number.isNaN(allSuccessCount) ? '0' : allSuccessCount.toFixed(2);
+    const name = `<strong>${escape(props.detail.testPlanName)}</strong>`;
+
     if (props.isPlanGroup) {
-      let summaryDesc = `<p style=""><strong>${props.detail.testPlanName} </strong><span style="color: rgb(24, 43, 80); font-size: 14px">包含 ${props.detail.planCount} 个子计划。 其中 ${props.detail.passCountOfPlan} 个子计划通过， ${props.detail.failCountOfPlan} 个子计划不通过；
-      包含功能测试、接口用例、场景用例, 共 ${props.detail.caseTotal} 条用例，已执行 ${allHasExecutedCase} 条，通过用例 ${allSuccessCase} 条，通过率为 ${allSuccessRate} %；共关联缺陷 ${props.detail.bugCount} 个</span></p>`;
-      // 计算子级别
-      (props.detail?.children || []).forEach((item) => {
-        const funChildrenCaseDetail = getSummaryDetail(item.functionalCount);
-        const apiChildrenCaseDetail = getSummaryDetail(item.apiCaseCount);
-        const apiChildrenScenarioDetail = getSummaryDetail(item.apiScenarioCount);
-        const executedCase =
-          funChildrenCaseDetail.hasExecutedCase +
-          apiChildrenCaseDetail.hasExecutedCase +
-          apiChildrenScenarioDetail.hasExecutedCase;
-        const allPassCount =
-          funChildrenCaseDetail.success + apiChildrenCaseDetail.success + apiChildrenScenarioDetail.success;
-        const content = `<p style=""><span style="color: rgb(24, 43, 80); font-size: 14px"> ▪ ${item.testPlanName}子计划，包含功能测试、接口用例、场景用例, 共 ${item.caseTotal} 条用例，已执行 ${executedCase} 条，通过用例 ${allPassCount} 条，通过率为 ${item.passRate} %，</span><strong><span style="color: rgb(255, 59, 48)" color="rgb(255, 59, 48)" fontsize="">未达到</span></strong><span style="color: rgb(24, 43, 80); font-size: 14px">通过阈值（通过阈值为${item.passThreshold}%）</span></p>`;
-        summaryDesc += content;
+      const group = t('report.summary.group', {
+        plans: props.detail.planCount,
+        passed: props.detail.passCountOfPlan,
+        failed: props.detail.failCountOfPlan,
+        cases: props.detail.caseTotal,
+        executed: allHasExecutedCase,
+        success: allSuccessCase,
+        rate: allSuccessRate,
+        bugs: props.detail.bugCount,
       });
-      return summaryDesc;
+      const children = (props.detail.children || []).map((item) => {
+        const functional = getSummaryDetail(item.functionalCount);
+        const api = getSummaryDetail(item.apiCaseCount);
+        const scenario = getSummaryDetail(item.apiScenarioCount);
+        const summary = t('report.summary.child', {
+          name: escape(item.testPlanName),
+          cases: item.caseTotal,
+          executed: functional.hasExecutedCase + api.hasExecutedCase + scenario.hasExecutedCase,
+          success: functional.success + api.success + scenario.success,
+          rate: item.passRate,
+          result: formatThresholdResult(Number(item.passRate) >= Number(item.passThreshold)),
+          threshold: item.passThreshold,
+        });
+        return `<p><span style="color: rgb(24, 43, 80); font-size: 14px">▪ ${summary}</span></p>`;
+      });
+      return `<p>${name} <span style="color: rgb(24, 43, 80); font-size: 14px">${group}</span></p>${children.join('')}`;
     }
-    const functionalCasText = `▪ 本次测试包含${functionalCaseDetail.caseTotal}条功能测试用例，执行了${functionalCaseDetail.hasExecutedCase}条，未执行${functionalCaseDetail.pending}条，执行率为${functionalCaseDetail.apiExecutedRate}，通过用例${functionalCaseDetail.success}条，通过率为${functionalCaseDetail.successRate}。共关联缺陷${props.detail.functionalBugCount}个。<br>`;
-    const functionCaseDesc = functionalCaseDetail.caseTotal ? `${functionalCasText}` : ``;
-
-    const apiCaseText = `▪ 本次测试包含${apiCaseDetail.caseTotal}条接口测试用例，执行了${apiCaseDetail.hasExecutedCase}条，未执行${apiCaseDetail.pending}条，执行率为${apiCaseDetail.apiExecutedRate}，通过用例${apiCaseDetail.success}条，通过率为${apiCaseDetail.successRate}。共关联缺陷 ${props.detail.apiBugCount} 个。<br>`;
-    const apiCaseDesc = apiCaseDetail.caseTotal ? `${apiCaseText}` : ``;
-
-    const scenarioCaseText = `▪ 本次测试包含${apiScenarioDetail.caseTotal}条场景测试用例，执行了${apiScenarioDetail.hasExecutedCase}条，未执行${apiScenarioDetail.pending}条，执行率为${apiScenarioDetail.apiExecutedRate}，通过用例${apiScenarioDetail.success}条，通过率为${apiScenarioDetail.successRate}。共关联缺陷 ${props.detail.scenarioBugCount}个`;
-    const scenarioCaseDesc = apiScenarioDetail.caseTotal ? `${scenarioCaseText}` : ``;
 
     const isPass = Number(allSuccessRate) >= Number(props.detail.passThreshold);
-
-    const isAchieveText = getResultText(isPass, isPass ? '达到' : '未达到');
-    const isMeetText = getResultText(isPass, isPass ? '满足' : '不满足');
-    // 接口用例通过率
-    return `<p style=""><span color="" fontsize=""> <strong>${props.detail.testPlanName}</strong> 包含功能测试、接口用例、场景用例, 共 ${allCaseTotal}条用例，已执行 ${allHasExecutedCase} 条，通过用例 ${allSuccessCase} 条，通过率为 ${allSuccessRate}%，${isAchieveText}通过阈值（通过阈值为${props.detail.passThreshold}%），<strong>${props.detail.testPlanName}</strong> 计划${isMeetText}发布要求。<br>
-      ${functionCaseDesc}
-      ${apiCaseDesc}
-      ${scenarioCaseDesc}</span></p>
-  `;
+    const plan = t('report.summary.plan', {
+      name,
+      cases: allCaseTotal,
+      executed: allHasExecutedCase,
+      success: allSuccessCase,
+      rate: allSuccessRate,
+      result: formatThresholdResult(isPass),
+      threshold: props.detail.passThreshold,
+      release: getResultText(isPass, t(isPass ? 'report.summary.releaseMet' : 'report.summary.releaseMissed')),
+    });
+    const cases = [
+      formatSummaryCase('report.summary.functional', functionalCaseDetail, props.detail.functionalBugCount),
+      formatSummaryCase('report.summary.api', apiCaseDetail, props.detail.apiBugCount),
+      formatSummaryCase('report.summary.scenario', apiScenarioDetail, props.detail.scenarioBugCount),
+    ].filter(Boolean);
+    return `<p><span>${[plan, ...cases].join('<br>')}</span></p>`;
   });
 
   function handleSummary() {

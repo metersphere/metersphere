@@ -17,6 +17,7 @@ import io.metersphere.plugin.api.spi.AbstractMsTestElement;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.CommonBeanFactory;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.dto.ProtocolDTO;
 import io.metersphere.system.service.ApiPluginService;
 import io.metersphere.system.uid.IDGenerator;
@@ -46,7 +47,7 @@ public class JmeterParserApiDefinition implements ApiDefinitionImportParser<ApiD
             return this.genApiDefinitionImport(allImportDetails, moduleName);
         } catch (Exception e) {
             LogUtils.error(e);
-            throw new MSException("当前JMX版本不兼容");
+            throw new MSException(Translator.get("api.import.jmx_incompatible"));
         }
     }
 

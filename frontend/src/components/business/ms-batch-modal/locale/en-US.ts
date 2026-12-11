@@ -5,6 +5,6 @@ export default {
   'msBatchModal.batchChosen': 'Chosen',
   'msBatchModal.batchModalCancel': 'Cancel',
   'msBatchModal.batchModalConfirm': 'Add',
-  'msBatchModal.batchModalEmpty': 'The selection can not be empty',
+  'msBatchModal.batchModalEmpty': 'The selection is required',
   'msBatchModal.batchModalSuccess': 'Successfully added',
 };

@@ -396,7 +396,7 @@
     if (record.type === 'MEMBER') {
       fieldType = getIconType(record.type)?.label;
     } else if (record.type === 'MULTIPLE_MEMBER') {
-      fieldType = `${getIconType(record.type)?.label}（允许添加多个）`;
+      fieldType = t('system.orgTemplate.allowsMultiple', { type: getIconType(record.type)?.label });
     } else {
       fieldType = getIconType(record.type)?.label;
     }

@@ -27,6 +27,7 @@ import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.BeanUtils;
 import io.metersphere.sdk.util.CommonBeanFactory;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
@@ -51,7 +52,7 @@ public class HarParserApiDefinition extends HttpApiDefinitionImportAbstractParse
             throw new MSException(e.getMessage());
         }
         if (ObjectUtils.isEmpty(har) || har.log == null) {
-            throw new MSException("解析失败，请确认选择的是 Har 格式！");
+            throw new MSException(Translator.get("api.import.har_invalid"));
         }
         ApiDefinitionImportFileParseResult definitionImport = new ApiDefinitionImportFileParseResult();
         definitionImport.setData(parseRequests(har, request));

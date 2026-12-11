@@ -2,6 +2,7 @@ package io.metersphere.system.utils;
 
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.CommonBeanFactory;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.controller.handler.result.MsHttpResultCode;
 import io.metersphere.system.dto.sdk.enums.MoveTypeEnum;
 import io.metersphere.system.dto.sdk.request.PosRequest;
@@ -97,7 +98,7 @@ public class ServiceUtils {
             setPos.invoke(updateObj, pos);
             updateByPrimaryKeySelectiveFuc.accept(updateObj);
         } catch (Exception e) {
-            throw new MSException("更新 pos 字段失败");
+            throw new MSException(Translator.get("sort.position.update_failed"));
         }
     }
 

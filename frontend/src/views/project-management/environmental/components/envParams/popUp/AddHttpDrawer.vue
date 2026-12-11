@@ -206,11 +206,11 @@
   const OPERATOR_MAP = [
     {
       value: 'CONTAINS',
-      label: '包含',
+      label: 'advanceFilter.operator.contains',
     },
     {
       value: 'EQUALS',
-      label: '等于',
+      label: 'mockManagement.equals',
     },
   ];
 

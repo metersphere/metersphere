@@ -297,16 +297,17 @@
   const OPERATOR_MAP = [
     {
       value: 'CONTAINS',
-      label: '包含',
+      label: 'advanceFilter.operator.contains',
     },
     {
       value: 'EQUALS',
-      label: '等于',
+      label: 'mockManagement.equals',
     },
   ];
 
   function getCondition(condition: string) {
-    return OPERATOR_MAP.find((item) => item.value === condition)?.label;
+    const operator = OPERATOR_MAP.find((item) => item.value === condition);
+    return operator ? t(operator.label) : undefined;
   }
 
   function getModuleName(record: HttpForm) {

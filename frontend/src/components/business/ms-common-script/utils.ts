@@ -7,6 +7,10 @@ import { RequestConditionScriptLanguage } from '@/enums/apiEnum';
 
 const { t } = useI18n();
 
+function requestComment(key: string) {
+  return useI18n().t(key);
+}
+
 function getInsertCommonScript() {
   if (hasAnyPermission(['PROJECT_CUSTOM_FUNCTION:READ'])) {
     return [
@@ -138,15 +142,17 @@ export function _groovyCodeTemplate(obj: Record<string, any>) {
   const params = `[
                 'url': '${requestUrl}',
                 'method': '${requestMethod}', // POST/GET
-                'headers': ${headers}, // 请求headers 例：{'Content-type':'application/json'}
-                'data': ${body} // 参数
+                'headers': ${headers}, // ${requestComment(
+    'project.processor.example.headerExample'
+  )}{'Content-type':'application/json'}
+                'data': ${body} // ${requestComment('project.processor.example.parameters')}
                 ]`;
   return `import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 def params = ${params}
 def headers = params['headers']
-// json数据
+// ${requestComment('project.processor.example.jsonData')}
 def data = params['data']
 def conn = new URL(params['url']).openConnection()
 conn.setRequestMethod(params['method'])
@@ -156,7 +162,7 @@ if (headers) {
     }
 }
 if (data) {
-    // 输出请求参数
+    // ${requestComment('project.processor.example.logParameters')}
     log.info(data)
     conn.doOutput = true
     def writer = new OutputStreamWriter(conn.outputStream)
@@ -254,8 +260,12 @@ function _pythonCodeTemplate(obj: Record<string, any>) {
 
   return `import http.client
 import urllib.parse
-params = ${reqBody} #例 {'username':'test'}
-headers = ${headers} #例 {'Content-Type':'application/json'} 或 {'Content-type': 'application/x-www-form-urlencoded', 'Accept': 'text/plain'}
+params = ${reqBody} #${requestComment('project.processor.example.example')} {'username':'test'}
+headers = ${headers} #${requestComment(
+    'project.processor.example.example'
+  )} {'Content-Type':'application/json'} ${requestComment(
+    'project.processor.example.or'
+  )} {'Content-type': 'application/x-www-form-urlencoded', 'Accept': 'text/plain'}
 # Specify the host and the HTTP endpoint you want to hit
 host = '${host}'
 path = '${requestPath}'
@@ -351,11 +361,11 @@ function _beanshellTemplate(obj: Record<string, any>) {
   }
 
   if (port) {
-    uri += `.setPort(${port}) // int类型端口
+    uri += `.setPort(${port}) // ${requestComment('project.processor.example.port')}
     `;
     uri += `            .build();`;
   } else {
-    uri += `// .setPort(${port}) // int类型端口
+    uri += `// .setPort(${port}) // ${requestComment('project.processor.example.port')}
     `;
     uri += `            .build();`;
   }
@@ -396,22 +406,22 @@ import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 
-// 创建Httpclient对象
+// ${requestComment('project.processor.example.createHttpClient')}
 CloseableHttpClient httpclient = HttpClients.createDefault();
-// 参数
+// ${requestComment('project.processor.example.parameters')}
 String payload = ${requestBody};
-// 定义请求的参数
+// ${requestComment('project.processor.example.defineParameters')}
 URI uri = ${uri}
-// 创建http请求
+// ${requestComment('project.processor.example.createRequest')}
 ${httpMethodCode}
 ${setHeader}
 ${postMethodCode}
 log.info(uri.toString());
-//response 对象
+//${requestComment('project.processor.example.responseObject')}
 CloseableHttpResponse response = null;
 
 response = httpclient.execute(request);
-// 判断返回状态是否为200
+// ${requestComment('project.processor.example.checkForOk')}
 if (response.getStatusLine().getStatusCode() == 200) {
     String content = EntityUtils.toString(response.getEntity(), "UTF-8");
     log.info(content);
@@ -489,9 +499,9 @@ opt.close();
     `;
   }
 
-  return `var urlStr = "${url}"; // 请求地址
-var requestMethod = "${requestMethod}"; // 请求类型
-var parameterData = ${requestBody}; // 请求参数
+  return `var urlStr = "${url}"; // ${requestComment('project.processor.example.urlAddress')}
+var requestMethod = "${requestMethod}"; // ${requestComment('project.processor.example.method')}
+var parameterData = ${requestBody}; // ${requestComment('project.processor.example.requestParameters')}
 var url = new java.net.URL(urlStr);
 var conn = url.openConnection();
 conn.setRequestMethod(requestMethod);

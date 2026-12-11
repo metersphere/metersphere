@@ -59,7 +59,7 @@ export default defineComponent({
           Message.success(t('common.updateSuccess'));
           chengeStatus.value = true;
         } else {
-          Message.error(t('common.updateFail'));
+          Message.error(t('common.updateFailed'));
           modelValue.value = oldModelValue.value;
         }
       });

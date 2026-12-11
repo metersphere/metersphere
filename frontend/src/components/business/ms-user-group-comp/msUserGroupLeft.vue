@@ -37,7 +37,10 @@
           @cancel="systemUserGroupVisible = false"
           @submit="handleCreateUserGroup"
         >
-          <a-tooltip :content="`创建${t('system.userGroup.systemUserGroup')}`" position="right">
+          <a-tooltip
+            :content="t('system.userGroup.createGroup', { group: t('system.userGroup.systemUserGroup') })"
+            position="right"
+          >
             <MsIcon
               v-permission="props.addPermission"
               type="icon-icon_create_planarity"
@@ -142,7 +145,10 @@
           @cancel="orgUserGroupVisible = false"
           @submit="handleCreateUserGroup"
         >
-          <a-tooltip :content="`创建${t('system.userGroup.orgUserGroup')}`" position="right">
+          <a-tooltip
+            :content="t('system.userGroup.createGroup', { group: t('system.userGroup.orgUserGroup') })"
+            position="right"
+          >
             <MsIcon
               v-permission="props.addPermission"
               type="icon-icon_create_planarity"
@@ -278,7 +284,10 @@
           @cancel="projectUserGroupVisible = false"
           @submit="handleCreateUserGroup"
         >
-          <a-tooltip :content="`创建${t('system.userGroup.projectUserGroup')}`" position="right">
+          <a-tooltip
+            :content="t('system.userGroup.createGroup', { group: t('system.userGroup.projectUserGroup') })"
+            position="right"
+          >
             <MsIcon
               v-permission="props.addPermission"
               type="icon-icon_create_planarity"

@@ -82,7 +82,7 @@ public class ApiTestCaseAIService {
         ApiDefinitionBlob blob = apiDefinitionBlobMapper.selectByPrimaryKey(request.getApiDefinitionId());
         AbstractMsTestElement msTestElement = ApiDataUtils.parseObject(new String(blob.getRequest()), AbstractMsTestElement.class);
         if (!(msTestElement instanceof MsHTTPElement)) {
-            throw new MSException("仅支持HTTP协议的用例生成");
+            throw new MSException(Translator.get("api.case.ai_http_only"));
         }
         ApiDefinition apiDefinition = apiDefinitionMapper.selectByPrimaryKey(request.getApiDefinitionId());
 

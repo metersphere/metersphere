@@ -281,4 +281,7 @@ export default {
   'system.config.modelConfig.closedModelTip': '关闭会导致AI助手不可用，请谨慎操作！',
   'system.config.modelConfig.closedModelTitle': '确认关闭 {name} 吗？',
   'system.config.modelConfig.noModelData': '暂无模型数据',
+  'system.config.qr.weComDescription': '为企业打造的专业办公管理工具',
+  'system.config.qr.dingTalkDescription': '企业级智能移动办公平台',
+  'system.config.qr.larkDescription': '先进企业合作与管理平台',
 };

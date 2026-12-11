@@ -1,6 +1,6 @@
 export default {
   'ms.json.schema.name': 'Parameter Name',
-  'ms.json.schema.nameNotNull': 'Parameter Name cannot be empty',
+  'ms.json.schema.nameNotNull': 'Parameter Name is required',
   'ms.json.schema.type': 'Type',
   'ms.json.schema.value': 'Parameter Value',
   'ms.json.schema.addChild': 'Add Child Field',
@@ -11,7 +11,7 @@ export default {
   'ms.json.schema.maximum': 'Maximum Value',
   'ms.json.schema.default': 'Default Value',
   'ms.json.schema.enum': 'Enumeration',
-  'ms.json.schema.enumPlaceholder': '1 line, 1 enumeration value',
+  'ms.json.schema.enumPlaceholder': 'One value per line',
   'ms.json.schema.regex': 'Regular Expression',
   'ms.json.schema.regexPlaceholder': 'e.g. {reg}',
   'ms.json.schema.format': 'Format',

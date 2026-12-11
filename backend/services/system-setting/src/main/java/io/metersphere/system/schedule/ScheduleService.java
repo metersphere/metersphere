@@ -1,5 +1,6 @@
 package io.metersphere.system.schedule;
 
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.sdk.constants.ApplicationNumScope;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.system.domain.Schedule;
@@ -109,13 +110,13 @@ public class ScheduleService {
                 scheduleManager.addOrUpdateCronJob(jobKey, triggerKey, clazz, cronExpression,
                         scheduleManager.getDefaultJobDataMap(request, cronExpression, request.getCreateUser()));
             } catch (SchedulerException e) {
-                throw new MSException("定时任务开启异常: " + e.getMessage());
+                throw new MSException(Translator.getWithArgs("schedule.enable_failed", e.getMessage()));
             }
         } else {
             try {
                 scheduleManager.removeJob(jobKey, triggerKey);
             } catch (Exception e) {
-                throw new MSException("定时任务关闭异常: " + e.getMessage());
+                throw new MSException(Translator.getWithArgs("schedule.disable_failed", e.getMessage()));
             }
         }
     }

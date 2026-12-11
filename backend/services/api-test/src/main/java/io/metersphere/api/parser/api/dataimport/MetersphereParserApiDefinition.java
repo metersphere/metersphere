@@ -14,6 +14,7 @@ import io.metersphere.api.utils.ApiDataUtils;
 import io.metersphere.api.utils.ApiDefinitionImportUtils;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -38,7 +39,7 @@ public class MetersphereParserApiDefinition implements ApiDefinitionImportParser
             throw new MSException(e.getMessage());
         }
         if (metersphereApiExportResponse == null) {
-            throw new MSException("解析失败，请确认选择的是 Metersphere 格式！");
+            throw new MSException(Translator.get("api.import.metersphere_invalid"));
         }
         return this.genApiDefinitionImport(metersphereApiExportResponse.getApiDefinitions());
     }

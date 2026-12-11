@@ -1,4 +1,6 @@
 /* eslint-disable prefer-const */
+import useLocaleNotVue from '../tool/useLocaleNotVue';
+
 const DOMURL = window.URL || window.webkitURL || window;
 
 function downloadImage(fileURI: string, fileName: string) {
@@ -104,7 +106,7 @@ function generateDataUrl(canvas: any) {
     const url = canvas.toDataURL('png');
     return url;
   } catch (e) {
-    throw new Error('当前浏览器版本不支持导出 PNG 功能，请尝试升级到最新版本！');
+    throw new Error(String(useLocaleNotVue('minder.pngExportUnsupported')));
   }
 }
 

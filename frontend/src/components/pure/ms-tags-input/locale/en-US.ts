@@ -1,5 +1,5 @@
 export default {
-  'ms.tagsInput.tagsDuplicateText': 'Same label already exists',
-  'ms.tagsInput.tagsInputPlaceholder': 'Add tag and press Enter to end',
-  'ms.tagsInput.tagLimitTip': 'There is a limit of 10 tags, excess tags will not be added',
+  'ms.tagsInput.tagsDuplicateText': 'Duplicate tag',
+  'ms.tagsInput.tagsInputPlaceholder': 'Type a tag and press Enter',
+  'ms.tagsInput.tagLimitTip': 'Only the first 10 tags will be added',
 };

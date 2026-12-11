@@ -14,12 +14,12 @@ export default {
       expand: {
         expand: 'Expand',
         folding: 'Folding',
-        expand_one: 'Expand one level',
-        expand_tow: 'Expand tow level',
-        expand_three: 'Expand three level',
-        expand_four: 'Expand four level',
-        expand_five: 'Expand five level',
-        expand_six: 'Expand six level',
+        expand_one: 'Expand level 1',
+        expand_tow: 'Expand level 2',
+        expand_three: 'Expand level 3',
+        expand_four: 'Expand level 4',
+        expand_five: 'Expand level 5',
+        expand_six: 'Expand level 6',
       },
       insert: {
         insert: 'Insert',
@@ -45,9 +45,9 @@ export default {
       },
       selection: {
         all: 'Select all',
-        invert: 'Select invert',
+        invert: 'Invert',
         sibling: 'Select sibling node',
-        same: 'Select same node',
+        same: 'Select peers',
         path: 'Select path',
         subtree: 'Select subtree',
       },
@@ -73,10 +73,10 @@ export default {
         save: 'Save',
       },
       navigator: {
-        amplification: 'Amplification',
+        amplification: 'Zoom in',
         narrow: 'Narrow',
         drag: 'Drag',
-        locating_root: 'Back to the central node',
+        locating_root: 'Go to root node',
         navigator: 'Navigator',
       },
       history: {
@@ -93,7 +93,7 @@ export default {
     tag: {
       case: 'Case',
       module: 'Module',
-      precondition: 'Pre-condition',
+      precondition: 'Precondition',
       desc: 'Step desc',
       expect: 'Expected result',
       remark: 'Remark',
@@ -113,8 +113,8 @@ export default {
     shortcut: 'Shortcut',
     shortcutTitle: 'Shortcut information',
     expand: 'Expand/Collapse',
-    notSupportClipboard:
-      'Due to browser security policy restrictions, websites that are not HTTPS cannot access the clipboard. Please use keyboard shortcuts to copy/paste.',
-    editNodeText: '编辑节点文本',
+    notSupportClipboard: 'Clipboard access requires HTTPS. Use keyboard shortcuts to copy or paste.',
+    pngExportUnsupported: 'PNG export needs a newer browser',
+    editNodeText: 'Rename',
   },
 };

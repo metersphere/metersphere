@@ -2,6 +2,7 @@ package io.metersphere.system.schedule;
 
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.domain.Schedule;
 import jakarta.annotation.Resource;
 import org.quartz.*;
@@ -52,7 +53,7 @@ public class ScheduleManager {
 
         } catch (Exception e) {
             LogUtils.error(e);
-            throw new MSException("定时任务配置异常: " + e.getMessage());
+            throw new MSException(Translator.getWithArgs("schedule.config_failed", e.getMessage()));
         }
     }
 

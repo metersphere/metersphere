@@ -12,6 +12,7 @@ import io.metersphere.api.utils.ApiDataUtils;
 import io.metersphere.sdk.exception.MSException;
 import io.metersphere.sdk.util.BeanUtils;
 import io.metersphere.sdk.util.LogUtils;
+import io.metersphere.sdk.util.Translator;
 import io.metersphere.system.uid.IDGenerator;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -35,7 +36,7 @@ public class MetersphereParserApiScenario implements ApiScenarioImportParser {
             throw new MSException(e.getMessage());
         }
         if (metersphereApiScenarioExportResponse == null) {
-            throw new MSException("解析失败，请确认是否是正确的文件");
+            throw new MSException(Translator.get("api.import.file_invalid"));
         }
         return this.genApiScenarioPreImportAnalysisResult(request.getProjectId(), metersphereApiScenarioExportResponse);
     }
